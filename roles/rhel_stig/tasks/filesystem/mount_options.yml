@@ -1,0 +1,98 @@
+---
+# Mount-option enforcement (nodev/noexec/nosuid), in three parts:
+#   1. Named mounts from the rhel_stig_mount_option_targets table
+#      (vars/filesystem_rules.yml) — reuses the same find-mount ->
+#      merge-in-required-opts -> ansible.posix.mount state=mounted pattern
+#      this file used to hardcode 3 times over for /var/log/audit alone.
+#   2. NFS-imported filesystems (V-257854/855/856) — count is dynamic (0 or
+#      many), so this is a loop over whatever ansible_mounts finds with an
+#      NFS fstype, not a fixed table entry.
+#   3. A generic nodev sweep (V-257881) over any other non-root local
+#      partition not already named above — mostly a no-op against what
+#      part 1 already covers, but the control's own wording ("all non-root
+#      local partitions") is broader than the named list.
+#
+# Depends on ansible_facts and rhel_stig_separate_fs_mounts already being
+# populated by separate_partitions.yml — main.yml imports it first. Two
+# more entries get added to that same dict here (/boot, /dev/shm) since
+# neither has a "must be a separate filesystem" STIG assert of its own,
+# but the option-enforcement loop below still needs to know whether
+# they're actually separate mounts before touching them.
+#
+# Container mount topology doesn't resemble a real host's, so this whole
+# file is container-guarded — meaningless against an ephemeral test
+# container's filesystem.
+
+- name: Find the mount entry currently backing /boot
+  ansible.builtin.set_fact:
+    rhel_stig_separate_fs_mounts: >-
+      {{ rhel_stig_separate_fs_mounts | default({}) | combine({
+        '/boot': (ansible_mounts | selectattr('mount', 'in', ['/boot', '/']) | list | sort(attribute='mount') | last)
+      }) }}
+  when: not rhel_stig_in_container
+
+- name: Find the mount entry for /dev/shm (always its own mount - tmpfs)
+  ansible.builtin.set_fact:
+    rhel_stig_separate_fs_mounts: >-
+      {{ rhel_stig_separate_fs_mounts | default({}) | combine({
+        '/dev/shm': (ansible_mounts | selectattr('mount', 'equalto', '/dev/shm') | list | first)
+      }) }}
+  when: not rhel_stig_in_container
+
+- name: Enforce required mount options on named mounts
+  ansible.posix.mount:
+    path: "{{ item.mount }}"
+    src: "{{ rhel_stig_separate_fs_mounts[item.mount].device }}"
+    fstype: "{{ rhel_stig_separate_fs_mounts[item.mount].fstype }}"
+    opts: >-
+      {{ (rhel_stig_separate_fs_mounts[item.mount].options.split(',')
+          | difference(item.opts) + item.opts) | join(',') }}
+    state: mounted
+  loop: "{{ rhel_stig_mount_option_targets }}"
+  loop_control:
+    label: "{{ item.v_ids }} {{ item.mount }}"
+  when: >-
+    not rhel_stig_in_container and
+    (item.always_mounted | default(false) or rhel_stig_separate_fs_mounts[item.mount].mount == item.mount)
+
+- name: Find NFS-imported filesystems
+  ansible.builtin.set_fact:
+    rhel_stig_nfs_mounts: "{{ ansible_mounts | selectattr('fstype', 'in', rhel_stig_network_fstypes) | list }}"
+  when: not rhel_stig_in_container
+
+- name: V-257854/V-257855/V-257856 - enforce nodev,noexec,nosuid on NFS-imported filesystems
+  ansible.posix.mount:
+    path: "{{ item.mount }}"
+    src: "{{ item.device }}"
+    fstype: "{{ item.fstype }}"
+    opts: >-
+      {{ (item.options.split(',') | difference(['nodev', 'noexec', 'nosuid']) + ['nodev', 'noexec', 'nosuid']) | join(',') }}
+    state: mounted
+  loop: "{{ rhel_stig_nfs_mounts | default([]) }}"
+  loop_control:
+    label: "{{ item.mount }}"
+  when: not rhel_stig_in_container
+
+- name: Find non-root local partitions not already covered by name
+  ansible.builtin.set_fact:
+    rhel_stig_other_local_mounts: >-
+      {{ ansible_mounts
+         | rejectattr('mount', 'equalto', '/')
+         | rejectattr('fstype', 'in', rhel_stig_pseudo_fstypes)
+         | rejectattr('fstype', 'in', rhel_stig_network_fstypes)
+         | rejectattr('mount', 'in', (rhel_stig_mount_option_targets | map(attribute='mount') | list))
+         | list }}
+  when: not rhel_stig_in_container
+
+- name: V-257881 - enforce nodev on any other non-root local partition
+  ansible.posix.mount:
+    path: "{{ item.mount }}"
+    src: "{{ item.device }}"
+    fstype: "{{ item.fstype }}"
+    opts: >-
+      {{ (item.options.split(',') | difference(['nodev']) + ['nodev']) | join(',') }}
+    state: mounted
+  loop: "{{ rhel_stig_other_local_mounts | default([]) }}"
+  loop_control:
+    label: "{{ item.mount }}"
+  when: not rhel_stig_in_container

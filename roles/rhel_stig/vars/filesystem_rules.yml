@@ -1,0 +1,81 @@
+---
+# Data for the filesystem control topic (roles/rhel_stig/tasks/filesystem/).
+# Source: tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml — validated
+# against RHEL 9 only so far.
+
+# Named mounts that need specific options enforced, IF they're already a
+# separate mount point (see mount_options.yml — the "must be its own
+# filesystem" requirement itself is a provisioning decision asserted in
+# separate_partitions.yml, not something this table forces into existence).
+# /dev/shm is the one exception: it's tmpfs, always its own mount, so it's
+# enforced unconditionally.
+rhel_stig_mount_option_targets:
+  - mount: /dev/shm
+    opts: [nodev, noexec, nosuid]
+    v_ids: V-257863/V-257864/V-257865
+    always_mounted: true
+  - mount: /tmp
+    opts: [nodev, noexec, nosuid]
+    v_ids: V-257866/V-257867/V-257868
+  - mount: /var
+    opts: [nodev]
+    v_ids: V-257869
+  - mount: /var/log
+    opts: [nodev, noexec, nosuid]
+    v_ids: V-257870/V-257871/V-257872
+  - mount: /var/log/audit
+    opts: [nodev, noexec, nosuid]
+    v_ids: V-257873/V-257874/V-257875
+  - mount: /var/tmp
+    opts: [nodev, noexec, nosuid]
+    v_ids: V-257876/V-257877/V-257878
+  - mount: /home
+    opts: [nodev, noexec, nosuid]
+    v_ids: V-257850/V-257851/V-257852
+  - mount: /boot
+    opts: [nodev]
+    v_ids: V-257860
+
+# Kernel modules to blacklist via /etc/modprobe.d/<name>.conf. Rendered by
+# modules_and_usbguard.yml via a looped copy.
+rhel_stig_blacklisted_modules:
+  - name: cramfs
+    v_id: V-257880
+  - name: usb-storage
+    v_id: V-258034
+
+# fstype values that are pseudo-filesystems, not real local or network
+# storage — excluded from the generic non-root-partition nodev sweep
+# (mount_options.yml) and the world-writable-directory scan
+# (permissions.yml). tmpfs is excluded here too since /dev/shm is already
+# handled by name above and no other tmpfs mount needs a blanket sweep.
+rhel_stig_pseudo_fstypes:
+  - proc
+  - sysfs
+  - tmpfs
+  - devtmpfs
+  - devpts
+  - cgroup
+  - cgroup2
+  - pstore
+  - bpf
+  - tracefs
+  - debugfs
+  - mqueue
+  - hugetlbfs
+  - autofs
+  - binfmt_misc
+  - securityfs
+  - configfs
+  - overlay
+  - squashfs
+
+# fstype values treated as network filesystems — excluded from the generic
+# nodev sweep (handled separately, by name, in the NFS-specific loop) and
+# from the world-writable scan (scanning a network mount's directory tree
+# from every host that mounts it would be redundant and slow).
+rhel_stig_network_fstypes:
+  - nfs
+  - nfs4
+  - cifs
+  - smbfs

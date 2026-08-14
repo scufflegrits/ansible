@@ -1,0 +1,101 @@
+---
+# Removable media, in two parts: how currently-declared removable-media
+# fstab entries are mounted (assert, not edit — see below), and how the
+# GUI/autofs subsystem responds to media being inserted (real remediation,
+# these are unambiguous).
+#
+# V-257857/V-257858/V-257859 fixtext says "configure /etc/fstab" for
+# removable-media filesystems, but there's no reliable way to
+# programmatically tell "this fstab line is removable media" apart from a
+# real fixed mount — common heuristics (mount point under /media or /mnt,
+# device path matching /dev/sr*, /dev/cdrom) can misfire. A false-positive
+# edit here risks breaking a real fixed mount, so this reports rather than
+# changes — same "don't guess, flag for review" precedent as the
+# account-identity asserts in ../auth_pam/account_mgmt.yml.
+- name: Read /etc/fstab
+  ansible.builtin.slurp:
+    src: /etc/fstab
+  register: rhel_stig_fstab_raw
+  when: not rhel_stig_in_container
+
+- name: Parse non-comment /etc/fstab entries
+  ansible.builtin.set_fact:
+    rhel_stig_fstab_entries: >-
+      {{ (rhel_stig_fstab_raw.content | b64decode).splitlines()
+         | select('match', '^\s*[^#\s]')
+         | map('split')
+         | selectattr('2', 'defined')
+         | list }}
+  when: not rhel_stig_in_container
+
+- name: Identify removable-media fstab entries missing required mount options
+  ansible.builtin.set_fact:
+    rhel_stig_removable_media_noncompliant: >-
+      {{ (rhel_stig_removable_media_noncompliant | default([])) + [
+        item[1] ~ ' (missing: ' ~ (['nodev', 'noexec', 'nosuid'] | difference(item[3].split(',')) | join(',')) ~ ')'
+      ] }}
+  loop: "{{ rhel_stig_fstab_entries | default([]) }}"
+  loop_control:
+    label: "{{ item[1] }}"
+  when: >-
+    not rhel_stig_in_container and
+    (item[1] is match('^/(media|mnt|run/media)') or item[0] is match('.*/(sr[0-9]+|cdrom|dvd[0-9]*)$')) and
+    (['nodev', 'noexec', 'nosuid'] | difference(item[3].split(',')) | length > 0)
+
+- name: V-257857/V-257858/V-257859 - assert removable-media fstab entries have nodev,noexec,nosuid
+  ansible.builtin.assert:
+    that: (rhel_stig_removable_media_noncompliant | default([])) | length == 0
+    fail_msg: >-
+      Removable-media fstab entries missing required options
+      (V-257857/V-257858/V-257859):
+      {{ (rhel_stig_removable_media_noncompliant | default([])) | join('; ') }}.
+      Add nodev,noexec,nosuid to each by hand — flagged rather than
+      auto-edited since reliably identifying "this fstab line is
+      removable media" is a heuristic, not a certainty.
+    success_msg: >-
+      No removable-media fstab entries found missing required options
+      (V-257857/V-257858/V-257859).
+  when: not rhel_stig_in_container
+
+# GUI automount — same screen_lock_enabled GUI-presence gate used in
+# ../auth_pam/screen_lock.yml and ../banners.yml. Deliberately a different
+# dconf filename/lock filename than screen_lock.yml's
+# (00-security-settings) — ansible.builtin.copy replaces a file's whole
+# content, so two topics writing full content to the same dconf filename
+# would silently clobber each other's section on whichever ran last. Every
+# dconf-writing topic file needs its own filename under local.d/ for this
+# reason; don't reuse 00-security-settings for anything new.
+- name: V-258014 - disable GUI automount of removable media
+  ansible.builtin.copy:
+    dest: /etc/dconf/db/local.d/00-media-handling
+    content: |
+      [org/gnome/desktop/media-handling]
+      automount-open=false
+    owner: root
+    group: root
+    mode: "0644"
+  when: screen_lock_enabled
+  notify: Update dconf databases
+
+- name: V-258015 - prevent users from overriding the GUI automount setting
+  ansible.builtin.copy:
+    dest: /etc/dconf/db/local.d/locks/00-media-handling-lock
+    content: |
+      /org/gnome/desktop/media-handling/automount-open
+    owner: root
+    group: root
+    mode: "0644"
+  when: screen_lock_enabled
+  notify: Update dconf databases
+
+# autofs may not be installed at all (it's optional) — failed_when: false
+# so this doesn't fail the play over a service that was never expected to
+# be present, same pattern as the "Restart sssd" handler.
+- name: V-257849 - disable the filesystem automount function (autofs)
+  ansible.builtin.systemd:
+    name: autofs.service
+    masked: true
+    enabled: false
+    state: stopped
+  when: not rhel_stig_in_container
+  failed_when: false

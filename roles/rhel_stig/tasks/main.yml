@@ -25,5 +25,5 @@
   tags: [banners]
 
 - name: Filesystem controls
-  ansible.builtin.import_tasks: filesystem.yml
+  ansible.builtin.import_tasks: filesystem/main.yml
   tags: [filesystem]

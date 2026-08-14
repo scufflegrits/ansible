@@ -1,0 +1,140 @@
+---
+# "Must be a separate filesystem" is a provisioning-time decision — same
+# reasoning already established for V-257847 (audit data path) before this
+# file was split out: partitioning is a human decision Ansible should not
+# resolve by itself. These assert, they don't create partitions.
+#
+# Each "find the mount entry" task walks the real ancestor chain for its
+# path (e.g. /var/log/audit -> /var/log -> /var -> /) so it correctly finds
+# whichever ancestor is actually the separate mount, however deep. A
+# generic one-size loop using only `item | dirname` would miss a level for
+# /var/log/audit specifically (three ancestors deep, not two) — kept
+# explicit per mount instead of a shared loop for that reason.
+#
+# Each lookup also stashes its result into rhel_stig_separate_fs_mounts (a
+# dict keyed by mount path) so mount_options.yml can reuse the same lookups
+# generically instead of re-querying ansible_mounts a second time.
+#
+# Container mount topology (a single overlay root, typically) doesn't
+# resemble a real host's, so this whole file is container-guarded —
+# meaningless against an ephemeral test container's filesystem.
+
+- name: Find the mount entry currently backing /home
+  ansible.builtin.set_fact:
+    rhel_stig_separate_fs_mounts: >-
+      {{ rhel_stig_separate_fs_mounts | default({}) | combine({
+        '/home': (ansible_mounts | selectattr('mount', 'in', ['/home', '/']) | list | sort(attribute='mount') | last)
+      }) }}
+  when: not rhel_stig_in_container
+
+- name: V-257843 - assert /home is its own filesystem
+  ansible.builtin.assert:
+    that: rhel_stig_separate_fs_mounts['/home'].mount == '/home'
+    fail_msg: >-
+      /home is not its own mount point (currently backed by
+      {{ rhel_stig_separate_fs_mounts['/home'].mount }}) — V-257843
+      requires a separate filesystem for user home directories. Migrate
+      onto a dedicated filesystem; this is a partitioning decision
+      Ansible should not resolve by itself.
+    success_msg: "/home is its own mount point (V-257843)."
+  when: not rhel_stig_in_container
+
+- name: Find the mount entry currently backing /tmp
+  ansible.builtin.set_fact:
+    rhel_stig_separate_fs_mounts: >-
+      {{ rhel_stig_separate_fs_mounts | default({}) | combine({
+        '/tmp': (ansible_mounts | selectattr('mount', 'in', ['/tmp', '/']) | list | sort(attribute='mount') | last)
+      }) }}
+  when: not rhel_stig_in_container
+
+- name: V-257844 - assert /tmp is its own filesystem
+  ansible.builtin.assert:
+    that: rhel_stig_separate_fs_mounts['/tmp'].mount == '/tmp'
+    fail_msg: >-
+      /tmp is not its own mount point (currently backed by
+      {{ rhel_stig_separate_fs_mounts['/tmp'].mount }}) — V-257844
+      requires a separate filesystem for /tmp. Migrate onto a dedicated
+      filesystem (or tmpfs); this is a partitioning decision Ansible
+      should not resolve by itself.
+    success_msg: "/tmp is its own mount point (V-257844)."
+  when: not rhel_stig_in_container
+
+- name: Find the mount entry currently backing /var
+  ansible.builtin.set_fact:
+    rhel_stig_separate_fs_mounts: >-
+      {{ rhel_stig_separate_fs_mounts | default({}) | combine({
+        '/var': (ansible_mounts | selectattr('mount', 'in', ['/var', '/']) | list | sort(attribute='mount') | last)
+      }) }}
+  when: not rhel_stig_in_container
+
+- name: V-257845 - assert /var is its own filesystem
+  ansible.builtin.assert:
+    that: rhel_stig_separate_fs_mounts['/var'].mount == '/var'
+    fail_msg: >-
+      /var is not its own mount point (currently backed by
+      {{ rhel_stig_separate_fs_mounts['/var'].mount }}) — V-257845
+      requires a separate filesystem for /var. Migrate onto a dedicated
+      filesystem; this is a partitioning decision Ansible should not
+      resolve by itself.
+    success_msg: "/var is its own mount point (V-257845)."
+  when: not rhel_stig_in_container
+
+- name: Find the mount entry currently backing /var/log
+  ansible.builtin.set_fact:
+    rhel_stig_separate_fs_mounts: >-
+      {{ rhel_stig_separate_fs_mounts | default({}) | combine({
+        '/var/log': (ansible_mounts | selectattr('mount', 'in', ['/var/log', '/var', '/']) | list | sort(attribute='mount') | last)
+      }) }}
+  when: not rhel_stig_in_container
+
+- name: V-257846 - assert /var/log is its own filesystem
+  ansible.builtin.assert:
+    that: rhel_stig_separate_fs_mounts['/var/log'].mount == '/var/log'
+    fail_msg: >-
+      /var/log is not its own mount point (currently backed by
+      {{ rhel_stig_separate_fs_mounts['/var/log'].mount }}) — V-257846
+      requires a separate filesystem for /var/log. Migrate onto a
+      dedicated filesystem; this is a partitioning decision Ansible
+      should not resolve by itself.
+    success_msg: "/var/log is its own mount point (V-257846)."
+  when: not rhel_stig_in_container
+
+- name: Find the mount entry currently backing /var/log/audit
+  ansible.builtin.set_fact:
+    rhel_stig_separate_fs_mounts: >-
+      {{ rhel_stig_separate_fs_mounts | default({}) | combine({
+        '/var/log/audit': (ansible_mounts | selectattr('mount', 'in', ['/var/log/audit', '/var/log', '/var', '/']) | list | sort(attribute='mount') | last)
+      }) }}
+  when: not rhel_stig_in_container
+
+- name: V-257847 - assert /var/log/audit is its own filesystem
+  ansible.builtin.assert:
+    that: rhel_stig_separate_fs_mounts['/var/log/audit'].mount == '/var/log/audit'
+    fail_msg: >-
+      /var/log/audit is not its own mount point (currently backed by
+      {{ rhel_stig_separate_fs_mounts['/var/log/audit'].mount }}) —
+      V-257847 requires a separate filesystem for the audit data path.
+      Migrate audit data onto a dedicated filesystem; this is a
+      partitioning decision Ansible should not resolve by itself.
+    success_msg: "/var/log/audit is its own mount point (V-257847)."
+  when: not rhel_stig_in_container
+
+- name: Find the mount entry currently backing /var/tmp
+  ansible.builtin.set_fact:
+    rhel_stig_separate_fs_mounts: >-
+      {{ rhel_stig_separate_fs_mounts | default({}) | combine({
+        '/var/tmp': (ansible_mounts | selectattr('mount', 'in', ['/var/tmp', '/var', '/']) | list | sort(attribute='mount') | last)
+      }) }}
+  when: not rhel_stig_in_container
+
+- name: V-257848 - assert /var/tmp is its own filesystem
+  ansible.builtin.assert:
+    that: rhel_stig_separate_fs_mounts['/var/tmp'].mount == '/var/tmp'
+    fail_msg: >-
+      /var/tmp is not its own mount point (currently backed by
+      {{ rhel_stig_separate_fs_mounts['/var/tmp'].mount }}) — V-257848
+      requires a separate filesystem for /var/tmp. Migrate onto a
+      dedicated filesystem; this is a partitioning decision Ansible
+      should not resolve by itself.
+    success_msg: "/var/tmp is its own mount point (V-257848)."
+  when: not rhel_stig_in_container

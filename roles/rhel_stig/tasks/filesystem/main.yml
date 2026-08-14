@@ -1,0 +1,37 @@
+---
+# filesystem.yml was split into this directory once real remediation logic
+# replaced the narrow 4-control version — same reason audit.yml and
+# auth_pam.yml were split (see ../audit/main.yml, ../auth_pam/main.yml).
+# Source: tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml (validated against
+# RHEL 9 only so far).
+#
+# Deliberately NOT implemented this pass:
+#
+# - V-257879 (local disk encryption at rest) — fixtext itself says
+#   encrypting a partition on an already-installed system requires
+#   resizing/recreating it; this is a provisioning-time decision, not
+#   something Ansible should attempt against a live host. Waiver candidate.
+#
+# Already owned by other topic files, not duplicated here:
+# - V-258180/V-258210/V-258215/V-258216 (audit records for mount/umount
+#   syscalls) — ../audit/rules_d.yml territory.
+# - V-258037 (USBGuard audit logging) — already in
+#   ../audit/offload_and_extras.yml.
+
+- name: Load filesystem data tables (mount-option targets, module blacklist)
+  ansible.builtin.include_vars: filesystem_rules.yml
+
+- name: Separate-filesystem requirements (provisioning, assert-only)
+  ansible.builtin.import_tasks: separate_partitions.yml
+
+- name: Mount option enforcement (named mounts, NFS, generic nodev sweep)
+  ansible.builtin.import_tasks: mount_options.yml
+
+- name: Removable media handling (fstab assert, GUI automount, autofs)
+  ansible.builtin.import_tasks: removable_media.yml
+
+- name: Kernel module blacklists and USBGuard
+  ansible.builtin.import_tasks: modules_and_usbguard.yml
+
+- name: World-writable directory permissions
+  ansible.builtin.import_tasks: permissions.yml

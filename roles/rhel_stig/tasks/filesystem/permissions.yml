@@ -1,0 +1,67 @@
+---
+# World-writable directory permissions, scanned per real local mount
+# (rather than one unscoped `find /`, which would only ever see the root
+# filesystem's own contents once /home, /var, etc. are separate mounts —
+# find -xdev stops at filesystem boundaries) via the same pseudo/network
+# fstype exclusion list mount_options.yml uses for its generic sweep.
+#
+# V-257929 (sticky bit) is safe to auto-remediate: setting it is never
+# wrong, it only restricts non-owner deletion. V-257928 (ownership) is
+# assert-only: the control text itself allows "root, sys, bin, or an
+# application user" — a world-writable dir already owned by a real service
+# account can be entirely compliant, and Ansible can't tell that apart
+# from a stale/unauthorized ownership without knowing the account's
+# purpose. Flagging (UID >= rhel_stig_uid_min, i.e. an ordinary
+# interactive-user account owning a world-writable dir — the actual
+# compliance concern) for admin review instead of blind chown, same
+# reasoning as the account-identity asserts in ../auth_pam/account_mgmt.yml.
+#
+# Container filesystem layout doesn't resemble a real host's, so this
+# whole file is container-guarded.
+
+- name: Find real local mounts to scan for world-writable directories
+  ansible.builtin.set_fact:
+    rhel_stig_local_mounts: >-
+      {{ ansible_mounts
+         | rejectattr('fstype', 'in', rhel_stig_pseudo_fstypes)
+         | rejectattr('fstype', 'in', rhel_stig_network_fstypes)
+         | list }}
+  when: not rhel_stig_in_container
+
+- name: V-257929 - set the sticky bit on world-writable directories
+  ansible.builtin.command: >-
+    find {{ item.mount }} -xdev -type d -perm -0002 ! -perm -1000 -print -exec chmod a+t {} +
+  register: rhel_stig_sticky_bit_result
+  changed_when: rhel_stig_sticky_bit_result.stdout | trim | length > 0
+  loop: "{{ rhel_stig_local_mounts | default([]) }}"
+  loop_control:
+    label: "{{ item.mount }}"
+  when: not rhel_stig_in_container
+
+- name: Scan for world-writable directories owned by a non-system account
+  ansible.builtin.command: >-
+    find {{ item.mount }} -xdev -type d -perm -0002 -uid +{{ (rhel_stig_uid_min | int) - 1 }}
+  register: rhel_stig_world_writable_result
+  changed_when: false
+  loop: "{{ rhel_stig_local_mounts | default([]) }}"
+  loop_control:
+    label: "{{ item.mount }}"
+  when: not rhel_stig_in_container
+
+- name: V-257928 - assert world-writable directories are owned by root or a system account
+  ansible.builtin.assert:
+    that: (item.stdout | trim | length) == 0
+    fail_msg: >-
+      World-writable director{{ 'y' if (item.stdout_lines | length == 1) else 'ies' }}
+      owned by a non-system account under {{ item.item.mount }}
+      (V-257928): {{ item.stdout_lines | join(', ') }}. Reassign ownership
+      to root or the appropriate system/application account by hand —
+      Ansible can't tell an intentional service-account ownership apart
+      from a stale one, so this isn't auto-chowned.
+    success_msg: >-
+      No non-system-owned world-writable directories found under
+      {{ item.item.mount }} (V-257928).
+  loop: "{{ rhel_stig_world_writable_result.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.mount }}"
+  when: not rhel_stig_in_container

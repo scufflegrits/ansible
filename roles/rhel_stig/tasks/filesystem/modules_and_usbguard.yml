@@ -1,0 +1,44 @@
+---
+# /etc/modprobe.d isn't pre-created on some of the minimal container images
+# Molecule uses as substitutes (confirmed via "Destination directory
+# /etc/modprobe.d does not exist" — ansible.builtin.copy doesn't create
+# parent directories). Always present on a real install (kmod ships it).
+- name: Ensure /etc/modprobe.d exists
+  ansible.builtin.file:
+    path: /etc/modprobe.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: V-257880/V-258034 - blacklist kernel modules
+  ansible.builtin.copy:
+    dest: "/etc/modprobe.d/{{ item.name }}.conf"
+    content: |
+      install {{ item.name }} /bin/false
+      blacklist {{ item.name }}
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ rhel_stig_blacklisted_modules }}"
+  loop_control:
+    label: "{{ item.v_id }} {{ item.name }}"
+
+# USB port lockdown is a physical-hardware control, meaningless on a VM —
+# same device_class != 'vm' gate ../audit/offload_and_extras.yml's
+# V-258037 (USBGuard audit logging) already uses for the same reason.
+# usbguard may not be installed on the minimal Molecule substitute images
+# (same "can't fully exercise this in a container substitute" category as
+# authselect/sshd_config elsewhere), so also container-guarded.
+- name: V-258035 - install USBGuard
+  ansible.builtin.package:
+    name: usbguard
+    state: present
+  when: device_class != 'vm' and not rhel_stig_in_container
+
+- name: V-258036 - enable and start USBGuard
+  ansible.builtin.systemd:
+    name: usbguard
+    enabled: true
+    state: started
+  when: device_class != 'vm' and not rhel_stig_in_container

@@ -3,8 +3,10 @@
 # per implemented control topic, not full STIG-checklist coverage (that's a
 # scanner's job, not Molecule's). `molecule test` already proves convergence
 # (converge.yml) and idempotence (built-in idempotence step) on top of this.
-# ssh.yml/firewall.yml/banners.yml are still TODO stubs — nothing here for
-# those yet.
+# ssh.yml/firewall.yml are still TODO stubs — nothing here for those yet.
+# Most of filesystem/'s controls are container-guarded (mount/partition
+# topology isn't exercisable in Molecule), so only the non-guarded pieces
+# (kernel module blacklists) get a check here.
 
 - name: Verify
   hosts: all
@@ -57,3 +59,21 @@
     - name: Assert emergency mode requires authentication (V-258128)
       ansible.builtin.assert:
         that: "'systemd-sulogin-shell emergency' in rhel_stig_verify_emergency_unit.status.ExecStart"
+
+    - name: Stat the cramfs blacklist file
+      ansible.builtin.stat:
+        path: /etc/modprobe.d/cramfs.conf
+      register: rhel_stig_verify_cramfs_stat
+
+    - name: Assert cramfs is blacklisted (V-257880)
+      ansible.builtin.assert:
+        that: rhel_stig_verify_cramfs_stat.stat.exists
+
+    - name: Stat the usb-storage blacklist file
+      ansible.builtin.stat:
+        path: /etc/modprobe.d/usb-storage.conf
+      register: rhel_stig_verify_usb_storage_stat
+
+    - name: Assert usb-storage is blacklisted (V-258034)
+      ansible.builtin.assert:
+        that: rhel_stig_verify_usb_storage_stat.stat.exists
