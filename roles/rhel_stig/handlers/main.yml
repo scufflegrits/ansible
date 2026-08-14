@@ -46,3 +46,9 @@
     name: sshd
     state: restarted
   when: not rhel_stig_in_container
+
+- name: Restart firewalld
+  ansible.builtin.systemd:
+    name: firewalld
+    state: restarted
+  when: not rhel_stig_in_container

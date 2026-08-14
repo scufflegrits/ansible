@@ -4,7 +4,8 @@
 
 env_name: noc
 env_vlan_id: 2320
-env_subnet: 10.2.200.0/24
+env_subnets:
+  - 10.2.200.0/24
 
 ntp_servers: []
 syslog_server: ""

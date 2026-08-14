@@ -1,5 +1,71 @@
 ---
-# Firewall (firewalld/nftables) controls.
-# Environment-scoped values (env_subnet, syslog_server, etc.) come from
-# group_vars/env_*.yml — see inventory/<env>/group_vars/.
-# TODO: populate against tools/stig/*.xml — no tasks implemented yet.
+# Firewall (firewalld) controls.
+# Source: tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml — validated
+# against RHEL 9 only so far (Alma/OL8/OL9/RHEL8/RHEL10 haven't been
+# diffed against their own manuals yet).
+#
+# Only 3 controls exist under this topic in the RHEL 9 manual: install
+# firewalld (V-257935), keep it active (V-257936), and enforce a
+# deny-all/allow-by-exception policy via firewalld's built-in "drop" zone
+# (V-257937). The original stub header here anticipated needing
+# env_subnet-style values for zone/rule scoping — that turned out
+# unnecessary, since V-257937 is scoped by service/zone/interface, not by
+# source subnet. See TODO.md for the (now-fixed) env_subnet/env_subnets
+# naming inconsistency this file never ended up consuming either way.
+
+- name: V-257935 - install firewalld
+  ansible.builtin.package:
+    name: firewalld
+    state: present
+  # Same "can't fully exercise this in a container substitute" category as
+  # audit/package_and_service.yml's V-258151 install task — firewalld
+  # needs D-Bus/polkit and a running systemd to do anything meaningful, so
+  # there's no value in installing it standalone under Molecule.
+  when: not rhel_stig_in_container
+
+- name: V-257936 - ensure firewalld is active
+  ansible.builtin.systemd:
+    name: firewalld
+    state: started
+    enabled: true
+  when: not rhel_stig_in_container
+
+# V-257937: deny-all, allow-by-exception. firewalld's built-in "drop" zone
+# is the strictest stock zone (no ICMP replies, no port-unreachable
+# responses); explicit exceptions (SSH by default — see
+# rhel_stig_firewall_allowed_services) are added to it, active interfaces
+# are moved into it, and it's set as the default zone so any interface
+# added later with no explicit zone assignment falls back to deny-all too.
+- name: V-257937 - add allowed services to the drop zone
+  ansible.posix.firewalld:
+    zone: "{{ rhel_stig_firewall_default_zone }}"
+    service: "{{ item }}"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ rhel_stig_firewall_allowed_services }}"
+  when: not rhel_stig_in_container
+
+- name: V-257937 - move active interfaces into the drop zone
+  ansible.posix.firewalld:
+    zone: "{{ rhel_stig_firewall_default_zone }}"
+    interface: "{{ item }}"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ rhel_stig_firewall_interfaces }}"
+  when: not rhel_stig_in_container
+
+# The firewalld module has no default-zone action, so this is the one
+# piece of V-257937 done as a direct config-file edit (+ reload handler)
+# rather than through ansible.posix.firewalld above.
+- name: V-257937 - set the drop zone as the default zone
+  ansible.builtin.lineinfile:
+    path: /etc/firewalld/firewalld.conf
+    regexp: "^DefaultZone="
+    line: "DefaultZone={{ rhel_stig_firewall_default_zone }}"
+    owner: root
+    group: root
+    mode: "0644"
+  when: not rhel_stig_in_container
+  notify: Restart firewalld

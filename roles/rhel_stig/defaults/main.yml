@@ -35,6 +35,14 @@ rhel_stig_nologin_shells:
   - /usr/bin/false
 
 # auth_pam tunables
+# firewall.yml tunables. rhel_stig_firewall_interfaces defaults to just
+# the primary/default-route interface — override per host_vars/group_vars
+# for hosts with multiple NICs that all need to land in the drop zone.
+rhel_stig_firewall_default_zone: drop
+rhel_stig_firewall_allowed_services:
+  - ssh
+rhel_stig_firewall_interfaces: "{{ [ansible_default_ipv4.interface] if (ansible_default_ipv4.interface | default('')) != '' else [] }}"
+
 rhel_stig_pwquality_retry: 3
 rhel_stig_pwquality_minlen: 15
 rhel_stig_pam_hash_rounds: 100000

@@ -4,7 +4,8 @@
 
 env_name: sail
 env_vlan_id: 31
-env_subnet: 10.31.31.0/24
+env_subnets:
+  - 10.31.31.0/24
 
 ntp_servers: []
 syslog_server: ""
