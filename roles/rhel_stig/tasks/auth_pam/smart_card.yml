@@ -12,6 +12,34 @@
 # PKI server endpoint (OCSP responder / CRL distribution point / mapping
 # rules) that doesn't exist in group_vars for any env yet; DISA's own
 # package doesn't automate these two either.
+#
+# V-258124/V-258125/V-258126 (pcsc-lite/opensc packages, pcscd active) are
+# the package/service companions DISA's package implements alongside
+# V-258121/V-258122 — added here 2026-08-14 as the same "quick win" the
+# DISA cross-check flagged. V-258125's fixtext says to enable/start
+# `pcscd.socket` (socket-activation — pcscd.service starts on demand when
+# something connects), but DISA's own Ansible content actually targets
+# `pcscd.service` instead, which looks like an error in their package;
+# this follows the fixtext (our source of truth) rather than DISA's
+# implementation here.
+#
+# pcsc-lite/opensc aren't in the free ubi-init images' repos (Molecule
+# confirmed: "No package pcsc-lite available" on rhel8/9/10) — unlike
+# openssh-server in ssh.yml, these need the container guard, per the
+# "package installs the UBI substitute images don't ship" category in the
+# role's container-guard doc.
+
+- name: V-258124 - install pcsc-lite
+  ansible.builtin.package:
+    name: pcsc-lite
+    state: present
+  when: not rhel_stig_in_container
+
+- name: V-258126 - install opensc
+  ansible.builtin.package:
+    name: opensc
+    state: present
+  when: not rhel_stig_in_container
 
 - name: V-258121 - set the smart-card driver in opensc.conf
   ansible.builtin.lineinfile:
@@ -22,6 +50,13 @@
     owner: root
     group: root
     mode: "0644"
+
+- name: V-258125 - activate the pcscd socket
+  ansible.builtin.systemd:
+    name: pcscd.socket
+    state: started
+    enabled: true
+  when: not rhel_stig_in_container
 
 - name: V-258122 - enable certificate-based (smart-card) authentication in sssd
   # sssd.conf is genuine INI (unlike opensc.conf above) — lineinfile's
