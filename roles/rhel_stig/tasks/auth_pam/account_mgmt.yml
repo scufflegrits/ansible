@@ -1,0 +1,134 @@
+---
+# Interactive-user filtering here reuses rhel_stig_uid_min/rhel_stig_nologin_shells
+# (defaults/main.yml) rather than introducing a second set of near-identical
+# vars for the same concept.
+#
+# Depends on ansible_facts.getent_shadow already being populated by
+# pam_stack.yml's "Gather local account password hash facts" task — main.yml
+# imports pam_stack.yml before this file. getent_passwd is (re)gathered here.
+
+- name: Gather local account facts
+  ansible.builtin.getent:
+    database: passwd
+
+# Built via an accumulating loop rather than one Jinja selectattr/rejectattr
+# expression — getent's uid field is a string, and Jinja's ge/gt/le/lt tests
+# do a plain Python comparison, so selectattr('value.1', 'ge', 1000) would
+# silently compare "999" >= "1000" lexicographically (true — wrong) instead
+# of numerically. Casting with `| int` per loop item, as done here, avoids
+# that trap.
+#
+# Initialized to [] first: if no account on the host ever matches (a bare
+# minimal image with no interactive users, e.g. Molecule containers), the
+# loop below's `when:` is false on every iteration, so the set_fact inside
+# it never runs at all — leaving the var undefined instead of empty for
+# every task after this one that loops over it.
+- name: Initialize the interactive-users list
+  ansible.builtin.set_fact:
+    rhel_stig_interactive_users: []
+
+- name: Determine interactive local usernames (UID >= rhel_stig_uid_min, real shell)
+  ansible.builtin.set_fact:
+    rhel_stig_interactive_users: "{{ rhel_stig_interactive_users | default([]) + [item.key] }}"
+  loop: "{{ ansible_facts.getent_passwd | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: >-
+    (item.value[1] | int) >= rhel_stig_uid_min and
+    item.value[5] not in rhel_stig_nologin_shells
+
+- name: V-258042 - enforce the account password max-age on existing interactive accounts
+  ansible.builtin.command: >-
+    chage -M {{ rhel_stig_password_max_days }} {{ item }}
+  loop: "{{ rhel_stig_interactive_users }}"
+  when: >-
+    (ansible_facts.getent_shadow[item][3] | default('') | string) != (rhel_stig_password_max_days | string)
+  changed_when: true
+
+# System-wide shell init files only — per-user dotfiles are explicitly out
+# of scope here (fixtext itself documents an ISSO-exception path for
+# application accounts that need a less restrictive umask instead of a
+# blanket rewrite of every user's own files).
+- name: V-258044 - set default umask to 077 in system-wide shell init files
+  ansible.builtin.replace:
+    path: "{{ item }}"
+    regexp: '^(\s*umask\s+)[0-7]+\b'
+    replace: '\g<1>077'
+  loop:
+    - /etc/bashrc
+    - /etc/profile
+    - /etc/csh.cshrc
+  register: rhel_stig_umask_replace
+  failed_when: >-
+    rhel_stig_umask_replace.failed and
+    'does not exist' not in (rhel_stig_umask_replace.msg | default(''))
+
+- name: V-258046 - disable interactive shells on system accounts
+  ansible.builtin.user:
+    name: "{{ item.key }}"
+    shell: /sbin/nologin
+  loop: "{{ ansible_facts.getent_passwd | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: >-
+    item.key != 'root' and
+    (item.value[1] | int) < rhel_stig_uid_min and
+    item.value[5] not in rhel_stig_nologin_shells
+
+- name: V-258069 - limit concurrent sessions for all accounts
+  ansible.builtin.lineinfile:
+    path: /etc/security/limits.conf
+    regexp: "^\\*\\s+hard\\s+maxlogins\\s"
+    line: "*    hard    maxlogins    {{ rhel_stig_max_concurrent_sessions }}"
+    insertbefore: BOF
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: V-258051 - assert every interactive user has a home directory assigned in /etc/passwd
+  ansible.builtin.assert:
+    that: (ansible_facts.getent_passwd[item][4] | default('')) != ''
+    fail_msg: >-
+      {{ item }} has no home directory assigned in /etc/passwd (V-258051).
+      Assign one (usermod -d ...) — choosing the right path/ownership is an
+      administrator decision.
+    success_msg: "{{ item }} has a home directory assigned (V-258051)."
+  loop: "{{ rhel_stig_interactive_users }}"
+
+- name: Check whether each interactive user's assigned home directory exists
+  ansible.builtin.stat:
+    path: "{{ ansible_facts.getent_passwd[item][4] }}"
+  loop: "{{ rhel_stig_interactive_users }}"
+  register: rhel_stig_homedir_stat
+
+- name: V-258052 - assert every assigned interactive-user home directory actually exists
+  ansible.builtin.assert:
+    that: item.stat.exists
+    fail_msg: >-
+      {{ item.item }}'s home directory
+      ({{ ansible_facts.getent_passwd[item.item][4] }}) is assigned in
+      /etc/passwd but doesn't exist on disk (V-258052).
+      Create it (mkdir + chown + chmod 0750) — see fixtext for the exact
+      command; ownership per-user is an administrator decision.
+    success_msg: "{{ item.item }}'s home directory exists (V-258052)."
+  loop: "{{ rhel_stig_homedir_stat.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: V-258059 - assert root is the only account with UID 0
+  ansible.builtin.assert:
+    that: >-
+      (ansible_facts.getent_passwd | dict2items
+        | selectattr('value.1', 'equalto', '0')
+        | rejectattr('key', 'equalto', 'root')
+        | list | length) == 0
+    fail_msg: >-
+      Account(s) other than root have UID 0 (V-258059):
+      {{ (ansible_facts.getent_passwd | dict2items
+          | selectattr('value.1', 'equalto', '0')
+          | rejectattr('key', 'equalto', 'root')
+          | map(attribute='key') | list) | join(', ') }}.
+      Reassign each to a UID > 0 (usermod -u) — the new UID is an
+      administrator decision (system range vs. a fresh unused UID).
+    success_msg: "root is the only account with UID 0 (V-258059)."

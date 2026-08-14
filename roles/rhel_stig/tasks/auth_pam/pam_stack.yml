@@ -1,0 +1,119 @@
+---
+# Wires the faillock/pwquality/pam_unix modules into system-auth and
+# password-auth. Prefers `authselect enable-feature` over hand-editing
+# these files wherever a feature toggle exists (with-faillock,
+# without-nullok) — that's DISA's own primary fixtext for those controls,
+# and it survives a later `authselect apply-changes` where a raw file edit
+# wouldn't. Where no feature toggle exists (pwquality control, hashing
+# rounds), this falls back to community.general.pamd editing the
+# authselect-generated files directly, matching fixtext's documented
+# fallback path: "Running authselect will overwrite this value unless a
+# custom authselect policy is created." A custom authselect profile would
+# avoid that caveat entirely, but is a materially bigger lift for the same
+# compliance outcome — accepted here as a known, documented tradeoff rather
+# than silently ignored.
+
+# authselect itself isn't part of the minimal package set on some of the
+# UBI/cloud-base images Molecule uses as RHEL/Alma/OL substitutes (confirmed
+# via [Errno 2] No such file or directory: 'authselect' — not a repo-config
+# gap, same "can't fully exercise this in a container substitute" category
+# as the package/service/kernel tasks in ../audit/). A real install always
+# ships authselect as part of the base PAM stack, so this is guarded the
+# same way rather than skipped/reworked.
+- name: Check current authselect profile and enabled features
+  ansible.builtin.command: authselect current
+  register: rhel_stig_authselect_current
+  changed_when: false
+  failed_when: false
+  when: not rhel_stig_in_container
+
+- name: V-258095/V-258096 - enable pam_faillock via authselect
+  ansible.builtin.command: authselect enable-feature with-faillock
+  when: >-
+    not rhel_stig_in_container and
+    'with-faillock' not in (rhel_stig_authselect_current.stdout | default(''))
+  changed_when: true
+
+- name: V-258094 - remove nullok (blank password logons) via authselect
+  ansible.builtin.command: authselect enable-feature without-nullok
+  when: >-
+    not rhel_stig_in_container and
+    'without-nullok' not in (rhel_stig_authselect_current.stdout | default(''))
+  changed_when: true
+
+- name: V-258097/V-258098 - require (not requisite) pam_pwquality.so in {{ item }}
+  community.general.pamd:
+    name: "{{ item }}"
+    type: password
+    control: requisite
+    module_path: pam_pwquality.so
+    new_control: required
+  loop:
+    - system-auth
+    - password-auth
+
+- name: V-258099/V-258100/V-258233 - set pam_unix.so hashing rounds in {{ item }}
+  community.general.pamd:
+    name: "{{ item }}"
+    type: password
+    control: sufficient
+    module_path: pam_unix.so
+    state: args_present
+    module_arguments:
+      - sha512
+      - "rounds={{ rhel_stig_pam_hash_rounds }}"
+  loop:
+    - system-auth
+    - password-auth
+
+- name: Check whether /etc/libuser.conf exists
+  ansible.builtin.stat:
+    path: /etc/libuser.conf
+  register: rhel_stig_libuser_conf_stat
+
+# libuser ships /etc/libuser.conf with a [defaults] section by default on a
+# real install; the minimal UBI substitute images used for some Molecule
+# platforms don't have the libuser package at all. A plain lineinfile with
+# create:true would append the bare key with no section header on those —
+# technically-invalid INI on the one substitute image that lacks the file,
+# never on a real host — so create it properly instead when it's missing.
+- name: Create /etc/libuser.conf with a [defaults] section if it doesn't exist
+  ansible.builtin.copy:
+    dest: /etc/libuser.conf
+    content: |
+      [defaults]
+      crypt_style = sha512
+    owner: root
+    group: root
+    mode: "0644"
+  when: not rhel_stig_libuser_conf_stat.stat.exists
+
+- name: V-258116 - use SHA-512 for account-administration utility password hashing
+  ansible.builtin.lineinfile:
+    path: /etc/libuser.conf
+    regexp: "^#?\\s*crypt_style\\s*="
+    line: "crypt_style = sha512"
+  when: rhel_stig_libuser_conf_stat.stat.exists
+
+- name: Gather local account password hash facts
+  ansible.builtin.getent:
+    database: shadow
+
+- name: Identify accounts without a SHA-512 (or locked/empty) password hash
+  ansible.builtin.set_fact:
+    rhel_stig_noncompliant_hash_accounts: >-
+      {{ ansible_facts.getent_shadow
+         | dict2items
+         | rejectattr('value.0', 'match', '^\$6\$|^!|^\*$|^$')
+         | map(attribute='key') | list }}
+
+- name: V-258231 - assert all interactive accounts use a SHA-512 (FIPS 140-3) password hash
+  ansible.builtin.assert:
+    that: rhel_stig_noncompliant_hash_accounts | length == 0
+    fail_msg: >-
+      Accounts with a non-SHA-512 password hash (V-258231):
+      {{ rhel_stig_noncompliant_hash_accounts | join(', ') }}.
+      Locking or re-hashing accounts automatically isn't something Ansible
+      should do silently; reset the password (passwd <user>) or lock the
+      account (passwd -l <user>) for each after review.
+    success_msg: "All local account password hashes are SHA-512 or locked/no-password (V-258231)."

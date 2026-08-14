@@ -1,0 +1,13 @@
+---
+- name: Configure pwquality.conf STIG-mandated complexity settings
+  ansible.builtin.lineinfile:
+    path: /etc/security/pwquality.conf
+    regexp: "^#?\\s*{{ item.key }}\\s*="
+    line: "{{ item.key }} = {{ item.value }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ rhel_stig_pwquality_settings }}"
+  loop_control:
+    label: "{{ item.v_id }} {{ item.key }}"

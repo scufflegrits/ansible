@@ -1,0 +1,39 @@
+---
+# Deviates from DISA's literal fixtext, which has you copy the vendor unit
+# file into the drop-in directory and hand-edit it there. A pure drop-in
+# override achieves the same effective ExecStart (verified the same way a
+# scanner checks it — systemctl cat/show) without ever touching a
+# package-owned file, so it survives package upgrades cleanly instead of
+# needing to be re-applied after one. `ExecStart=` with no value clears the
+# vendor unit's ExecStart before the replacement line takes effect — that's
+# how systemd drop-ins override (not append to) a multi-value directive.
+#
+# Not container-guarded: unlike augenrules/grubby/service-start tasks, this
+# is just a unit file plus a daemon-reload, which works fine under
+# Molecule's systemd: always containers.
+
+- name: Ensure systemd drop-in directory exists for service {{ item }}
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ item }}.service.d"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - emergency
+    - rescue
+
+- name: V-258128/V-258129 - require authentication for mode {{ item }}
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/{{ item }}.service.d/override.conf"
+    content: |
+      [Service]
+      ExecStart=
+      ExecStart=-/usr/lib/systemd/systemd-sulogin-shell {{ item }}
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - emergency
+    - rescue
+  notify: Reload systemd daemon

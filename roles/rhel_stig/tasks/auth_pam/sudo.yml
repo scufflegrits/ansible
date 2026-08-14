@@ -1,0 +1,41 @@
+---
+# community.general.sudoers manages per-user/per-group rule files, not
+# global `Defaults` directives or edits to pre-existing sudoers content —
+# not a fit for these three controls. Direct file management instead, with
+# `visudo -cf` validation on every write so a bad edit can never leave
+# sudo unusable.
+
+- name: V-258085 - use the invoking user's password for privilege escalation
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/stig-privilege-escalation
+    content: |
+      Defaults !targetpw
+      Defaults !rootpw
+      Defaults !runaspw
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "visudo -cf %s"
+
+- name: Find sudoers files that may contain NOPASSWD
+  ansible.builtin.find:
+    paths:
+      - /etc/sudoers.d
+    patterns: "*"
+    file_type: file
+  register: rhel_stig_sudoers_d_files
+
+- name: V-258106 - remove NOPASSWD from sudoers and sudoers.d files
+  ansible.builtin.replace:
+    path: "{{ item }}"
+    regexp: '^([^#\n]*)\bNOPASSWD:'
+    replace: '# \1NOPASSWD:'
+    validate: "visudo -cf %s"
+  loop: >-
+    {{ ['/etc/sudoers'] + (rhel_stig_sudoers_d_files.files | map(attribute='path') | list) }}
+
+- name: V-258118 - remove pam_succeed_if from the sudo PAM stack
+  ansible.builtin.lineinfile:
+    path: /etc/pam.d/sudo
+    regexp: "pam_succeed_if"
+    state: absent

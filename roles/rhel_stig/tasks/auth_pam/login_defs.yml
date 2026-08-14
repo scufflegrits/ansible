@@ -1,0 +1,25 @@
+---
+- name: Configure login.defs STIG-mandated account policy settings
+  ansible.builtin.lineinfile:
+    path: /etc/login.defs
+    regexp: "^#?\\s*{{ item.key }}\\s+"
+    line: "{{ item.key }}    {{ item.value }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ rhel_stig_login_defs_settings }}"
+  loop_control:
+    label: "{{ item.v_id }} {{ item.key }}"
+
+- name: Check current useradd defaults
+  ansible.builtin.command: useradd -D
+  register: rhel_stig_useradd_defaults
+  changed_when: false
+
+- name: V-258049 - disable account identifiers after inactivity (useradd default)
+  ansible.builtin.command: >-
+    useradd -D -f {{ rhel_stig_account_inactive_days }}
+  when: >-
+    ('INACTIVE=' ~ rhel_stig_account_inactive_days) not in rhel_stig_useradd_defaults.stdout
+  changed_when: true

@@ -17,3 +17,30 @@ rhel_stig_audit_mail_acct: root
 rhel_stig_audit_backlog_limit: 8192
 rhel_stig_audit_min_free_gb: 10
 rhel_stig_audit_log_group: root
+
+# auth_pam.yml tunables — password aging enforced on EXISTING accounts
+# (V-230364/V-230367). Must match the PASS_MIN_DAYS/PASS_MAX_DAYS values in
+# vars/auth_pam_rules.yml's login.defs table, which only govern accounts
+# created after the change; keep the two in sync if the STIG value changes.
+rhel_stig_pass_min_days: 1
+rhel_stig_pass_max_days: 60
+
+# Accounts at/above this UID, with a shell not in the exclusion list below,
+# are treated as human/interactive for the password-aging remediation loop.
+rhel_stig_uid_min: 1000
+rhel_stig_nologin_shells:
+  - /sbin/nologin
+  - /usr/sbin/nologin
+  - /bin/false
+  - /usr/bin/false
+
+# auth_pam tunables
+rhel_stig_pwquality_retry: 3
+rhel_stig_pwquality_minlen: 15
+rhel_stig_pam_hash_rounds: 100000
+rhel_stig_faillock_deny: 3
+rhel_stig_faillock_fail_interval: 900
+rhel_stig_faillock_unlock_time: 0
+rhel_stig_password_max_days: 60
+rhel_stig_account_inactive_days: 35
+rhel_stig_max_concurrent_sessions: 10

@@ -22,3 +22,21 @@
   ansible.builtin.command: newaliases
   when: not rhel_stig_in_container
   changed_when: true
+
+# V-244533/V-244534 fixtext calls for reloading sssd after a faillock
+# change, but sssd is optional (local-only hosts don't run it) — don't
+# fail the play over a service that was never expected to be present.
+- name: Restart sssd
+  ansible.builtin.systemd:
+    name: sssd
+    state: restarted
+  when: not rhel_stig_in_container
+  failed_when: false
+
+- name: Update dconf databases
+  ansible.builtin.command: dconf update
+  changed_when: true
+
+- name: Reload systemd daemon
+  ansible.builtin.systemd:
+    daemon_reload: true

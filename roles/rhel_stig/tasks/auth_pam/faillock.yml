@@ -1,0 +1,53 @@
+---
+- name: Configure faillock.conf STIG-mandated lockout settings
+  ansible.builtin.lineinfile:
+    path: /etc/security/faillock.conf
+    regexp: "^#?\\s*{{ item.key }}\\s*="
+    line: "{{ item.key }} = {{ item.value }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ rhel_stig_faillock_settings }}"
+  loop_control:
+    label: "{{ item.v_id }} {{ item.key }}"
+
+- name: V-258055 - lock the root account after repeated failed logons too
+  ansible.builtin.lineinfile:
+    path: /etc/security/faillock.conf
+    regexp: "^#?\\s*even_deny_root\\s*$"
+    line: even_deny_root
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+
+# Nondefault faillock tally directory (/var/log/faillock, so lockouts
+# survive a reboot — the default /var/run/faillock is tmpfs) needs its own
+# SELinux fcontext, which is meaningless against a Molecule container's
+# filesystem/SELinux state the same way the mount-topology checks in
+# filesystem.yml are — guarded the same way.
+- name: Ensure the persistent faillock tally directory exists
+  ansible.builtin.file:
+    path: /var/log/faillock
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  when: not rhel_stig_in_container
+
+- name: V-258080 - label the nondefault faillock tally directory for SELinux
+  ansible.builtin.command: >-
+    semanage fcontext -a -t faillog_t "/var/log/faillock(/.*)?"
+  register: rhel_stig_faillock_fcontext
+  changed_when: rhel_stig_faillock_fcontext.rc == 0
+  failed_when: >-
+    rhel_stig_faillock_fcontext.rc != 0 and
+    'already defined' not in rhel_stig_faillock_fcontext.stderr
+  when: not rhel_stig_in_container
+
+- name: Apply the faillog_t SELinux context to the faillock tally directory
+  ansible.builtin.command: restorecon -R -v /var/log/faillock
+  register: rhel_stig_faillock_restorecon
+  changed_when: rhel_stig_faillock_restorecon.stdout | trim | length > 0
+  when: not rhel_stig_in_container

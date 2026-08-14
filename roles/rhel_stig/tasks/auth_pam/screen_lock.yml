@@ -1,0 +1,46 @@
+---
+# Gated on the existing screen_lock_enabled class var (group_vars/class_*.yml)
+# — true for laptop/workstation, false for server/vm. That's exactly the
+# axis these GUI session-lock controls apply to.
+#
+# community.general.dconf (available via requirements.yml) was considered
+# and rejected here: it wraps `dconf write`, which targets the runtime
+# user/D-Bus dconf database, not the system-wide /etc/dconf/db/local.d/
+# policy keyfiles this STIG control requires, and it has no mechanism for
+# the lock files V-258022/V-258026 need at all — writing the keyfiles
+# directly (as DISA's own fixtext does) is the only way to get org-wide,
+# non-overridable enforcement.
+#
+# V-258019/V-258020 (smart-card removal action) are deliberately not
+# implemented — see ../main.yml's out-of-scope header.
+
+- name: V-258021/V-258025/V-258027 - configure the system-wide screensaver lock policy
+  ansible.builtin.copy:
+    dest: /etc/dconf/db/local.d/00-security-settings
+    content: |
+      [org/gnome/desktop/screensaver]
+      lock-enabled=true
+      lock-delay=uint32 5
+      picture-uri=''
+    owner: root
+    group: root
+    mode: "0644"
+  when: screen_lock_enabled
+  notify: Update dconf databases
+
+- name: V-258022/V-258026 - prevent users from overriding the screensaver lock policy
+  ansible.builtin.copy:
+    dest: /etc/dconf/db/local.d/locks/00-security-settings-lock
+    content: |
+      /org/gnome/desktop/screensaver/lock-enabled
+      /org/gnome/desktop/screensaver/lock-delay
+      /org/gnome/desktop/screensaver/picture-uri
+    owner: root
+    group: root
+    mode: "0644"
+  when: screen_lock_enabled
+  notify: Update dconf databases
+
+# V-258028 ("effective dconf policy must match the policy keyfiles") is
+# satisfied by the "Update dconf databases" handler firing whenever either
+# file above changes — no separate task needed.

@@ -9,7 +9,7 @@
   tags: [audit]
 
 - name: Authentication / PAM controls
-  ansible.builtin.import_tasks: auth_pam.yml
+  ansible.builtin.import_tasks: auth_pam/main.yml
   tags: [auth, pam]
 
 - name: SSH controls

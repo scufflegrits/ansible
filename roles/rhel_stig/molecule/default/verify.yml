@@ -1,15 +1,59 @@
 ---
-# Thin verifier — no control-specific assertions yet, since
-# roles/rhel_stig/tasks/*.yml are still TODO stubs. `molecule test` already
-# proves convergence (converge.yml) and idempotence (built-in idempotence
-# step) without anything here. As real remediation tasks are added per
-# control, add ansible.builtin.assert checks for a representative sample —
-# not full STIG-checklist coverage; that's a scanner's job, not Molecule's.
+# Thin verifier — a representative sample of ansible.builtin.assert checks
+# per implemented control topic, not full STIG-checklist coverage (that's a
+# scanner's job, not Molecule's). `molecule test` already proves convergence
+# (converge.yml) and idempotence (built-in idempotence step) on top of this.
+# ssh.yml/firewall.yml/banners.yml are still TODO stubs — nothing here for
+# those yet.
 
 - name: Verify
   hosts: all
   gather_facts: false
   tasks:
-    - name: Placeholder — replace with ansible.builtin.assert checks as controls are implemented
-      ansible.builtin.debug:
-        msg: No control assertions implemented yet.
+    - name: Check /etc/security/pwquality.conf minlen
+      ansible.builtin.command: grep -E '^minlen = 15$' /etc/security/pwquality.conf
+      register: rhel_stig_verify_pwquality
+      changed_when: false
+
+    - name: Assert pwquality minlen is enforced (V-258107)
+      ansible.builtin.assert:
+        that: rhel_stig_verify_pwquality.rc == 0
+
+    - name: Check /etc/security/faillock.conf deny
+      ansible.builtin.command: grep -E '^deny = 3$' /etc/security/faillock.conf
+      register: rhel_stig_verify_faillock
+      changed_when: false
+
+    - name: Assert faillock deny threshold is enforced (V-258054)
+      ansible.builtin.assert:
+        that: rhel_stig_verify_faillock.rc == 0
+
+    - name: Stat /etc/shadow
+      ansible.builtin.stat:
+        path: /etc/shadow
+      register: rhel_stig_verify_shadow_stat
+
+    - name: Assert /etc/shadow is mode 0000 (V-257934)
+      ansible.builtin.assert:
+        that: rhel_stig_verify_shadow_stat.stat.mode == '0000'
+
+    - name: Gather local account facts for UID 0 check
+      ansible.builtin.getent:
+        database: passwd
+
+    - name: Assert root is the only account with UID 0 (V-258059)
+      ansible.builtin.assert:
+        that: >-
+          (ansible_facts.getent_passwd | dict2items
+            | selectattr('value.1', 'equalto', '0')
+            | rejectattr('key', 'equalto', 'root')
+            | list | length) == 0
+
+    - name: Check emergency.service effective unit properties
+      ansible.builtin.systemd_service:
+        name: emergency.service
+      register: rhel_stig_verify_emergency_unit
+
+    - name: Assert emergency mode requires authentication (V-258128)
+      ansible.builtin.assert:
+        that: "'systemd-sulogin-shell emergency' in rhel_stig_verify_emergency_unit.status.ExecStart"

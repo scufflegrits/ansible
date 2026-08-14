@@ -1,0 +1,135 @@
+---
+# Data tables for the auth_pam control topic (roles/rhel_stig/tasks/auth_pam/).
+# Source: tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml — validated against
+# RHEL 9 only so far. Values are copied verbatim from each control's fix
+# text, not re-derived, so they stay traceable back to the STIG. Site-tunable
+# knobs (retry counts, thresholds a site might legitimately want to raise)
+# are pulled from defaults/main.yml instead of hardcoded here — see the
+# rhel_stig_pwquality_*/rhel_stig_faillock_*/rhel_stig_password_max_days
+# vars referenced below.
+
+# /etc/security/pwquality.conf key=value settings. Rendered by
+# tasks/auth_pam/pwquality.yml via a looped lineinfile.
+rhel_stig_pwquality_settings:
+  - v_id: V-258091
+    stig_id: RHEL-09-611010
+    key: retry
+    value: "{{ rhel_stig_pwquality_retry }}"
+  - v_id: V-258107
+    stig_id: RHEL-09-611090
+    key: minlen
+    value: "{{ rhel_stig_pwquality_minlen }}"
+  - v_id: V-258102
+    stig_id: RHEL-09-611065
+    key: lcredit
+    value: -1
+  - v_id: V-258103
+    stig_id: RHEL-09-611070
+    key: dcredit
+    value: -1
+  - v_id: V-258109
+    stig_id: RHEL-09-611100
+    key: ocredit
+    value: -1
+  - v_id: V-258111
+    stig_id: RHEL-09-611110
+    key: ucredit
+    value: -1
+  - v_id: V-258110
+    stig_id: RHEL-09-611105
+    key: dictcheck
+    value: 1
+  - v_id: V-258112
+    stig_id: RHEL-09-611115
+    key: difok
+    value: 8
+  - v_id: V-258113
+    stig_id: RHEL-09-611120
+    key: maxclassrepeat
+    value: 4
+  - v_id: V-258114
+    stig_id: RHEL-09-611125
+    key: maxrepeat
+    value: 3
+  - v_id: V-258115
+    stig_id: RHEL-09-611130
+    key: minclass
+    value: 4
+
+# /etc/login.defs key value settings (space-separated, not key=value).
+# Rendered by tasks/auth_pam/login_defs.yml.
+rhel_stig_login_defs_settings:
+  - v_id: V-258041
+    stig_id: RHEL-09-411010
+    key: PASS_MAX_DAYS
+    value: "{{ rhel_stig_password_max_days }}"
+  - v_id: V-258043
+    stig_id: RHEL-09-411020
+    key: CREATE_HOME
+    value: "yes"
+  - v_id: V-258117
+    stig_id: RHEL-09-611140
+    key: ENCRYPT_METHOD
+    value: SHA512
+
+# /etc/security/faillock.conf key=value settings. even_deny_root is a
+# value-less directive (a flag, not a key=value pair) so it's handled by a
+# separate task in faillock.yml rather than this table. Rendered by
+# tasks/auth_pam/faillock.yml.
+rhel_stig_faillock_settings:
+  - v_id: V-258054
+    stig_id: RHEL-09-411075
+    key: deny
+    value: "{{ rhel_stig_faillock_deny }}"
+  - v_id: V-258056
+    stig_id: RHEL-09-411085
+    key: fail_interval
+    value: "{{ rhel_stig_faillock_fail_interval }}"
+  - v_id: V-258057
+    stig_id: RHEL-09-411090
+    key: unlock_time
+    value: "{{ rhel_stig_faillock_unlock_time }}"
+  - v_id: V-258060
+    stig_id: RHEL-09-411105
+    key: dir
+    value: /var/log/faillock
+
+# /etc/{passwd,passwd-,shadow,shadow-,gshadow,gshadow-} ownership and mode.
+# Rendered by tasks/auth_pam/file_perms.yml.
+rhel_stig_auth_file_perms:
+  - v_id: V-257906/V-257907
+    stig_id: RHEL-09-232130/RHEL-09-232135
+    path: /etc/passwd
+    owner: root
+    group: root
+    mode: "0644"
+  - v_id: V-257908/V-257909
+    stig_id: RHEL-09-232140/RHEL-09-232145
+    path: /etc/passwd-
+    owner: root
+    group: root
+    mode: "0644"
+  - v_id: V-257910/V-257911/V-257934
+    stig_id: RHEL-09-232150/RHEL-09-232155/RHEL-09-232270
+    path: /etc/shadow
+    owner: root
+    group: root
+    mode: "0000"
+  - v_id: V-257912/V-257913/V-257897
+    stig_id: RHEL-09-232160/RHEL-09-232165/RHEL-09-232085
+    path: /etc/shadow-
+    owner: root
+    group: root
+    mode: "0000"
+  - v_id: V-257902/V-257903/V-257893
+    stig_id: RHEL-09-232110/RHEL-09-232115/RHEL-09-232065
+    path: /etc/gshadow
+    owner: root
+    group: root
+    mode: "0000"
+  - v_id: V-257904/V-257905/V-257894
+    stig_id: RHEL-09-232120/RHEL-09-232125/RHEL-09-232070
+    path: /etc/gshadow-
+    owner: root
+    group: root
+    mode: "0000"
