@@ -1,3 +1,60 @@
 ---
 # Login/consent banner controls.
-# TODO: populate against tools/stig/*.xml — no tasks implemented yet.
+# Source: tools/stig/U_RHEL_8_STIG_V2R8_Manual-xccdf.xml — validated against
+# RHEL 8 only so far (Alma/OL8/OL9/RHEL9/RHEL10 haven't been diffed against
+# their own manuals yet). The DoD banner text itself is identical across
+# every DISA OS STIG, so this file is expected to need little to no change
+# once those diffs happen — see vars/banners_rules.yml.
+#
+# The SSH banner control (V-230225) is a one-line sshd_config edit, not a
+# banner-text change — it just points sshd at the same /etc/issue this file
+# already owns. It lives here rather than ssh.yml because DISA groups all
+# three logon-path banner controls (CLI/SSH/GUI) under one control family
+# and they share the same banner file; revisit if ssh.yml grows enough
+# Banner-adjacent config of its own to make that split worth it.
+#
+# GUI banner controls are gated on screen_lock_enabled — same "does this
+# device class have a GUI at all" proxy used in auth_pam/screen_lock.yml —
+# per the fixtext's own applicability note ("If the system does not have a
+# graphical user interface installed, this requirement is Not Applicable").
+
+- name: Load banners data (DoD banner text)
+  ansible.builtin.include_vars: banners_rules.yml
+
+- name: V-230227 - display the DoD banner on command-line logon
+  ansible.builtin.copy:
+    dest: /etc/issue
+    content: "{{ rhel_stig_dod_banner_text }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+# openssh-server isn't installed on some of the minimal container images
+# Molecule uses as substitutes (confirmed via "Destination /etc/ssh/sshd_config
+# does not exist" — same "can't fully exercise this in a container
+# substitute" category as authselect in auth_pam/pam_stack.yml). A real
+# install always ships sshd_config, so this is guarded rather than blindly
+# creating a bare sshd_config with nothing but a Banner line in it.
+- name: V-230225 - point sshd at the DoD banner
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "^#?\\s*Banner\\s"
+    line: "Banner /etc/issue"
+    owner: root
+    group: root
+    mode: "0600"
+  when: not rhel_stig_in_container
+  notify: Restart sshd
+
+- name: V-230226/V-244519 - display the DoD banner on graphical logon
+  ansible.builtin.copy:
+    dest: /etc/dconf/db/local.d/01-banner-message
+    content: |
+      [org/gnome/login-screen]
+      banner-message-enable=true
+      banner-message-text='{{ rhel_stig_dod_banner_text | trim | replace('\n', '\\n') }}'
+    owner: root
+    group: root
+    mode: "0644"
+  when: screen_lock_enabled
+  notify: Update dconf databases

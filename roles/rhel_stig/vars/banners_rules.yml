@@ -1,0 +1,27 @@
+---
+# Data for the banners control topic (roles/rhel_stig/tasks/banners.yml).
+# Source: tools/stig/U_RHEL_8_STIG_V2R8_Manual-xccdf.xml — validated against
+# RHEL 8 only so far (this is the first OS manual banners.yml has been
+# written against — Alma/OL8/OL9/RHEL9/RHEL10 haven't been diffed yet).
+#
+# The Standard Mandatory DoD Notice and Consent Banner is identical,
+# word-for-word, across every DISA OS STIG — this is DoD-mandated exact
+# text, not a per-site preference, so it lives here as a literal (like
+# audit_rules.yml's fixed values) rather than as an overridable default.
+# Defined once and rendered into both /etc/issue (plain) and the GUI dconf
+# banner-message-text key (\n-escaped single line, via a `replace` filter
+# in the task) rather than duplicating the ~800-character text twice.
+rhel_stig_dod_banner_text: |
+  You are accessing a U.S. Government (USG) Information System (IS) that is provided for USG-authorized use only.
+
+  By using this IS (which includes any device attached to this IS), you consent to the following conditions:
+
+  -The USG routinely intercepts and monitors communications on this IS for purposes including, but not limited to, penetration testing, COMSEC monitoring, network operations and defense, personnel misconduct (PM), law enforcement (LE), and counterintelligence (CI) investigations.
+
+  -At any time, the USG may inspect and seize data stored on this IS.
+
+  -Communications using, or data stored on, this IS are not private, are subject to routine monitoring, interception, and search, and may be disclosed or used for any USG-authorized purpose.
+
+  -This IS includes security measures (e.g., authentication and access controls) to protect USG interests -- not for your personal benefit or privacy.
+
+  -Notwithstanding the above, using this IS does not constitute consent to PM, LE or CI investigative searching or monitoring of the content of privileged communications, or work product, related to personal representation or services by attorneys, psychotherapists, or clergy, and their assistants. Such communications and work product are private and confidential. See User Agreement for details.

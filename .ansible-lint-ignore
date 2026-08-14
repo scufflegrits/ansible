@@ -1,0 +1,6 @@
+# DoD banner text is DISA-mandated verbatim wording (see
+# roles/rhel_stig/vars/banners_rules.yml's own header comment) — not
+# reflowed to satisfy a line-length linter, since manually wrapping it
+# would insert newlines into the actual /etc/issue and GUI banner text that
+# aren't part of the mandated string.
+roles/rhel_stig/vars/banners_rules.yml yaml[line-length]
