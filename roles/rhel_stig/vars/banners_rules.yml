@@ -1,8 +1,9 @@
 ---
 # Data for the banners control topic (roles/rhel_stig/tasks/banners.yml).
-# Source: tools/stig/U_RHEL_8_STIG_V2R8_Manual-xccdf.xml — validated against
-# RHEL 8 only so far (this is the first OS manual banners.yml has been
-# written against — Alma/OL8/OL9/RHEL9/RHEL10 haven't been diffed yet).
+# Source: tools/stig/U_RHEL_8_STIG_V2R8_Manual-xccdf.xml, cross-checked
+# word-for-word against tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml
+# (Alma/OL8/OL9/RHEL10 still haven't been diffed against their own
+# manuals).
 #
 # The Standard Mandatory DoD Notice and Consent Banner is identical,
 # word-for-word, across every DISA OS STIG — this is DoD-mandated exact
