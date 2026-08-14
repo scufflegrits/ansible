@@ -57,6 +57,10 @@ cd roles/rhel_stig
 ~/.venv/bin/molecule test
 ```
 
+See `roles/rhel_stig/molecule/README-molecule.md` for how Molecule and
+Podman fit together, running just one control-topic during development
+instead of the full role, and forks/parallelism tuning.
+
 ### Swapping in real RHEL images (requires a Red Hat subscription)
 
 The RHEL 8/9/10 platforms currently use `registry.access.redhat.com/ubiN/ubi-init`

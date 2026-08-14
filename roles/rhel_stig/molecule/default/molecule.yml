@@ -89,6 +89,16 @@ provisioner:
     # resolves. MOLECULE_PROJECT_DIRECTORY is the role root
     # (roles/rhel_stig); its parent is roles/.
     ANSIBLE_ROLES_PATH: "${MOLECULE_PROJECT_DIRECTORY}/.."
+    # The repo-root ansible.cfg (forks = 10) is never picked up here —
+    # Ansible only auto-loads ./ansible.cfg relative to cwd, and molecule
+    # runs from roles/rhel_stig, not the repo root. Without this, forks
+    # silently falls back to the default of 5, so the 6 platforms below
+    # don't all converge in the same batch. See README-molecule.md.
+    ANSIBLE_FORKS: "12"
+    # Don't lockstep-wait per task on the slowest image (ubi-init ships a
+    # heavier boot than plain alma9/oraclelinux) — let faster hosts race
+    # ahead through the role's many tasks per topic file.
+    ANSIBLE_STRATEGY: free
   inventory:
     group_vars:
       all:
