@@ -10,7 +10,8 @@
 # - V-257879 (local disk encryption at rest) — fixtext itself says
 #   encrypting a partition on an already-installed system requires
 #   resizing/recreating it; this is a provisioning-time decision, not
-#   something Ansible should attempt against a live host. Waiver candidate.
+#   something Ansible should attempt against a live host. See
+#   docs/waiver/rhel9/V-257879.md.
 #
 # Already owned by other topic files, not duplicated here:
 # - V-258180/V-258210/V-258215/V-258216 (audit records for mount/umount

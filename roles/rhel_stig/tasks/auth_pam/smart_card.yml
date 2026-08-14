@@ -1,0 +1,42 @@
+---
+# Smart-card/CAC middleware config. Unlike screen_lock.yml's V-258019/
+# V-258020, these two aren't GUI-gated — they're system-wide auth config,
+# same as DISA's own rhel9STIG Ansible package (V2R9), which applies both
+# unconditionally with no CAC-hardware group_var. Both are inert without a
+# card reader: opensc's driver preference never loads without a reader, and
+# pam_cert_auth=True only enables sssd's *capability* to try cert-based
+# auth alongside password auth, it doesn't disable password login.
+#
+# V-258123 (cert status checking / OCSP-CRL) and V-258132 (PKI identity
+# mapping) remain out of scope — see ../main.yml's header. Both need a real
+# PKI server endpoint (OCSP responder / CRL distribution point / mapping
+# rules) that doesn't exist in group_vars for any env yet; DISA's own
+# package doesn't automate these two either.
+
+- name: V-258121 - set the smart-card driver in opensc.conf
+  ansible.builtin.lineinfile:
+    path: /etc/opensc.conf
+    regexp: '^\s*card_drivers\s*='
+    line: "card_drivers = cac;"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: V-258122 - enable certificate-based (smart-card) authentication in sssd
+  # sssd.conf is genuine INI (unlike opensc.conf above) — lineinfile's
+  # insertafter silently appends outside the section if [pam] doesn't
+  # exist yet, so this uses ini_file (already a required collection via
+  # requirements.yml) for correct section handling, same module DISA's own
+  # package uses for this exact rule.
+  community.general.ini_file:
+    path: /etc/sssd/sssd.conf
+    section: pam
+    option: pam_cert_auth
+    value: "True"
+    no_extra_spaces: true
+    create: true
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Restart sssd

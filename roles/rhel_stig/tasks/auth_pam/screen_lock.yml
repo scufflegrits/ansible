@@ -11,10 +11,17 @@
 # directly (as DISA's own fixtext does) is the only way to get org-wide,
 # non-overridable enforcement.
 #
-# V-258019/V-258020 (smart-card removal action) are deliberately not
-# implemented — see ../main.yml's out-of-scope header.
+# V-258019/V-258020 (lock the session on smart-card removal) are the same
+# GUI/dconf family as the screensaver-lock controls below (same keyfiles,
+# same handler) — folded in here rather than a separate file. Per DISA's
+# own rhel9STIG Ansible package (V2R9), these keys are safe to set
+# unconditionally: they're inert with no smart-card reader present, only
+# taking effect if a card is ever inserted and removed. Still gated on
+# screen_lock_enabled here (not unconditional like DISA) since they're
+# GNOME/GUI-only settings and that's the axis the rest of this file already
+# uses to mean "has a GUI session."
 
-- name: V-258021/V-258025/V-258027 - configure the system-wide screensaver lock policy
+- name: V-258019/V-258021/V-258025/V-258027 - configure the system-wide screensaver lock policy
   ansible.builtin.copy:
     dest: /etc/dconf/db/local.d/00-security-settings
     content: |
@@ -22,19 +29,23 @@
       lock-enabled=true
       lock-delay=uint32 5
       picture-uri=''
+
+      [org/gnome/settings-daemon/peripherals/smartcard]
+      removal-action='lock-screen'
     owner: root
     group: root
     mode: "0644"
   when: screen_lock_enabled
   notify: Update dconf databases
 
-- name: V-258022/V-258026 - prevent users from overriding the screensaver lock policy
+- name: V-258020/V-258022/V-258026 - prevent users from overriding the screensaver lock policy
   ansible.builtin.copy:
     dest: /etc/dconf/db/local.d/locks/00-security-settings-lock
     content: |
       /org/gnome/desktop/screensaver/lock-enabled
       /org/gnome/desktop/screensaver/lock-delay
       /org/gnome/desktop/screensaver/picture-uri
+      /org/gnome/settings-daemon/peripherals/smartcard/removal-action
     owner: root
     group: root
     mode: "0644"

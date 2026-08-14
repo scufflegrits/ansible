@@ -1,0 +1,3 @@
+# Scratch/reference material pulled in for a session (e.g. vendor STIG
+# Ansible packages) — not redistributed source, kept out of git.
+temp/

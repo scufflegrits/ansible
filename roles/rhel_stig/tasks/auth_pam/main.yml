@@ -5,22 +5,22 @@
 # (validated against RHEL 9 only so far — Alma/OL8/OL9/RHEL8/RHEL10 haven't
 # been diffed against their own manuals yet).
 #
-# Deliberately NOT implemented this pass (documented, not silently
-# dropped — same spirit as README's "deliberately do NOT port" list):
+# Deliberately NOT implemented this pass — see docs/waiver/rhel9/ for the
+# formal waiver on each:
 #
-# - V-258019/V-258020 (smart-card session-lock-on-removal) and
-#   V-258121/V-258122/V-258123/V-258132 (CAC driver, cert-based smart-card
-#   auth, cert status checking, PKI identity mapping) — no CAC/PKI
-#   infrastructure exists anywhere in group_vars yet. Waiver candidates,
-#   not fake automation against infrastructure that doesn't exist.
-# - V-258047 (72h temporary-account expiry) and V-258058 (no unauthorized
-#   accounts) — both require a site-specific "this account is
-#   authorized/temporary" allowlist that doesn't exist. Process/waiver
-#   candidates, not something Ansible can determine on its own.
-# - V-257787/V-257789 (GRUB bootloader superuser password/name) — real
-#   controls, but bootloader hardening, not PAM/authentication. No existing
-#   topic file is a natural home; a future topic decision, not forced in
-#   here.
+# - V-258123 (cert status checking / OCSP-CRL) and V-258132 (PKI identity
+#   mapping) — need a real PKI server endpoint that doesn't exist in
+#   group_vars for any env yet. (V-258019/V-258020 and V-258121/V-258122 —
+#   session-lock-on-removal, driver/cert-auth enable — were implemented
+#   2026-08-14 after cross-checking against DISA's own rhel9STIG Ansible
+#   package V2R9, which applies them unconditionally with no CAC-hardware
+#   gating; see screen_lock.yml and smart_card.yml.)
+# - docs/waiver/rhel9/V-258047.md, V-258058.md (72h temporary-account
+#   expiry, no unauthorized accounts) — both require a site-specific
+#   "this account is authorized/temporary" allowlist that doesn't exist.
+# - docs/waiver/rhel9/V-257787.md, V-257789.md (GRUB bootloader superuser
+#   password/name) — real controls, but bootloader hardening, not
+#   PAM/authentication. No existing topic file is a natural home.
 
 - name: Load auth_pam data tables (pwquality/faillock/login.defs/file-perms)
   ansible.builtin.include_vars: auth_pam_rules.yml
@@ -48,6 +48,9 @@
 
 - name: Graphical session lock (screensaver)
   ansible.builtin.import_tasks: screen_lock.yml
+
+- name: Smart-card/CAC middleware config
+  ansible.builtin.import_tasks: smart_card.yml
 
 - name: Single-user/emergency mode authentication
   ansible.builtin.import_tasks: single_user_mode.yml
