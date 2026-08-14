@@ -1,0 +1,9 @@
+---
+# Server-class devices — typically headless, physically secured in a
+# datacenter/rack. Physical/mobile-only controls (wireless, screen lock,
+# power management) generally don't apply here — verify per control rather
+# than assuming, and document a scoped waiver under
+# docs/waiver/<os>/class/server/ if a control is genuinely not applicable.
+
+device_class: server
+screen_lock_enabled: false

@@ -1,0 +1,9 @@
+---
+# VM-class devices — headless, no physical console/media in the STIG sense.
+# Controls scoped to physical hardware (BIOS/UEFI, removable media, wireless,
+# power management) are typically not applicable here — verify per control,
+# and document a scoped waiver under docs/waiver/<os>/class/vm/ if a control
+# is genuinely not applicable rather than silently skipping it.
+
+device_class: vm
+screen_lock_enabled: false

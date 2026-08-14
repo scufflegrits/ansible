@@ -1,0 +1,10 @@
+---
+# force — vlan 2600, 10.26.26.0/24.
+# Placeholder values — fill in real syslog/NTP targets for this VLAN.
+
+env_name: force
+env_vlan_id: 2600
+env_subnet: 10.26.26.0/24
+
+ntp_servers: []
+syslog_server: ""

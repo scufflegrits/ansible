@@ -1,0 +1,182 @@
+# ansible — STIG remediation
+
+Ansible playbooks that remediate DISA STIG findings on Alma Linux, Oracle
+Linux 8/9, and RHEL 8/9/10, across two operating contexts:
+
+- **vlab** — flat lab network, VMs only, no environment segmentation
+  (`inventory/vlab/`)
+- **production** — multiple VLANs (`sail`, `noc`, `force`, ...), each with a
+  mix of laptops, workstations, servers, and VMs (`inventory/production/`)
+
+## Layout
+
+| Path                     | Purpose                                                             |
+| ------------------------ | ------------------------------------------------------------------- |
+| `tools/stig/`            | DISA XCCDF STIG manuals per OS — control source of truth            |
+| `docs/waiver/<os>/`      | Controls that can't be remediated for that OS, with justification   |
+| `inventory/vlab/`        | vlab inventory + environment-scoped group_vars                      |
+| `inventory/production/`  | production inventory + environment-scoped group_vars (per VLAN)     |
+| `group_vars/os_*.yml`    | OS-specific control values (package names, paths, applicability)    |
+| `group_vars/class_*.yml` | Device-class-specific control values (laptop/workstation/server/vm) |
+| `roles/rhel_stig/`       | Shared remediation role for all six OS targets                      |
+| `playbooks/`             | Entry-point playbooks                                               |
+
+## Inventory model
+
+Every host belongs to three groups — one per axis:
+
+- `os_<name>` — alma, ol8, ol9, rhel8, rhel9, rhel10
+- `env_<name>` — vlab, sail, noc, force, ...
+- `class_<name>` — laptop, workstation, server, vm (production only — vlab
+  is VMs-only, so it's omitted there)
+
+`group_vars` from all three merge onto each host automatically. `os_*` and
+`class_*` vars live at the repo root (identical regardless of environment);
+`env_*` vars live inside each inventory directory (`inventory/vlab/group_vars/`,
+`inventory/production/group_vars/`) so they never leak across inventories.
+
+Run against a slice with standard Ansible group math, e.g.:
+
+```
+ansible-playbook -i inventory/production/inventory.ini playbooks/stig_remediate.yml --limit os_rhel10
+ansible-playbook -i inventory/production/inventory.ini playbooks/stig_remediate.yml --limit "env_sail:&class_laptop"
+```
+
+## Testing
+
+`roles/rhel_stig/molecule/default/` tests the role itself (converges
+cleanly, is idempotent) using Podman — it is not a STIG compliance
+framework; that's a scanner's job against real vlab/production hosts.
+All six targets are covered: Alma Linux 9, Oracle Linux 8/9, and RHEL
+8/9/10 (RHEL via Red Hat's UBI-init images, since real RHEL requires a
+subscription — a minimal package subset, so treat those three as testing
+the role's logic, not a stand-in for a real RHEL compliance target).
+
+```
+cd roles/rhel_stig
+~/.venv/bin/molecule test
+```
+
+### Swapping in real RHEL images (requires a Red Hat subscription)
+
+The RHEL 8/9/10 platforms currently use `registry.access.redhat.com/ubiN/ubi-init`
+(free, no login, but a minimal package subset). If you have an active Red
+Hat subscription, real RHEL container images live on `registry.redhat.io`
+instead — that registry requires authentication, UBI's does not.
+
+1. **Confirm your subscription has Simple Content Access (SCA) enabled.**
+   Most subscriptions activated since 2021 have this by default — it's what
+   lets an account pull entitled content without attaching a specific
+   subscription/manifest first. Check under Subscriptions on
+   [access.redhat.com](https://access.redhat.com) if unsure.
+1. **Create a registry service account** at
+   [access.redhat.com/terms-based-registry](https://access.redhat.com/terms-based-registry/)
+   rather than using your personal SSO password directly — it gives you a
+   registry-scoped username/token pair you can revoke independently.
+1. **Log in with Podman:**
+   ```
+   podman login registry.redhat.io
+   ```
+   using the service account username and token. Credentials land in
+   `~/.config/containers/auth.json`, not in this repo — never commit that
+   file or paste the token into a playbook/inventory.
+1. **Look up the exact repository and tag** for RHEL 8, 9, and 10 base
+   images in the [Red Hat Ecosystem Catalog](https://catalog.redhat.com)
+   (search "Red Hat Enterprise Linux"). Repository paths and whether a
+   separate systemd/`-init` variant exists (mirroring the `ubi-init`
+   pattern already used here) can change per release, so confirm there
+   rather than trusting a guessed path. Sanity-check with a plain pull
+   first, e.g.:
+   ```
+   podman pull registry.redhat.io/rhel8/rhel-init:latest
+   ```
+1. **Swap the image** in `roles/rhel_stig/molecule/default/molecule.yml`
+   for each `rhel_stig-rhel8`/`rhel9`/`rhel10` platform entry once the pull
+   succeeds, then re-run `molecule test` to confirm convergence still
+   passes against the real image.
+
+## Compliance scanning (Evaluate-STIG)
+
+`tools/Evaluate-STIG/Evaluate-STIG_1.2607.0/Evaluate-STIG/` is DISA's
+official scanner — the source of real compliance evidence for this
+project. It is not related to [Molecule](#testing): Molecule only proves
+the `rhel_stig` role's own logic converges and is idempotent; Evaluate-STIG
+is what actually scans a live host and produces checklist evidence
+(CKL/CKLB) against the real DISA benchmarks.
+
+**Coverage of this project's six targets** (checked against the bundled
+`Modules/Scan-*_Checks/` — run `--ListSupportedProducts` for the full,
+current list):
+
+| OS                 | Native support                                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| RHEL 8 / 9 / 10    | Yes — `Scan-RHEL8`, `Scan-RHEL9`, `Scan-RHEL10`                                                             |
+| Oracle Linux 8 / 9 | Yes — `Scan-Oracle8`, `Scan-Oracle9` (Oracle Linux, confirmed by module content — not Oracle DB)            |
+| Alma Linux 9       | No native module — confirmed no `Alma` entry exists anywhere in `xml/STIGList.xml`. Two options, see below. |
+
+**Alma Linux 9 — two scanning options, real tradeoff between them:**
+
+1. **Manual XCCDF drop-in (current default).** `StigContent/Manual/` is
+   Evaluate-STIG's drop-in location for STIGs it doesn't natively support,
+   so `tools/stig/U_CL_AlmaLinux_OS_9_STIG_V1R7_Manual-xccdf.xml` is
+   symlinked there (`StigContent/Manual/U_CL_AlmaLinux_OS_9_STIG_V1R7_Manual-xccdf.xml`)
+   — keeps `tools/stig/` as the single source of truth instead of a second
+   copy that can drift. Gets you the *correct* Alma STIG V-IDs in the
+   checklist, but there is no PowerShell check module behind a
+   manually-dropped STIG, so nothing is actually evaluated automatically —
+   every finding lands as "Not Reviewed" pending manual review.
+1. **`--ForceSTIG RHEL9`.** RHEL9's entry in `xml/STIGList.xml` gates
+   itself with `<DetectionCode>Test-IsRunningOS -Version RHEL9</DetectionCode>`,
+   which normally excludes Alma. `--ForceSTIG` (`Ignore detection of STIG applicability and forcefully run a scan of selected STIG(s)`) bypasses
+   that gate and runs the real, automated `Scan-RHEL9_Checks` module
+   against the Alma host — actual Pass/Fail results, not a static
+   checklist. The cost: results come back labeled under RHEL9's benchmark
+   and V-IDs, not Alma's official ones, and Evaluate-STIG logs its own
+   warning when this is used — `Evaluate-STIG results are not guaranteed with this option. Use at own risk.` — since RHEL9-specific check logic
+   (paths, package names, defaults) isn't guaranteed to hold on Alma even
+   though the two are binary-compatible.
+
+Neither has been run against a live Alma host yet to see how close (2)
+actually tracks reality — worth validating against a vlab Alma VM before
+trusting it over (1).
+
+**Prerequisite**: Evaluate-STIG's Bash wrapper shells out to PowerShell
+(`pwsh`) to run the actual `Evaluate-STIG.ps1` engine — `pwsh` must be
+present on whichever host is being scanned (already installed on this dev
+host at `/usr/local/bin/pwsh`). `Prerequisites/Test-Prerequisites.sh`
+checks this.
+
+**Manual invocation** (run locally on the host being scanned — this tool
+inspects local system state, it isn't a remote/SSH scanner):
+
+```
+cd tools/Evaluate-STIG/Evaluate-STIG_1.2607.0/Evaluate-STIG
+sudo ./Evaluate-STIG_Bash.sh --ListApplicableProducts   # preview what would be scanned on this host
+sudo ./Evaluate-STIG_Bash.sh --Output CKLB --OutputPath /tmp/evaluate-stig-results
+```
+
+**Status**: documentation only for now — no Ansible automation runs this
+yet. The natural next step, once `roles/rhel_stig/tasks/*.yml` has real
+remediation logic to verify, is a playbook that copies this tool to each
+target and pulls the CKLB results back centrally; not built yet.
+
+## Status
+
+`roles/rhel_stig/tasks/audit/` (89 controls) and the 4 audit-adjacent
+mount/partition controls in `filesystem.yml` are implemented, validated
+against the RHEL 9 manual (`tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml`)
+and passing `molecule test` across all six platforms — real values, not
+placeholders, though Alma/OL8/OL9/RHEL8/RHEL10 haven't been diffed against
+their own manuals yet to confirm audit mechanics match. `auth_pam.yml`,
+`ssh.yml`, `firewall.yml`, and `banners.yml` are still TODO stubs — build
+them out the same way, one control-topic file at a time. Inventory files
+currently contain illustrative placeholder hosts — replace with real
+hostnames as they're provisioned.
+
+Tasks that can't run meaningfully inside a Molecule/Podman container
+(service starts, `augenrules --load`, `grubby` kernel args, package
+installs where the UBI substitute images lack the package entirely) are
+guarded by `rhel_stig_in_container` (`roles/rhel_stig/defaults/main.yml`)
+and skipped there — config file content still gets deployed and
+idempotency-tested regardless. Real service/kernel/package behavior is
+Evaluate-STIG's job against real vlab/production hosts.

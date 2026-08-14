@@ -1,0 +1,1981 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<FileList Version="1.2607.0" ReleaseDate="2026-Jul-28">
+  <File Name="Template_AnswerFile.xml">
+    <Path>\AnswerFiles</Path>
+    <ScanReq>NotRequired</ScanReq>
+    <SHA256Hash>CFA223A8E6A97F7216D99130B199F9403FB0EC2D8F59EE9309EE4A71AD6F2E3F</SHA256Hash>
+  </File>
+  <File Name="CHANGELOG.pdf">
+    <Path>\Doc</Path>
+    <ScanReq>NotRequired</ScanReq>
+    <SHA256Hash>4A64A1AC36CE983C2AF3C9A2FAE95D291531BCCA4C5FDA2EE026D5D03C538982</SHA256Hash>
+  </File>
+  <File Name="Evaluate-STIG_Calculator_and_Metrics.xlsx">
+    <Path>\Doc</Path>
+    <ScanReq>NotRequired</ScanReq>
+    <SHA256Hash>73226FDF2CF084FCFF7536FAEF9EC1DDC8E00DC3C96C0473C1AC6F49AD8E335C</SHA256Hash>
+  </File>
+  <File Name="Evaluate-STIG_FullSlides.pptx">
+    <Path>\Doc</Path>
+    <ScanReq>NotRequired</ScanReq>
+    <SHA256Hash>FCBB665D7C413C02C87BACCF0236C1C8D09E3B81A1B8CB6C7369EBB711F37D91</SHA256Hash>
+  </File>
+  <File Name="Evaluate-STIG_to_STIG_Manager_Guide.pdf">
+    <Path>\Doc</Path>
+    <ScanReq>NotRequired</ScanReq>
+    <SHA256Hash>2DA3436560EC8D2372373DD1AD493761C706DCB92ABB35D96BBF1DE051B1007E</SHA256Hash>
+  </File>
+  <File Name="Evaluate-STIG_UserGuide.pdf">
+    <Path>\Doc</Path>
+    <ScanReq>NotRequired</ScanReq>
+    <SHA256Hash>D2B63F71C0B8991E974A5205F3ED71A04B7493964311F910D79D1548EBFF7EAB</SHA256Hash>
+  </File>
+  <File Name="AdobeColdFusion.psd1">
+    <Path>\Modules\Master_Functions\AdobeColdFusion</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>FBFB25814B5069368307545F8280759AEBAA2DB431A190D420750F725737AE1A</SHA256Hash>
+  </File>
+  <File Name="AdobeColdFusion.psm1">
+    <Path>\Modules\Master_Functions\AdobeColdFusion</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>07922014ED2197D148642A0DBC49BDADE8636D58F3B17BBDD6DE23658D5A60C6</SHA256Hash>
+  </File>
+  <File Name="Apache.psd1">
+    <Path>\Modules\Master_Functions\Apache</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>06F145D0CE04EE4A06E078506308C6B0E729F8C1F6A7EF0BDC914B775F4C4A81</SHA256Hash>
+  </File>
+  <File Name="Apache.psm1">
+    <Path>\Modules\Master_Functions\Apache</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>426C62D5180CDB67A0C052E5B96C6EAF8A73D75912A6901B06B1F4EDA4FDF186</SHA256Hash>
+  </File>
+  <File Name="Cisco.psd1">
+    <Path>\Modules\Master_Functions\Cisco</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>04ED2440A37353E1FD97773D85D0C1A30E2667613D4460AB5285E1C6047F3950</SHA256Hash>
+  </File>
+  <File Name="Cisco.psm1">
+    <Path>\Modules\Master_Functions\Cisco</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>F2A7E64131185FDF325E9E0DB456CE707B8990D0D563C7B63E144936DDF1842D</SHA256Hash>
+  </File>
+  <File Name="FormatOutput.psd1">
+    <Path>\Modules\Master_Functions\FormatOutput</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>71CF0F985AE3857EB3694A7C2156CFAD1ACA28CB27CAB690BF7905889E1099AE</SHA256Hash>
+  </File>
+  <File Name="FormatOutput.psm1">
+    <Path>\Modules\Master_Functions\FormatOutput</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>9EFB919430735866D2B3521C6E343BAFE68A9DEBA3707F76A8756D8C41543ED2</SHA256Hash>
+  </File>
+  <File Name="RemoteScan.psd1">
+    <Path>\Modules\Master_Functions\RemoteScan</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>D2D3832FB1B28A9F9E3FCB5F22DD7827E8326D2F6282D71E3F3C2921E988391F</SHA256Hash>
+  </File>
+  <File Name="RemoteScan.psm1">
+    <Path>\Modules\Master_Functions\RemoteScan</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>F02EECAD6CFA4F0D2FEDEA1758EE64B7A62B569F2731AF4055976BC0E07F3E69</SHA256Hash>
+  </File>
+  <File Name="Splunk.psd1">
+    <Path>\Modules\Master_Functions\Splunk</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>2D53FD1A54458DE393E716E0DAE0928B2DF1319F483ADE93ABF4152DE6EC8D43</SHA256Hash>
+  </File>
+  <File Name="Splunk.psm1">
+    <Path>\Modules\Master_Functions\Splunk</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E2B6A7EAE73D30E2D1DE1D704638D8CDDF75C179E4447A949DFBAE1C3E78E849</SHA256Hash>
+  </File>
+  <File Name="STIGDetection.psd1">
+    <Path>\Modules\Master_Functions\STIGDetection</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>8B72D3E9F1788D51232CAEEBF9B7D0D979238408B96673B7D17EF54F778FA784</SHA256Hash>
+  </File>
+  <File Name="STIGDetection.psm1">
+    <Path>\Modules\Master_Functions\STIGDetection</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>96BD3437A7B13C8AAD5170DD6D0046DAA69767BD22660192F434F947771F5366</SHA256Hash>
+  </File>
+  <File Name="STIGManager.psd1">
+    <Path>\Modules\Master_Functions\STIGManager</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E225B63EA378332E417E91096DDF83DF2F5CB4107F028C9C4E3C67BC9A45D121</SHA256Hash>
+  </File>
+  <File Name="STIGManager.psm1">
+    <Path>\Modules\Master_Functions\STIGManager</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>C8C901317320231FAA6425C94B6DAA1EA415CE0946FE3255ED4EF17728AAB4CA</SHA256Hash>
+  </File>
+  <File Name="Tomcat.psd1">
+    <Path>\Modules\Master_Functions\Tomcat</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>883F73A7D87EC73E6A338C6998070B07E66D8C5E94DEBF522281CEA7048B4165</SHA256Hash>
+  </File>
+  <File Name="Tomcat.psm1">
+    <Path>\Modules\Master_Functions\Tomcat</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>FD5E7437B8EB2D36AFCF8CF66574F4B3F5B65FF081363849DF2AB07400CD4798</SHA256Hash>
+  </File>
+  <File Name="Updating.psd1">
+    <Path>\Modules\Master_Functions\Updating</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>2AE0CF32B156AB83CFE60E84C3DB9CA8829425F938C44BED322E5D9798652761</SHA256Hash>
+  </File>
+  <File Name="Updating.psm1">
+    <Path>\Modules\Master_Functions\Updating</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>D9461E986E203C20AB5F72579C5FB7CBFE4872D82A2550140ADC6D9BED136666</SHA256Hash>
+  </File>
+  <File Name="Master_Functions.psd1">
+    <Path>\Modules\Master_Functions</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>C47937353F84981739D9B9556BB45D552EF64706D2D3E4402290D47BEC0769E3</SHA256Hash>
+  </File>
+  <File Name="Master_Functions.psm1">
+    <Path>\Modules\Master_Functions</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>97D9698BCE8138A574A48E38E249290AEAEDE230119DAB4CA5615A896BD3E5EA</SHA256Hash>
+  </File>
+  <File Name="Scan-Access2013_Checks.psd1">
+    <Path>\Modules\Scan-Access2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>1F000AB269E19FD55C45B580CDE96D0F4CAA920889E889FF680D2657A5B20A17</SHA256Hash>
+  </File>
+  <File Name="Scan-Access2013_Checks.psm1">
+    <Path>\Modules\Scan-Access2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>4689F3D7CDBCEFEC3309364484BC1E7619DB371089C3542B164796580EA95215</SHA256Hash>
+  </File>
+  <File Name="Scan-Access2016_Checks.psd1">
+    <Path>\Modules\Scan-Access2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>FF31F5D13D80BF05308DE6BA6E62C6A6F7EABC78776CD6F4FBFD727B717B4ECC</SHA256Hash>
+  </File>
+  <File Name="Scan-Access2016_Checks.psm1">
+    <Path>\Modules\Scan-Access2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>1FB7F4107F0182AD51C6F5F649377E4A932DB26690AA412C0893CACDC5554CA8</SHA256Hash>
+  </File>
+  <File Name="Scan-ActiveDirectoryDomain_Checks.psd1">
+    <Path>\Modules\Scan-ActiveDirectoryDomain_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>33D802EBB49964FAC1314DF6D0EFAF065CC38F5A596A17B43866110DBCB77B20</SHA256Hash>
+  </File>
+  <File Name="Scan-ActiveDirectoryDomain_Checks.psm1">
+    <Path>\Modules\Scan-ActiveDirectoryDomain_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>A22BCB53FCBC9A723EABAD7F387075E1F22062F3FF67E92D0A32BD80840AFC50</SHA256Hash>
+  </File>
+  <File Name="Scan-ActiveDirectoryForest_Checks.psd1">
+    <Path>\Modules\Scan-ActiveDirectoryForest_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>03F98C1D4C48BBB1039E08BE4706783BD18023A704106C6276DD071E6EA7C4F5</SHA256Hash>
+  </File>
+  <File Name="Scan-ActiveDirectoryForest_Checks.psm1">
+    <Path>\Modules\Scan-ActiveDirectoryForest_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>78B3B819D2F84181553E7BEDCBBE6180476B52255FD46109C8886921D9D33215</SHA256Hash>
+  </File>
+  <File Name="Scan-AdobeAcrobatProDCClassic_Checks.psd1">
+    <Path>\Modules\Scan-AdobeAcrobatProDCClassic_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>04168903D31D6590B26696AFEA1AEEC50A0FFEE9856A18C6743E43325B1272E1</SHA256Hash>
+  </File>
+  <File Name="Scan-AdobeAcrobatProDCClassic_Checks.psm1">
+    <Path>\Modules\Scan-AdobeAcrobatProDCClassic_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B16BE4ADAF1572F7FEE48CB7C3D83587FBAC18B454B10FCB261895149884212D</SHA256Hash>
+  </File>
+  <File Name="Scan-AdobeAcrobatProDCContinuous_Checks.psd1">
+    <Path>\Modules\Scan-AdobeAcrobatProDCContinuous_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>ED3205E53556535255892707D8D47C7F678CEF1C387F7DDBDEDD52C86EAE7E77</SHA256Hash>
+  </File>
+  <File Name="Scan-AdobeAcrobatProDCContinuous_Checks.psm1">
+    <Path>\Modules\Scan-AdobeAcrobatProDCContinuous_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>9B1AB2D28E6759E08AAA6680A4B18E2723097E34BE67906E4214C7A365D8C84B</SHA256Hash>
+  </File>
+  <File Name="Scan-AdobeAcrobatProXI_Checks.psd1">
+    <Path>\Modules\Scan-AdobeAcrobatProXI_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>8F25E801B63D64D879C5DC8D211B71AD0249351E1E4996B2A1FB017A5711460D</SHA256Hash>
+  </File>
+  <File Name="Scan-AdobeAcrobatProXI_Checks.psm1">
+    <Path>\Modules\Scan-AdobeAcrobatProXI_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>AEDEE310D13E6D31ECE97E62BB3644661A12B7D53087A5A60A67D5431D6F1548</SHA256Hash>
+  </File>
+  <File Name="Scan-AdobeColdFusion_Checks.psd1">
+    <Path>\Modules\Scan-AdobeColdFusion_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>3FAC7DAA363F1A138BF8DBAABA0A4CA62271A4CC3A1B6F392FB375B94A443886</SHA256Hash>
+  </File>
+  <File Name="Scan-AdobeColdFusion_Checks.psm1">
+    <Path>\Modules\Scan-AdobeColdFusion_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>59EF7AB5369A672DB59FD78DCA96956A7D976B258AA36A15BA0A2613051EA262</SHA256Hash>
+  </File>
+  <File Name="Scan-AdobeReaderDCClassic_Checks.psd1">
+    <Path>\Modules\Scan-AdobeReaderDCClassic_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>802F596E9FF0CD98C03DCE8B0B11016836B6CF9805C8F12583EC0BAAD7CF54CD</SHA256Hash>
+  </File>
+  <File Name="Scan-AdobeReaderDCClassic_Checks.psm1">
+    <Path>\Modules\Scan-AdobeReaderDCClassic_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>AAB65A7D6810523BAD78AA4FE942B89B9D23A0032AAD8AE981B20E726940EDDF</SHA256Hash>
+  </File>
+  <File Name="Scan-AdobeReaderDCContinuous_Checks.psd1">
+    <Path>\Modules\Scan-AdobeReaderDCContinuous_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>44F91363562C20C3491AE973BB51B0A9128090A2874F52144EFB795FF618FA59</SHA256Hash>
+  </File>
+  <File Name="Scan-AdobeReaderDCContinuous_Checks.psm1">
+    <Path>\Modules\Scan-AdobeReaderDCContinuous_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>0507D0BE9F3FF67289A3F84A1AB95982A3BE5A27761A5BA53AAB2345152FD291</SHA256Hash>
+  </File>
+  <File Name="Scan-AmazonLinux2023_Checks.psd1">
+    <Path>\Modules\Scan-AmazonLinux2023_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>3F0994A82A00D71B44D8D673FC925A495901C36D491EA913BA786284C035C8CA</SHA256Hash>
+  </File>
+  <File Name="Scan-AmazonLinux2023_Checks.psm1">
+    <Path>\Modules\Scan-AmazonLinux2023_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>82FB8FC3A14A62AF890B75339B6CC7F2F50DAC75540D128DA3C5F61892CC5D91</SHA256Hash>
+  </File>
+  <File Name="Scan-ApacheServer2-4UNIXServer_Checks.psd1">
+    <Path>\Modules\Scan-ApacheServer2-4UNIXServer_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>8DC3F058388D7EB59D9082B9C7E6E88D16E6BAC7F683C823DE5039C294983C72</SHA256Hash>
+  </File>
+  <File Name="Scan-ApacheServer2-4UNIXServer_Checks.psm1">
+    <Path>\Modules\Scan-ApacheServer2-4UNIXServer_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B61F57034224899B9811016862AC715063DE5D0DF1290183B7F4319CF25C235B</SHA256Hash>
+  </File>
+  <File Name="Scan-ApacheServer2-4UNIXSite_Checks.psd1">
+    <Path>\Modules\Scan-ApacheServer2-4UNIXSite_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>5663669CA6619F8A9AE019D6FC04BE3C3E78BDBB2A3014942354D3BB004D4EEC</SHA256Hash>
+  </File>
+  <File Name="Scan-ApacheServer2-4UNIXSite_Checks.psm1">
+    <Path>\Modules\Scan-ApacheServer2-4UNIXSite_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>75B4B930E3D818E277116D0A4243A74325A48766863938814D57F78EB8AB6F31</SHA256Hash>
+  </File>
+  <File Name="Scan-ApacheServer2-4WindowsServer_Checks.psd1">
+    <Path>\Modules\Scan-ApacheServer2-4WindowsServer_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>45609661D2772632965774D9FF592CA89827A305DA947D1E15C9EF8D8EC4B616</SHA256Hash>
+  </File>
+  <File Name="Scan-ApacheServer2-4WindowsServer_Checks.psm1">
+    <Path>\Modules\Scan-ApacheServer2-4WindowsServer_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>CE7B191D989317D4CCBD30B99866BB6F7E913EC15E5CA9CD3557CF096FB28E76</SHA256Hash>
+  </File>
+  <File Name="Scan-ApacheServer2-4WindowsSite_Checks.psd1">
+    <Path>\Modules\Scan-ApacheServer2-4WindowsSite_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E2A0BE05D1AD44477FDA6B9C3CF1ED9D0BFF57687BDB32A712FCE0AE9F6A4D54</SHA256Hash>
+  </File>
+  <File Name="Scan-ApacheServer2-4WindowsSite_Checks.psm1">
+    <Path>\Modules\Scan-ApacheServer2-4WindowsSite_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>48E011A34A14EF14B5FEE739DE4D46EE3C22CDCDCD5C6238B458F6BBA61B3E48</SHA256Hash>
+  </File>
+  <File Name="Scan-ArcGISServer10-3_Checks.psd1">
+    <Path>\Modules\Scan-ArcGISServer10-3_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E2DD7F44C8F472BAF757CBBC31D0624DBC468ECD17364E05E7C1479AE10B8C3D</SHA256Hash>
+  </File>
+  <File Name="Scan-ArcGISServer10-3_Checks.psm1">
+    <Path>\Modules\Scan-ArcGISServer10-3_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>57B999A6EA742C4F4E4D39C00C9212E6A39DB43B4FC53D04EB82E20B826141D7</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoIOSRouterNDM_Checks.psd1">
+    <Path>\Modules\Scan-CiscoIOSRouterNDM_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E8FCEE4CD86BF05041251FC48EF105B603129A0191DD9665FC4C718E305038D6</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoIOSRouterNDM_Checks.psm1">
+    <Path>\Modules\Scan-CiscoIOSRouterNDM_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>AF68812B29D2506079547CC709D23D37E28F67D4A8EDED207753C93E419F0F1A</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoIOSRouterRTR_Checks.psd1">
+    <Path>\Modules\Scan-CiscoIOSRouterRTR_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>447395AB9A877DBCA176119C791BA162650B4B12F7D0B5782652E4408685321B</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoIOSRouterRTR_Checks.psm1">
+    <Path>\Modules\Scan-CiscoIOSRouterRTR_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>50689C853705B8EF433318AB09D8BF189033125948435FB5CC428B88EA619B36</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoIOSSwitchL2S_Checks.psd1">
+    <Path>\Modules\Scan-CiscoIOSSwitchL2S_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>05F556B95672D4A0A07C4CABD741F4423EB5A8D67F7F658AE9F993D7D79958E8</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoIOSSwitchL2S_Checks.psm1">
+    <Path>\Modules\Scan-CiscoIOSSwitchL2S_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>200632A221CB14851D43518EA4123062A43B3E17551EB935F630D0AC526CE234</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoIOSSwitchNDM_Checks.psd1">
+    <Path>\Modules\Scan-CiscoIOSSwitchNDM_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>ADA6512D80BBDFEAA53ECECEFFDFC798DB118CCB1F7487CB0C248F8BB59916E6</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoIOSSwitchNDM_Checks.psm1">
+    <Path>\Modules\Scan-CiscoIOSSwitchNDM_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E1D0B05734C105F0C6D532411E0B33085FAB00A10C1884A1BF3BA558865DB5B2</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoIOSSwitchRTR_Checks.psd1">
+    <Path>\Modules\Scan-CiscoIOSSwitchRTR_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>C2CD879A600EBFD57963CD90F54E054DE12057F57414F5582FEF060C6C7CF70D</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoIOSSwitchRTR_Checks.psm1">
+    <Path>\Modules\Scan-CiscoIOSSwitchRTR_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B5FB602715A970A5A29A04CCBB55B4222770F87C4CCF5422968602820FDEE775</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoXERouterNDM_Checks.psd1">
+    <Path>\Modules\Scan-CiscoXERouterNDM_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>6BCFCCD333C88C9BBE17B03075CDC2F5311BD856E8E8974053069747F4359656</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoXERouterNDM_Checks.psm1">
+    <Path>\Modules\Scan-CiscoXERouterNDM_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>6EE242E2700233CC03E72B6339E7E0096444BD4B3D6DB3104F95D0F7C1B125DE</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoXERouterRTR_Checks.psd1">
+    <Path>\Modules\Scan-CiscoXERouterRTR_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>EBCC71A19904EB07F4A349EC0883A3DAB20F7D4E5EBB1C94E5C7BCE34542F9D9</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoXERouterRTR_Checks.psm1">
+    <Path>\Modules\Scan-CiscoXERouterRTR_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>F37AB8FA0E1637657D51BE6C81A0C3415EF715C40FC2029393E8DC6322B9F869</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoXESwitchL2S_Checks.psd1">
+    <Path>\Modules\Scan-CiscoXESwitchL2S_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>DA0B03873275DCE69F4806423039011B9B4BF9F3AC4281DA95DCDD039C5F6620</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoXESwitchL2S_Checks.psm1">
+    <Path>\Modules\Scan-CiscoXESwitchL2S_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>7DEFB50479C04A206A345E3F6172D3F2F0D9CCE68380A4933A55A06523E24149</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoXESwitchNDM_Checks.psd1">
+    <Path>\Modules\Scan-CiscoXESwitchNDM_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>146239CE887DF1D4FB94471E664C1B3C5BBA36B9539BAF2779AE88AADB7F180D</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoXESwitchNDM_Checks.psm1">
+    <Path>\Modules\Scan-CiscoXESwitchNDM_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B42E60F0DD7ABF26554507E3E1BD2D30988ADBBD081BAD374815B4AF02DE0FFC</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoXESwitchRTR_Checks.psd1">
+    <Path>\Modules\Scan-CiscoXESwitchRTR_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>BCE38C6CF1AD2CA6A80C1822867077B4C0E26779AFB4D0D8700C6118644A349F</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoXESwitchRTR_Checks.psm1">
+    <Path>\Modules\Scan-CiscoXESwitchRTR_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>20AFF91E00311727C632D0AC9E28AF902AD9240A99DDD954013C2B0A7697F8EE</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoXRRouterNDM_Checks.psd1">
+    <Path>\Modules\Scan-CiscoXRRouterNDM_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B230C4B0DEFA66472318440722D3CEC84FF42EC2BF41982981705E36E26D3565</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoXRRouterNDM_Checks.psm1">
+    <Path>\Modules\Scan-CiscoXRRouterNDM_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>BC2A47A291C60CC9ADD338140A4299E063347519729882F37E2FC0A9A61342BE</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoXRRouterRTR_Checks.psd1">
+    <Path>\Modules\Scan-CiscoXRRouterRTR_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>036981B5DE8D9F666ED778B87672A56DCF8CAFA05DFCD6A0A01A676D829C86AB</SHA256Hash>
+  </File>
+  <File Name="Scan-CiscoXRRouterRTR_Checks.psm1">
+    <Path>\Modules\Scan-CiscoXRRouterRTR_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E38E064F8749C985A613A4F6A9B957D87ABEE8AC31ED199C423E8C69EB456337</SHA256Hash>
+  </File>
+  <File Name="Scan-CitrixVAD7-xWorkspaceApp_Checks.psd1">
+    <Path>\Modules\Scan-CitrixVAD7-xWorkspaceApp_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>431642BFB82C5F8FA762296D4978A11DD2BF92AE56307A946B627F13C86523EB</SHA256Hash>
+  </File>
+  <File Name="Scan-CitrixVAD7-xWorkspaceApp_Checks.psm1">
+    <Path>\Modules\Scan-CitrixVAD7-xWorkspaceApp_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>C98DE0697448B7B9CCEDEA7D648FF9114E04EB7A80F84E68C2357045C9EBBD5C</SHA256Hash>
+  </File>
+  <File Name="Scan-Excel2013_Checks.psd1">
+    <Path>\Modules\Scan-Excel2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>A004FC48A85B9446335793C9BE484C64993E87D98D8318BB4F1E87C5E89D626A</SHA256Hash>
+  </File>
+  <File Name="Scan-Excel2013_Checks.psm1">
+    <Path>\Modules\Scan-Excel2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>D534F55109797F5DC8CE47E71011A37A490CFBB8E74748C175EB351255B717D4</SHA256Hash>
+  </File>
+  <File Name="Scan-Excel2016_Checks.psd1">
+    <Path>\Modules\Scan-Excel2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>63822392D00E334662CD5AB16161E7ACFF3AA36C5079D6B52C6A613AC54CC322</SHA256Hash>
+  </File>
+  <File Name="Scan-Excel2016_Checks.psm1">
+    <Path>\Modules\Scan-Excel2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>7AC9BE4D73A4BE81A06C1C39A38E4C1E5ECC4820FD55A00EEF0D97EB9FFCC66B</SHA256Hash>
+  </File>
+  <File Name="Scan-GoogleChrome_Checks.psd1">
+    <Path>\Modules\Scan-GoogleChrome_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>CB573B1123D2EE0341748A10C5AA5D50B7B56D5291FAF8328D4F1502BDE23553</SHA256Hash>
+  </File>
+  <File Name="Scan-GoogleChrome_Checks.psm1">
+    <Path>\Modules\Scan-GoogleChrome_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>946B486A779C4F54A8B2275CED630A0BCD40E59A25DC731BD3731EEA07CE131E</SHA256Hash>
+  </File>
+  <File Name="Scan-Groove2013_Checks.psd1">
+    <Path>\Modules\Scan-Groove2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>2C0B87DF2A0782D0129E48B1945F6017D3B949068211D72BD019E3BE5172B67E</SHA256Hash>
+  </File>
+  <File Name="Scan-Groove2013_Checks.psm1">
+    <Path>\Modules\Scan-Groove2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>4CE205E536E0DDE26C88BBA8D0503AD772A1529D12BC70943F86721F5DD0D1C0</SHA256Hash>
+  </File>
+  <File Name="Scan-IE11_Checks.psd1">
+    <Path>\Modules\Scan-IE11_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>077D1F8566941EC344080C207FD4FA5A0F78F41AC6109A7BABC58CBFA2176AFB</SHA256Hash>
+  </File>
+  <File Name="Scan-IE11_Checks.psm1">
+    <Path>\Modules\Scan-IE11_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>8406DEDAD3DDC1EB009F85EDCAA397246778371BA9E3797BCDAEE618F325CC9C</SHA256Hash>
+  </File>
+  <File Name="Scan-IIS10_0_Server_Checks.psd1">
+    <Path>\Modules\Scan-IIS10_0_Server_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>1AC6B31200BA698DA280E0D92505F752A7D2D723047152AA2CA8AC56790DBFAB</SHA256Hash>
+  </File>
+  <File Name="Scan-IIS10_0_Server_Checks.psm1">
+    <Path>\Modules\Scan-IIS10_0_Server_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>DA2AF875A4524150836BB59DFFC6AB33929B6D914268A9AA34408BC60D42F53E</SHA256Hash>
+  </File>
+  <File Name="Scan-IIS10_0_Site_Checks.psd1">
+    <Path>\Modules\Scan-IIS10_0_Site_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>84160D85CF418ADA12206F17D57D4ACD96A613124DDA83D32758D85A8123B951</SHA256Hash>
+  </File>
+  <File Name="Scan-IIS10_0_Site_Checks.psm1">
+    <Path>\Modules\Scan-IIS10_0_Site_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>7EF66A2D28D7E134EB25E84F129CD6AD2B54871B48D6171E2219F4BE7CAA2B88</SHA256Hash>
+  </File>
+  <File Name="Scan-IIS85_Server_Checks.psd1">
+    <Path>\Modules\Scan-IIS85_Server_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>D31D8FE7966D18D7338A589648DF789D5203925D47D26ECC45C567E2ECA3FC0A</SHA256Hash>
+  </File>
+  <File Name="Scan-IIS85_Server_Checks.psm1">
+    <Path>\Modules\Scan-IIS85_Server_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E6777875E5089159861638115840842872BBBBC1B4970914DBF418B763313F81</SHA256Hash>
+  </File>
+  <File Name="Scan-IIS85_Site_Checks.psd1">
+    <Path>\Modules\Scan-IIS85_Site_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>3D6F1A5055418D2C095C0F03F2AC06FEC0021BFF2CD9C0C3043584341695744D</SHA256Hash>
+  </File>
+  <File Name="Scan-IIS85_Site_Checks.psm1">
+    <Path>\Modules\Scan-IIS85_Site_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>C1A3FEF087F2B10F5ABD0CF7FAEAF79071BF9418E4F996C9926B0D630291566E</SHA256Hash>
+  </File>
+  <File Name="Scan-InfoPath2013_Checks.psd1">
+    <Path>\Modules\Scan-InfoPath2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>1DFB4ACF452D076B90226FBFA446631A7D8A27170054B4F81A31D52214B53B8D</SHA256Hash>
+  </File>
+  <File Name="Scan-InfoPath2013_Checks.psm1">
+    <Path>\Modules\Scan-InfoPath2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>F2BBF59EFC3F59B27288DFA3C2AA30CAE97D993F2443EB29F652A51EBB9BAA13</SHA256Hash>
+  </File>
+  <File Name="Scan-JavaJRE8_Unix_Checks.psd1">
+    <Path>\Modules\Scan-JavaJRE8_Unix_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>6CEC73B34E133F3EF821FE59B00067E19F30120480BC7503559D2B7B05F78614</SHA256Hash>
+  </File>
+  <File Name="Scan-JavaJRE8_Unix_Checks.psm1">
+    <Path>\Modules\Scan-JavaJRE8_Unix_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>8413D791951EA72569C462B5E0FD427DE37AEA35D072B75765D1F6B558B291EB</SHA256Hash>
+  </File>
+  <File Name="Scan-JavaJRE8_Windows_Checks.psd1">
+    <Path>\Modules\Scan-JavaJRE8_Windows_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E12FE9B60AFD5228E56644B88C3CC7D2B0DF7B6B4AB5293B9FF18C457BDFAA07</SHA256Hash>
+  </File>
+  <File Name="Scan-JavaJRE8_Windows_Checks.psm1">
+    <Path>\Modules\Scan-JavaJRE8_Windows_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>54CE1B2CED9127CBFEC1B4035F3A6C05A0AF05975D2E4D6AC0F7062B0A0C57B2</SHA256Hash>
+  </File>
+  <File Name="Scan-JBossEAP6-3_Checks.psd1">
+    <Path>\Modules\Scan-JBossEAP6-3_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B7E8EB29C33E5E76350214AF5333AA9C966901D8F97BF7F6A4875C5A8CD6C948</SHA256Hash>
+  </File>
+  <File Name="Scan-JBossEAP6-3_Checks.psm1">
+    <Path>\Modules\Scan-JBossEAP6-3_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B96DAB12EBF414ADBC37DE3AF4DD023C7A45B6423B10CF860E4FE5E5647BC50E</SHA256Hash>
+  </File>
+  <File Name="Scan-Lync2013_Checks.psd1">
+    <Path>\Modules\Scan-Lync2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>1F30313D7A444EAF902D58F9A86C36A6483B9F5FFF1F911E6B0049C68F39D221</SHA256Hash>
+  </File>
+  <File Name="Scan-Lync2013_Checks.psm1">
+    <Path>\Modules\Scan-Lync2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B58CAA7A85B70212764102ADA90A9ACA62218C78F7A2F4DA295EEEAF8E800BEC</SHA256Hash>
+  </File>
+  <File Name="Scan-McAfeeVirusScanLocalClient_Checks.psd1">
+    <Path>\Modules\Scan-McAfeeVirusScanLocalClient_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>32DCB3C31FE2E4283070A8686EF9637B487723BDF250674C1E74EC2F9CCEFA58</SHA256Hash>
+  </File>
+  <File Name="Scan-McAfeeVirusScanLocalClient_Checks.psm1">
+    <Path>\Modules\Scan-McAfeeVirusScanLocalClient_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>86E773775A862753D250EEF03DA67E53E240C71C0A7274DA1C3FB56DCD5ACE55</SHA256Hash>
+  </File>
+  <File Name="Scan-MicrosoftDefenderAntivirus_Checks.psd1">
+    <Path>\Modules\Scan-MicrosoftDefenderAntivirus_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>351A5D54B55299EC8F9470FA6EE71F840D2CCD519B80D4DE2366D8223404A1F9</SHA256Hash>
+  </File>
+  <File Name="Scan-MicrosoftDefenderAntivirus_Checks.psm1">
+    <Path>\Modules\Scan-MicrosoftDefenderAntivirus_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>BC048023AE66661F7B7ED6EB0A648BFD07C71DB8B4843C5021ED1512F956C216</SHA256Hash>
+  </File>
+  <File Name="Scan-MicrosoftEdge_Checks.psd1">
+    <Path>\Modules\Scan-MicrosoftEdge_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>655216586A0323879C781F881B26A96D219646112227D708F33B91082DC13DB7</SHA256Hash>
+  </File>
+  <File Name="Scan-MicrosoftEdge_Checks.psm1">
+    <Path>\Modules\Scan-MicrosoftEdge_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>CCC1A5D7E6C87E89D33EA150DC7D66B0F26A9A14760E6BA09CC992DD1B47BD11</SHA256Hash>
+  </File>
+  <File Name="Scan-MicrosoftSharePointServer2013_Checks.psd1">
+    <Path>\Modules\Scan-MicrosoftSharePointServer2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>9C32CD81A5B430B1393A15B060CA33E24D2E5F1FDA5B505987819278E8D47F42</SHA256Hash>
+  </File>
+  <File Name="Scan-MicrosoftSharePointServer2013_Checks.psm1">
+    <Path>\Modules\Scan-MicrosoftSharePointServer2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>75143E6CB9EF814CE742B1EF1AB3E7B64B6662A76614501A50CFC3F158D5D5EF</SHA256Hash>
+  </File>
+  <File Name="Scan-MongoDB3-x_Checks.psd1">
+    <Path>\Modules\Scan-MongoDB3-x_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>4ED6BD2F1470EEF20351FB11EE0BC937C56093B439B5E6176A3B455161A87326</SHA256Hash>
+  </File>
+  <File Name="Scan-MongoDB3-x_Checks.psm1">
+    <Path>\Modules\Scan-MongoDB3-x_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>F588527C3A6AABBEEF1BBA2E4BC35F576BD608B4888999F0AB2CC68E685381CB</SHA256Hash>
+  </File>
+  <File Name="Scan-MozillaFirefox_Checks.psd1">
+    <Path>\Modules\Scan-MozillaFirefox_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>79ECADD612EFA8DD01CDD7956CD65E5DC0B49F9E929DD8EB345B7AD1D6456718</SHA256Hash>
+  </File>
+  <File Name="Scan-MozillaFirefox_Checks.psm1">
+    <Path>\Modules\Scan-MozillaFirefox_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>1FFDC4EDAD1B78697D26123A02216BB5087410CC10FCF05EB420CF0E42276372</SHA256Hash>
+  </File>
+  <File Name="Scan-MSExchange2016EdgeTP_Checks.psd1">
+    <Path>\Modules\Scan-MSExchange2016EdgeTP_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>097334D3152217CD76582BB7BEEF037CB6A35FA721491A5BA5D936E1B69EEB59</SHA256Hash>
+  </File>
+  <File Name="Scan-MSExchange2016EdgeTP_Checks.psm1">
+    <Path>\Modules\Scan-MSExchange2016EdgeTP_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>8D755D5555FD45F05AEB4E18D569F9ABD62DEC3A9726126EBBAF7081CA9764B4</SHA256Hash>
+  </File>
+  <File Name="Scan-MSExchange2016MB_Checks.psd1">
+    <Path>\Modules\Scan-MSExchange2016MB_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>0A355593D200F490E28DAF6AC5FD28A34A4374F968C2B1FE818F0471067B0B10</SHA256Hash>
+  </File>
+  <File Name="Scan-MSExchange2016MB_Checks.psm1">
+    <Path>\Modules\Scan-MSExchange2016MB_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>1ECE9AB29E3E32A4D60753CDF24E658053CBAE3F20A608610CA6F208A986E896</SHA256Hash>
+  </File>
+  <File Name="Scan-MSExchange2019Edge_Checks.psd1">
+    <Path>\Modules\Scan-MSExchange2019Edge_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>0E940C73C57EEAF44A9CCB051ED78BEC468D85AA0D190E4FA496ED03671BB852</SHA256Hash>
+  </File>
+  <File Name="Scan-MSExchange2019Edge_Checks.psm1">
+    <Path>\Modules\Scan-MSExchange2019Edge_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>C0209DE24774FB181EE7124E829FF77FFFA1956AAE1C1EA7B353878D23782124</SHA256Hash>
+  </File>
+  <File Name="Scan-MSExchange2019MB_Checks.psd1">
+    <Path>\Modules\Scan-MSExchange2019MB_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>70489806BDE332C15C5605CD84107DB6816A2199412002B158A5692836C27473</SHA256Hash>
+  </File>
+  <File Name="Scan-MSExchange2019MB_Checks.psm1">
+    <Path>\Modules\Scan-MSExchange2019MB_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B29F27FBC3FAD1129228A5273AC2579559F8CE200C72BA771003CEB1E62661A0</SHA256Hash>
+  </File>
+  <File Name="Scan-NETFramework4_Checks.psd1">
+    <Path>\Modules\Scan-NETFramework4_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>6AC19E12E7E737E282F38FD77AD140BC2E91521E6C6F49EB097E0B82A03FF27A</SHA256Hash>
+  </File>
+  <File Name="Scan-NETFramework4_Checks.psm1">
+    <Path>\Modules\Scan-NETFramework4_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>89DE6E59111B37472831EE4CF633AC6F4AA70D6733D69B7E1B2B9D321A04677B</SHA256Hash>
+  </File>
+  <File Name="Scan-Office365_Checks.psd1">
+    <Path>\Modules\Scan-Office365_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>965578A44E723E138812AD27ADFB7C1A1CDBFCAA05325F4AC168717E5B31BA69</SHA256Hash>
+  </File>
+  <File Name="Scan-Office365_Checks.psm1">
+    <Path>\Modules\Scan-Office365_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>462997CBD314F0978B5E46F1296A2C9B1B282938F0A5B04275E198916EBB0899</SHA256Hash>
+  </File>
+  <File Name="Scan-OfficeSystem2013_Checks.psd1">
+    <Path>\Modules\Scan-OfficeSystem2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>19C374F6A74418CAB56DA4ABEF0A4FBAC4CCD9381F8060F353C22148CF710BD2</SHA256Hash>
+  </File>
+  <File Name="Scan-OfficeSystem2013_Checks.psm1">
+    <Path>\Modules\Scan-OfficeSystem2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>0F726D329441F90FFDAB37E20E239F670EACA785FE0A44B9412F55E57917A0B5</SHA256Hash>
+  </File>
+  <File Name="Scan-OfficeSystem2016_Checks.psd1">
+    <Path>\Modules\Scan-OfficeSystem2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>7572D2EA8016F229B2BA488B0884469FA578F87F31ED30439626EB00606B8AE5</SHA256Hash>
+  </File>
+  <File Name="Scan-OfficeSystem2016_Checks.psm1">
+    <Path>\Modules\Scan-OfficeSystem2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>08EED8E7127B9CCBC8BB26C27663F29DB6ED2847CE656C24491537BD8A7F701D</SHA256Hash>
+  </File>
+  <File Name="Scan-OneDrive_Checks.psd1">
+    <Path>\Modules\Scan-OneDrive_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>23D269193BB01E487588169374C9E547CCAF94B46C294B14EB72C6D3ECA9408B</SHA256Hash>
+  </File>
+  <File Name="Scan-OneDrive_Checks.psm1">
+    <Path>\Modules\Scan-OneDrive_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>3DF9BF184BED175822CEA4DFA32B57B1F82FDF8466743CF0F61638BA7A8849A7</SHA256Hash>
+  </File>
+  <File Name="Scan-OneNote2013_Checks.psd1">
+    <Path>\Modules\Scan-OneNote2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>EAE5098F18FDE3055F12239B004D1833D4BD5BDFD6EB54C676855A0B5BF77F45</SHA256Hash>
+  </File>
+  <File Name="Scan-OneNote2013_Checks.psm1">
+    <Path>\Modules\Scan-OneNote2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>BEC86AFE26A30489B6645D2EFB007B63FD2FE09E2C8466E0D0F3898F694E4FAA</SHA256Hash>
+  </File>
+  <File Name="Scan-OneNote2016_Checks.psd1">
+    <Path>\Modules\Scan-OneNote2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>082BC5544F157A82D43B3A73C3FAD762C0FE9714F1A33D665B95A3F99D81E0F0</SHA256Hash>
+  </File>
+  <File Name="Scan-OneNote2016_Checks.psm1">
+    <Path>\Modules\Scan-OneNote2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>896B43EA75FF3E9A5D5E76622B60D7329FA880A3F7F2756A7CE608F88E729C26</SHA256Hash>
+  </File>
+  <File Name="Scan-Oracle7_Checks.psd1">
+    <Path>\Modules\Scan-Oracle7_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>82F67BC3A20EFB4ACC158611F5497C38668785DD6B15EAD42282FE08F85A5865</SHA256Hash>
+  </File>
+  <File Name="Scan-Oracle7_Checks.psm1">
+    <Path>\Modules\Scan-Oracle7_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B9C88A5D678BF01520FD4005A58CC466B8DC901931C325FF453A5D70CBA1E420</SHA256Hash>
+  </File>
+  <File Name="Scan-Oracle8_Checks.psd1">
+    <Path>\Modules\Scan-Oracle8_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>673E77B8B8974F6977493198603395B0B1FEF215A77E561CB28B2A7FF0B187A2</SHA256Hash>
+  </File>
+  <File Name="Scan-Oracle8_Checks.psm1">
+    <Path>\Modules\Scan-Oracle8_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>28BEF3DD2407E294F68B325EDA4C9D0A9F89E6DD83717F5607C68BA9A4748DEE</SHA256Hash>
+  </File>
+  <File Name="Scan-Oracle9_Checks.psd1">
+    <Path>\Modules\Scan-Oracle9_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>3B5FDAC4AA32B8CDBB992E66D32A1326E5454DF27F1FD8253FDABBC08E7A9B15</SHA256Hash>
+  </File>
+  <File Name="Scan-Oracle9_Checks.psm1">
+    <Path>\Modules\Scan-Oracle9_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>90FA55A38C04D459BFF1C652154703B06504C5E8A7092652815ACE89D4913E9A</SHA256Hash>
+  </File>
+  <File Name="Scan-Outlook2013_Checks.psd1">
+    <Path>\Modules\Scan-Outlook2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>DD2ECAC884CF902CC69995BD39C7B4E30B42446599A789589CC9C352C9DBD09E</SHA256Hash>
+  </File>
+  <File Name="Scan-Outlook2013_Checks.psm1">
+    <Path>\Modules\Scan-Outlook2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>BF6C8384E9CE90F6EBCA72FA879C802E7491FD9F2DB826C8FDEC7A9B0AB076F7</SHA256Hash>
+  </File>
+  <File Name="Scan-Outlook2016_Checks.psd1">
+    <Path>\Modules\Scan-Outlook2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>3C771021FB7EA53B70645E652F84302D558EE026DF3C407E2410C46453C8F06C</SHA256Hash>
+  </File>
+  <File Name="Scan-Outlook2016_Checks.psm1">
+    <Path>\Modules\Scan-Outlook2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>498D5BDE99276E60414A5EFFD973B098E641768B0336A97ADDC90C6ADEA28DE3</SHA256Hash>
+  </File>
+  <File Name="Scan-PostgreSQL9-x_Checks.psd1">
+    <Path>\Modules\Scan-PostgreSQL9-x_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>6E7EE4E83378CF4F2A09B3E2C9C981D216BDB9D3F51F56533B36EF4A9EC02E1C</SHA256Hash>
+  </File>
+  <File Name="Scan-PostgreSQL9-x_Checks.psm1">
+    <Path>\Modules\Scan-PostgreSQL9-x_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>D2C3DB4655585760464EB10322C44CDD0C4462232534A7EEDB89FEBF481D5DDE</SHA256Hash>
+  </File>
+  <File Name="Scan-PowerPoint2013_Checks.psd1">
+    <Path>\Modules\Scan-PowerPoint2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>31CC62C70B230830894E5308F31A56B87D34D79DCEBE04C5CDD7622A739BB032</SHA256Hash>
+  </File>
+  <File Name="Scan-PowerPoint2013_Checks.psm1">
+    <Path>\Modules\Scan-PowerPoint2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>927667349ADC0F09222EE016A6893D21A44CDCFFC8FA22E9954C90F9D609244D</SHA256Hash>
+  </File>
+  <File Name="Scan-PowerPoint2016_Checks.psd1">
+    <Path>\Modules\Scan-PowerPoint2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>F9081D8F064A02B7C9B9FA745857A5AC123377193435F2ED7655CEA752EC87DE</SHA256Hash>
+  </File>
+  <File Name="Scan-PowerPoint2016_Checks.psm1">
+    <Path>\Modules\Scan-PowerPoint2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E44A6A25A93B6B6ECE85D13289A832C8EB18E3B4D67514486B8BAA83511291F1</SHA256Hash>
+  </File>
+  <File Name="Scan-Project2013_Checks.psd1">
+    <Path>\Modules\Scan-Project2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E407100E8E245E312089DDAB6040C7695F60BA9828E71C05FC6CAE03D4AE4642</SHA256Hash>
+  </File>
+  <File Name="Scan-Project2013_Checks.psm1">
+    <Path>\Modules\Scan-Project2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>4818EF58AB55620964EDE4610CF14AC9E4A094C046E5E6B7CFC27A63FBCE7852</SHA256Hash>
+  </File>
+  <File Name="Scan-Project2016_Checks.psd1">
+    <Path>\Modules\Scan-Project2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>0D3C98AD383468672CA7152C26803DAB3D7AA7060B560B8492F360D74CC837EC</SHA256Hash>
+  </File>
+  <File Name="Scan-Project2016_Checks.psm1">
+    <Path>\Modules\Scan-Project2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>0294BA77A8B88D3A93621A33BEDD9CDC757BF74700AA75174B386836E9559230</SHA256Hash>
+  </File>
+  <File Name="Scan-Publisher2013_Checks.psd1">
+    <Path>\Modules\Scan-Publisher2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>50019A6DE8A6304187F0CEEB7E84A72887A2C6BFFECF8218EE2A9B7D75320204</SHA256Hash>
+  </File>
+  <File Name="Scan-Publisher2013_Checks.psm1">
+    <Path>\Modules\Scan-Publisher2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>EA3D59EEE49E06F5A923EEBD0FF2800759BE2AE99D47B7BF67FA750C654842FD</SHA256Hash>
+  </File>
+  <File Name="Scan-Publisher2016_Checks.psd1">
+    <Path>\Modules\Scan-Publisher2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>BBF48F5C738E792B6CDDB0E651CAA96054767A191C3CC891C91351C28A2370D8</SHA256Hash>
+  </File>
+  <File Name="Scan-Publisher2016_Checks.psm1">
+    <Path>\Modules\Scan-Publisher2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>66930A74447B61762FBBB1AE6D665D37FA59DA214B1D2016DACEF1011B991E7C</SHA256Hash>
+  </File>
+  <File Name="Scan-RGSRKE2_Checks.psd1">
+    <Path>\Modules\Scan-RGSRKE2_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>23E28C6AF3F046DA77361BF6742A305E1BFC509F0B7A1B404604729E372E3C88</SHA256Hash>
+  </File>
+  <File Name="Scan-RGSRKE2_Checks.psm1">
+    <Path>\Modules\Scan-RGSRKE2_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>4E4C04DCDB69A14523441C1CEC2D2158A48407969B78D2401294FA8D1833F7EE</SHA256Hash>
+  </File>
+  <File Name="Scan-RHEL10_Checks.psd1">
+    <Path>\Modules\Scan-RHEL10_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>79D3BD10AFA2F1999E5D4CB14209505D6972F3230A5C255B2892C66360AAF264</SHA256Hash>
+  </File>
+  <File Name="Scan-RHEL10_Checks.psm1">
+    <Path>\Modules\Scan-RHEL10_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>008F5F22F67C7A9B9F2BB7257ADF1EF8910A9062B3F4B8F076588D461C00DC31</SHA256Hash>
+  </File>
+  <File Name="Scan-RHEL7_Checks.psd1">
+    <Path>\Modules\Scan-RHEL7_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>DAB2BF87BB50FC82F78BE683DD637CF506F6CB28F00F89112B0B0320247DFC7B</SHA256Hash>
+  </File>
+  <File Name="Scan-RHEL7_Checks.psm1">
+    <Path>\Modules\Scan-RHEL7_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B8B642DFBB82A67070FF6624E4FFD1B59BD79BE7989FBDA6DD208E49D99DD2C5</SHA256Hash>
+  </File>
+  <File Name="Scan-RHEL8_Checks.psd1">
+    <Path>\Modules\Scan-RHEL8_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>FB9B2D7223339DBF3884AC672664C00B4859B618F656756E3358D7A35C2E6A21</SHA256Hash>
+  </File>
+  <File Name="Scan-RHEL8_Checks.psm1">
+    <Path>\Modules\Scan-RHEL8_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>A3C3575FFA2A36D43CE465D9419EA842BE6A26ECE4EA6A7A1F2B7ABDE5A7EC06</SHA256Hash>
+  </File>
+  <File Name="Scan-RHEL9_Checks.psd1">
+    <Path>\Modules\Scan-RHEL9_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>C834788C630BAE43BDC0FAAFBE293EB12A72B055FBE1AE20E1CD9BCEE9FA091E</SHA256Hash>
+  </File>
+  <File Name="Scan-RHEL9_Checks.psm1">
+    <Path>\Modules\Scan-RHEL9_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>653F1FE0E06E4196D517C0F8695991B569985815B689E8EA9EB51813174895E8</SHA256Hash>
+  </File>
+  <File Name="Scan-SharePointDesigner2013_Checks.psd1">
+    <Path>\Modules\Scan-SharePointDesigner2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>F3C8D80C15E72064A1FE52F7130DBA70D009FABC1CD4299680FCDFE540DECD06</SHA256Hash>
+  </File>
+  <File Name="Scan-SharePointDesigner2013_Checks.psm1">
+    <Path>\Modules\Scan-SharePointDesigner2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>F75D234F8391CD7576E0D3AE2A4A7DE923617D4F18B2D3739333ABA418D341A9</SHA256Hash>
+  </File>
+  <File Name="Scan-SkypeForBusiness2016_Checks.psd1">
+    <Path>\Modules\Scan-SkypeForBusiness2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>1C359C25C0CB424AD3FC2BA582C8AC02CDF6F65503B1CB6977D7471FD1002A62</SHA256Hash>
+  </File>
+  <File Name="Scan-SkypeForBusiness2016_Checks.psm1">
+    <Path>\Modules\Scan-SkypeForBusiness2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>1BDDB40EDF52EDB2017F108DB63A2E628F9F258E83E6C0056B2689B0C87A76B8</SHA256Hash>
+  </File>
+  <File Name="Scan-SqlServer2014Database_Checks.psd1">
+    <Path>\Modules\Scan-SqlServer2014Database_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>D67D49048015F5F3902443BFA0C00903EE2B40FB2C0D862DA17ECCCA76D756A0</SHA256Hash>
+  </File>
+  <File Name="Scan-SqlServer2014Database_Checks.psm1">
+    <Path>\Modules\Scan-SqlServer2014Database_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>D54FE9DFF1ED52D09E84A329EE80F217002541AA69A7649F37EB4CE03D39C36B</SHA256Hash>
+  </File>
+  <File Name="Scan-SqlServer2014Instance_Checks.psd1">
+    <Path>\Modules\Scan-SqlServer2014Instance_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>A0384AA09FFB1FF7439D967C46B9EF9DBC208C93130B0F3E28CDE30814515147</SHA256Hash>
+  </File>
+  <File Name="Scan-SqlServer2014Instance_Checks.psm1">
+    <Path>\Modules\Scan-SqlServer2014Instance_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>024AFC2F4336B62DD45E452B603E15032133B6C9A1A45E08DE3B172785E841B7</SHA256Hash>
+  </File>
+  <File Name="Scan-SqlServer2016Database_Checks.psd1">
+    <Path>\Modules\Scan-SqlServer2016Database_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>44278C3354365A5C6C6D7F8858B90D806DA0ECE8B0590E88E45DD0221A55B93E</SHA256Hash>
+  </File>
+  <File Name="Scan-SqlServer2016Database_Checks.psm1">
+    <Path>\Modules\Scan-SqlServer2016Database_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>1E21C02B20B9AAB6079C34E383FFB1B2A8DF513746E403426A7E364584B1164A</SHA256Hash>
+  </File>
+  <File Name="Scan-SqlServer2016Instance_Checks.psd1">
+    <Path>\Modules\Scan-SqlServer2016Instance_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>9D00C23BFADC28DCCC954728307D75918A2F7FC024E469409BE50ED945D232E6</SHA256Hash>
+  </File>
+  <File Name="Scan-SqlServer2016Instance_Checks.psm1">
+    <Path>\Modules\Scan-SqlServer2016Instance_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>639CFC6E00D592B78DEDCC9419DAADB461BE753226666E0510E70B95E29D4899</SHA256Hash>
+  </File>
+  <File Name="Scan-SQLServer2022Database_Checks.psd1">
+    <Path>\Modules\Scan-SQLServer2022Database_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>4BE97798BE091088F6BE05A6090F05CF4E54DC67995E6A2B48499EDC205458BA</SHA256Hash>
+  </File>
+  <File Name="Scan-SQLServer2022Database_Checks.psm1">
+    <Path>\Modules\Scan-SQLServer2022Database_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>9B4DCEF8A777A3F26118D55DAE2522B886EA29134E722DF0A3A9D9592A1C7914</SHA256Hash>
+  </File>
+  <File Name="Scan-SQLServer2022Instance_Checks.psd1">
+    <Path>\Modules\Scan-SQLServer2022Instance_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>98BB79079F387FCB7BFD4F4126A3ACF7F4F927FF1D64E7A090F731FF790AB121</SHA256Hash>
+  </File>
+  <File Name="Scan-SQLServer2022Instance_Checks.psm1">
+    <Path>\Modules\Scan-SQLServer2022Instance_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>7E76BF17C99A6B7461C0602877E9B47D3B4059EDB78FF0EB96730D5BCECF50DC</SHA256Hash>
+  </File>
+  <File Name="Scan-TomcatApplicationServer9_Checks.psd1">
+    <Path>\Modules\Scan-TomcatApplicationServer9_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>9229EABF72BD1775201436F634021642672EA9C6A84C0CB5667959B38FBEE200</SHA256Hash>
+  </File>
+  <File Name="Scan-TomcatApplicationServer9_Checks.psm1">
+    <Path>\Modules\Scan-TomcatApplicationServer9_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>D873641A8ECF7F00840288A209FEE0A298243F3883BDB3E058ADBC03D50C2858</SHA256Hash>
+  </File>
+  <File Name="Scan-TrellixENS10-xLocalClient_Checks_(CUI).psd1">
+    <Path>\Modules\Scan-TrellixENS10-xLocalClient_Checks_(CUI)</Path>
+    <ScanReq>Optional</ScanReq>
+    <SHA256Hash>D62052D3E7DE87D5785DE9FEE7762D8089423A0CFF184789BCFB0796C4010939</SHA256Hash>
+  </File>
+  <File Name="Scan-TrellixENS10-xLocalClient_Checks_(CUI).psm1">
+    <Path>\Modules\Scan-TrellixENS10-xLocalClient_Checks_(CUI)</Path>
+    <ScanReq>Optional</ScanReq>
+    <SHA256Hash>73ADA78AB50E9CC5F2C3B9B252123008A1B2BF591A7DF8F7FAE971BB6EE0A965</SHA256Hash>
+  </File>
+  <File Name="Scan-Ubuntu16_04_Checks.psd1">
+    <Path>\Modules\Scan-Ubuntu16_04_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>D81F68D4DB32E06227985CA12308A2A677F28C31D43A2176BD63201D7A612D1B</SHA256Hash>
+  </File>
+  <File Name="Scan-Ubuntu16_04_Checks.psm1">
+    <Path>\Modules\Scan-Ubuntu16_04_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>807A14608C022F1EB6637BB89E7426BBA96AB74EEEABB6A4F108323B3564E244</SHA256Hash>
+  </File>
+  <File Name="Scan-Ubuntu18_04_Checks.psd1">
+    <Path>\Modules\Scan-Ubuntu18_04_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>D64A0662FF9D91176E9392ADB1BDD5A8EB6DBB8E6A4F912CD2DF5CD06896EF87</SHA256Hash>
+  </File>
+  <File Name="Scan-Ubuntu18_04_Checks.psm1">
+    <Path>\Modules\Scan-Ubuntu18_04_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>CD929C6FF71A9C34E7FBE268F38F2E543BC49549DCA235272FB5BB01EBABA434</SHA256Hash>
+  </File>
+  <File Name="Scan-Ubuntu20_04_Checks.psd1">
+    <Path>\Modules\Scan-Ubuntu20_04_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>0DEE7AABCE33601CFB74643E07E1554A356E1EA026297ADA2DB4FF057D3602B3</SHA256Hash>
+  </File>
+  <File Name="Scan-Ubuntu20_04_Checks.psm1">
+    <Path>\Modules\Scan-Ubuntu20_04_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>95ACAC4873109C8E516F39AC38245811291A1CF0A54789A47B91EBBC3571A439</SHA256Hash>
+  </File>
+  <File Name="Scan-Ubuntu22_04_Checks.psd1">
+    <Path>\Modules\Scan-Ubuntu22_04_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>82CA1E4BA8B9097486744B2AA0B18CFFD4934115B2D5DD0B04336A449721E76B</SHA256Hash>
+  </File>
+  <File Name="Scan-Ubuntu22_04_Checks.psm1">
+    <Path>\Modules\Scan-Ubuntu22_04_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>CF32923DC4066D34CC28294BDC1BE58B3B54E43FC3E79ECB7CC50F4CC2796B08</SHA256Hash>
+  </File>
+  <File Name="Scan-Ubuntu24_04_Checks.psd1">
+    <Path>\Modules\Scan-Ubuntu24_04_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B2987325A4B41EB4998448A049B99E23667C0B7DD53823D281FE6AEBF43F1A79</SHA256Hash>
+  </File>
+  <File Name="Scan-Ubuntu24_04_Checks.psm1">
+    <Path>\Modules\Scan-Ubuntu24_04_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>8F7E49659BA834EA9D93CDC8521F0FC4D6FFE22ADB53D81DDF076DE6B1A76AFA</SHA256Hash>
+  </File>
+  <File Name="Scan-Visio2013_Checks.psd1">
+    <Path>\Modules\Scan-Visio2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>9F992129E268EDBBF60E1860D158E3341AF676DC784071AF076297FF726034BC</SHA256Hash>
+  </File>
+  <File Name="Scan-Visio2013_Checks.psm1">
+    <Path>\Modules\Scan-Visio2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E4CD86C859DC201999B5CA33A9EE6F8C26F0E96885DC119FF00DC61C0BA1602C</SHA256Hash>
+  </File>
+  <File Name="Scan-Visio2016_Checks.psd1">
+    <Path>\Modules\Scan-Visio2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>2BE4763556F6349FBD855F9305E1412B08AA2A121FA976696242FA580A65D416</SHA256Hash>
+  </File>
+  <File Name="Scan-Visio2016_Checks.psm1">
+    <Path>\Modules\Scan-Visio2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>AD77D16996A3123BC687E80923F8FB1EDAD7F902AFEB12D382069CAEC1F6D120</SHA256Hash>
+  </File>
+  <File Name="Scan-VMwareHorizon7-13Agent_Checks.psd1">
+    <Path>\Modules\Scan-VMwareHorizon7-13Agent_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>6CA7CE76BEE5A4F06CFED33FA48A970698E218DB31D8EAF1B1C28531EF339E53</SHA256Hash>
+  </File>
+  <File Name="Scan-VMwareHorizon7-13Agent_Checks.psm1">
+    <Path>\Modules\Scan-VMwareHorizon7-13Agent_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>A1D430AB6A2F4BD6867771E086467351C66EC16BF36F3E086C9FF4ABD0057B60</SHA256Hash>
+  </File>
+  <File Name="Scan-VMwareHorizon7-13Client_Checks.psd1">
+    <Path>\Modules\Scan-VMwareHorizon7-13Client_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>61FC325A4F8D77B646DFACAC3236A3F5BC866036AD73B33C955E595BB09EAF29</SHA256Hash>
+  </File>
+  <File Name="Scan-VMwareHorizon7-13Client_Checks.psm1">
+    <Path>\Modules\Scan-VMwareHorizon7-13Client_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>D2EE35EF5FDC54C6C437314505CB0B025786C1DA5BD80A384165FA76FDCE5C1B</SHA256Hash>
+  </File>
+  <File Name="Scan-VMwareHorizon7-13ConnectionServer_Checks.psd1">
+    <Path>\Modules\Scan-VMwareHorizon7-13ConnectionServer_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>A6BDE6BDD7FE0E720BF1AE3BB41E273AC5828B31C5C388BF4C63B607024D03DE</SHA256Hash>
+  </File>
+  <File Name="Scan-VMwareHorizon7-13ConnectionServer_Checks.psm1">
+    <Path>\Modules\Scan-VMwareHorizon7-13ConnectionServer_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>289725B411186D48B70ECB314768A1116873590810D43C811131DB1EC7886F10</SHA256Hash>
+  </File>
+  <File Name="Scan-Windows10_Checks.psd1">
+    <Path>\Modules\Scan-Windows10_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>A1F0C30E64E8314A1B269E896DCD65451122598B4A71BEE9A5C01132A041F549</SHA256Hash>
+  </File>
+  <File Name="Scan-Windows10_Checks.psm1">
+    <Path>\Modules\Scan-Windows10_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>79A0128FE7AED94AF84D79FE0BB0034CF5B160AE355D26CEE6365A620344B61D</SHA256Hash>
+  </File>
+  <File Name="Scan-Windows11_Checks.psd1">
+    <Path>\Modules\Scan-Windows11_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>551A553AF4CABBB1012CE750D3799FE3222BA4E4668CC6B4DC4F21AF97F16C6B</SHA256Hash>
+  </File>
+  <File Name="Scan-Windows11_Checks.psm1">
+    <Path>\Modules\Scan-Windows11_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>6D7CAD164F2BE3B238A5C81F470FDBB2AA0C87713567C213040835DFF8F139F0</SHA256Hash>
+  </File>
+  <File Name="Scan-Windows7_Checks.psd1">
+    <Path>\Modules\Scan-Windows7_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>08BC92AAF7A8216B74059E628ACF204508E6A0415AC2D734924402565CF47083</SHA256Hash>
+  </File>
+  <File Name="Scan-Windows7_Checks.psm1">
+    <Path>\Modules\Scan-Windows7_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>F7EFF8BB913C8BC6DFDEC5B1D703AC104DC46D6C2FCFD42ED6A73F7D3B986277</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsFirewall_Checks.psd1">
+    <Path>\Modules\Scan-WindowsFirewall_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>192122CD20EDE2EA8FEE2B633666B69886DB4BAC6CA070A2482357B7715D2392</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsFirewall_Checks.psm1">
+    <Path>\Modules\Scan-WindowsFirewall_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>4947509F38F625093BEFFC3C502AC3DF7F99FED1323C10C67AF630EB9B5A9D01</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsServer2008R2_MS_Checks.psd1">
+    <Path>\Modules\Scan-WindowsServer2008R2_MS_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>0A71465649ED314DD7C5C17C19DC8D7AB57B816BBA1E67663582796855C93F8C</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsServer2008R2_MS_Checks.psm1">
+    <Path>\Modules\Scan-WindowsServer2008R2_MS_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E441668E68B7F725FFD4A3C5B202BE0FE128838005068D42918D02582907E18F</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsServer2012R2_DC_Checks.psd1">
+    <Path>\Modules\Scan-WindowsServer2012R2_DC_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>4E78E2E02BCF0149184B15480598CD8B043CF639C1EE4FF2EC297FA209BDA7B0</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsServer2012R2_DC_Checks.psm1">
+    <Path>\Modules\Scan-WindowsServer2012R2_DC_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>36F724B8D9CD555129B3FB41188EF1A6303990251C8CF6009C7B24AE3934FE53</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsServer2012R2_MS_Checks.psd1">
+    <Path>\Modules\Scan-WindowsServer2012R2_MS_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>743185C3339703AE79CBF3438A8AB2692F3CF05769AAFCA9CD84C7C8E56BDF76</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsServer2012R2_MS_Checks.psm1">
+    <Path>\Modules\Scan-WindowsServer2012R2_MS_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>805D6FD8067B3A25278ACBDD6DBC2405C7F53062048C0180AFE9E2ACE73EB5E0</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsServer2016_Checks.psd1">
+    <Path>\Modules\Scan-WindowsServer2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>57B405E64C02B3EAF9C2F27A7FD972D56DF0A2AC1767C97EA716C58D9B76939F</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsServer2016_Checks.psm1">
+    <Path>\Modules\Scan-WindowsServer2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>1FA5011637A5058DF20A3DB208A4D7C1A4341D64BF6F343C7F038D195F482E14</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsServer2019_Checks.psd1">
+    <Path>\Modules\Scan-WindowsServer2019_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>A1A32E496E28FD238A04EA3FFE137ABDF3C17E4247E19747333E8F629627F229</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsServer2019_Checks.psm1">
+    <Path>\Modules\Scan-WindowsServer2019_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>AB87DC28D4D112D3835E1634C7BA940201611DFA1D588F380CC7CD87BB527972</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsServer2022_Checks.psd1">
+    <Path>\Modules\Scan-WindowsServer2022_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>DB7C42750610B2583E584AD3DD313237DB91230F394D8327AA2D8C2083F3EB41</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsServer2022_Checks.psm1">
+    <Path>\Modules\Scan-WindowsServer2022_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E1DC140472C50CAF23CAF9FF0F034740BA9B25B48B12A554135EF6199C3DBBAF</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsServer2025_Checks.psd1">
+    <Path>\Modules\Scan-WindowsServer2025_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>8D4FD48597567857BF14EA78425EC40B809D4F85596A27141016FF3793B23229</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsServer2025_Checks.psm1">
+    <Path>\Modules\Scan-WindowsServer2025_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>6483331A93FB0D87BE0B7A9D3EE949ECF7C97249156AADF133F1960B63DC6084</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsServerDNS_Checks.psd1">
+    <Path>\Modules\Scan-WindowsServerDNS_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>9604039A8851C7F5BD223A2B0E5C272F3FD259E2607075426441B596C3897178</SHA256Hash>
+  </File>
+  <File Name="Scan-WindowsServerDNS_Checks.psm1">
+    <Path>\Modules\Scan-WindowsServerDNS_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>84A102851D12BF06194D992D49CA90094C84BB1F7356E4E3B7C8BB5E7F776343</SHA256Hash>
+  </File>
+  <File Name="Scan-Word2013_Checks.psd1">
+    <Path>\Modules\Scan-Word2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>26C7B008B50D535CE2125C3F963D8AFF7F6DADC79190CFF8AF89D863F42E67B7</SHA256Hash>
+  </File>
+  <File Name="Scan-Word2013_Checks.psm1">
+    <Path>\Modules\Scan-Word2013_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>77D09489CA8ABD578E968E33DC5F46E594E6F196E35485C4FE2C1A12B57ADA11</SHA256Hash>
+  </File>
+  <File Name="Scan-Word2016_Checks.psd1">
+    <Path>\Modules\Scan-Word2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>29B34FE3DC95411D961186B5A90F8AD0079E335B6B0C20B8E1BA03DB43727FD4</SHA256Hash>
+  </File>
+  <File Name="Scan-Word2016_Checks.psm1">
+    <Path>\Modules\Scan-Word2016_Checks</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>2CDC9D323C69743B19F58C41749DC32FD4CF2AF6E3839F98BE5DB4C4C89605CC</SHA256Hash>
+  </File>
+  <File Name="CS.NSWC_Crane.cer">
+    <Path>\Prerequisites\Certificates</Path>
+    <ScanReq>NotRequired</ScanReq>
+    <SHA256Hash>920C0AFF07E98D40A112D44168DE56A566D9C068CB2D742ABDC5D4361FA1BC1A</SHA256Hash>
+  </File>
+  <File Name="DOD_ID_CA-72.cer">
+    <Path>\Prerequisites\Certificates</Path>
+    <ScanReq>NotRequired</ScanReq>
+    <SHA256Hash>B1C14EA631F47BCD7698E7673FDF5B5B104C52631CE58913346EC7A07E154638</SHA256Hash>
+  </File>
+  <File Name="DOD_Root_CA_6.cer">
+    <Path>\Prerequisites\Certificates</Path>
+    <ScanReq>NotRequired</ScanReq>
+    <SHA256Hash>2A5E41ACA93DF7CC496D2369B7A0A037045D502F1ABAAF76975FC07C6660CF93</SHA256Hash>
+  </File>
+  <File Name="Import-Certificates.bat">
+    <Path>\Prerequisites</Path>
+    <ScanReq>NotRequired</ScanReq>
+    <SHA256Hash>1FE8B1E515C56EC5C0C6A8DC11A2AE9A67A63B674A8F58C09D3D420E35C573CB</SHA256Hash>
+  </File>
+  <File Name="Test-Prerequisites.bat">
+    <Path>\Prerequisites</Path>
+    <ScanReq>NotRequired</ScanReq>
+    <SHA256Hash>5ECB27678CE11F810602054168FB176FC94DDA37E08E05B0AEBF4911B3177B22</SHA256Hash>
+  </File>
+  <File Name="Test-Prerequisites.sh">
+    <Path>\Prerequisites</Path>
+    <ScanReq>NotRequired</ScanReq>
+    <SHA256Hash>15B6CD35F908CF99D560131420BE90AFC3422B9CC0804A6B2F3A1F4480A06A76</SHA256Hash>
+  </File>
+  <File Name="ReadMe.txt">
+    <Path>\StigContent\Manual</Path>
+    <ScanReq>NotRequired</ScanReq>
+    <SHA256Hash>0451D9993E4A9CE714197B99C3721C1F1A13CEA99FC4D216C3658B76F2666DD8</SHA256Hash>
+  </File>
+  <File Name="CUI_Trellix_ENS_10-x_Local_Client_STIG_V2R4_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Optional</ScanReq>
+    <SHA256Hash>B81B15F32BCBF0B0AD03C4DD66AD0F4EEE3A0E29DAC76106A323028F627BABED</SHA256Hash>
+  </File>
+  <File Name="U_Active_Directory_Domain_STIG_V3R7_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>FCE40033BCFA9366620DE6D84A64E1CD7131FB0D43B4EA1C80CE21714FB18C97</SHA256Hash>
+  </File>
+  <File Name="U_Active_Directory_Forest_STIG_V3R2_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>8E2C73DAFE60B289DCB645D1690BD01FA7AA5FF05103D6CDEEDED497488D452D</SHA256Hash>
+  </File>
+  <File Name="U_Adobe_Acrobat_Pro_DC_Classic_V2R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B6FF1A744D09E1317D68466DA3ED0F7A94DE584D4AB828A423EBCFB478D20A6A</SHA256Hash>
+  </File>
+  <File Name="U_Adobe_Acrobat_Pro_DC_Continuous_V2R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>57E08E78CD70E75C730FB575CD8A26560635952E2CBCB262D85BBE9A4F1F2FB0</SHA256Hash>
+  </File>
+  <File Name="U_Adobe_Acrobat_Pro_XI_STIG_V1R2_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>59A181F615BB50F59025366DDEF3287429D0497CC3772D9827114FADA07BE1B4</SHA256Hash>
+  </File>
+  <File Name="U_Adobe_Acrobat_Reader_DC_Classic_V2R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>F16F04AC86C0A12F3F2791A35C3DB83A4FA01A57A7183C7983CD9F47911BC00A</SHA256Hash>
+  </File>
+  <File Name="U_Adobe_Acrobat_Reader_DC_Continuous_STIG_V2R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>06258A078A78EC1120A82A05D51099817823C151854802D3E6544B1B4D1F99BA</SHA256Hash>
+  </File>
+  <File Name="U_Adobe_ColdFusion_STIG_V1R2_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>3BC570A449A01CBB69A46B17877C0FD58B5C5966F1F6627EFF900566B0A9BC05</SHA256Hash>
+  </File>
+  <File Name="U_Amazon_Linux_2023_STIG_V1R4_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>D0F49739FC6BA27212BD7AEE58FF56F2F1BBD5CB8FEDE28E4C3ADAFA9BD76115</SHA256Hash>
+  </File>
+  <File Name="U_Apache_Server_2-4_UNIX_Server_STIG_V3R3_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>84CA1D8AE0E88093F83F19308144EBB758D881FB6273F8F7759391D53970B7AD</SHA256Hash>
+  </File>
+  <File Name="U_Apache_Server_2-4_UNIX_Site_STIG_V2R7_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>C9C71F98FD87D66FF3A2F3C43E9BA18DB37E7BB27EAB5933B43FB094C530ECB7</SHA256Hash>
+  </File>
+  <File Name="U_Apache_Server_2-4_Windows_Server_STIG_V3R4_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>4F4DF4C820A837FB2BF885D55645E5820E50C1679C72E05F42D4A5A7DB86CEFE</SHA256Hash>
+  </File>
+  <File Name="U_Apache_Server_2-4_Windows_Site_STIG_V2R3_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>0C5C89ABAC6ABBB8E3D643979B20F7FDACCFF87C20250706A3B9AAA2B180E2A5</SHA256Hash>
+  </File>
+  <File Name="U_Apache_Tomcat_Application_Server_9_STIG_V3R4_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>98C61754F67DDB1C03D8BCC7D9DA63B8F79EA5B4C69AD58A4373BDB4C54D0571</SHA256Hash>
+  </File>
+  <File Name="U_ArcGIS_Server_10-3_STIG_V2R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>5205F3E2A6E2EF82DD033EC98D5BCE4D05D437FCD83BB16AF95BEB6D9E00FC7F</SHA256Hash>
+  </File>
+  <File Name="U_CAN_Ubuntu_16-04_LTS_STIG_V2R3_Manual-xccdf.xml.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>998C1EE1721F6D74E54BE29757C5FFACFF1DEAC158A0872A90239C032465E09F</SHA256Hash>
+  </File>
+  <File Name="U_CAN_Ubuntu_18-04_LTS_STIG_V2R15_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>1D245BF0523B884E1CF3C4A33287C271CB864474F5C1CA7BC4F9A4487C1CB956</SHA256Hash>
+  </File>
+  <File Name="U_CAN_Ubuntu_20-04_LTS_STIG_V2R4_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>5D814C72E6E689585E9CF13CF55CF5138E137009FE4CCF27AB4F81D67444D44B</SHA256Hash>
+  </File>
+  <File Name="U_CAN_Ubuntu_22-04_LTS_STIG_V2R9_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>0B37FE7B13F2DED806E21F521C4E9E64FC16F082222992D1F7310B56482D63F6</SHA256Hash>
+  </File>
+  <File Name="U_CAN_Ubuntu_24-04_LTS_STIG_V1R6_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>A8317BA9DAB149BD24CDC0BFDCDAFE84FF18D82A2FA6F1E45FC892EBCBD19BB6</SHA256Hash>
+  </File>
+  <File Name="U_Cisco_IOS_Router_NDM_STIG_V3R8_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>C82D983A76D66DAC6ACE065F5A29499064615622AB2159CFF7D339EC325BEAFA</SHA256Hash>
+  </File>
+  <File Name="U_Cisco_IOS_Router_RTR_STIG_V3R4_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>4903B67B10B37B7D625E2104E9B821FD7262252CA97B67C992E4A83FEF84CB4E</SHA256Hash>
+  </File>
+  <File Name="U_Cisco_IOS_Switch_L2S_STIG_V3R2_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>385D8F06FF7A9FB82CAC60BF3D3F65FE88F94923B34C5E86E0BDD4D9F45124EC</SHA256Hash>
+  </File>
+  <File Name="U_Cisco_IOS_Switch_NDM_STIG_V3R8_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>6CC7022F626DAFBFCBB6AA7156F448E2905925B4864301C152A99FA996E9E391</SHA256Hash>
+  </File>
+  <File Name="U_Cisco_IOS_Switch_RTR_STIG_V3R3_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>24B6028D1DAB56B038ECBD4362CCBCAF1AE9C80C5075F68D041B2A2E811BFDEE</SHA256Hash>
+  </File>
+  <File Name="U_Cisco_IOS-XE_Router_NDM_STIG_V3R7_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>748FAB27A38BA2E980250338C8140BDC0EB00FC19CC269BC326A60185B8DD956</SHA256Hash>
+  </File>
+  <File Name="U_Cisco_IOS-XE_Router_RTR_STIG_V3R5_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>12E3637E7C03278881ED45D4C8AEDB205D67EE8AEFDA3BF809B1DB65B542C941</SHA256Hash>
+  </File>
+  <File Name="U_Cisco_IOS-XE_Switch_L2S_STIG_V3R2_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E0DD8C7BF54A46474D09CC23186D5A7C12D883421D2C187FC8025D4DDBF0297F</SHA256Hash>
+  </File>
+  <File Name="U_Cisco_IOS-XE_Switch_NDM_STIG_V3R6_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E23E97F7A66D77A6D477E770C709749C7A5E6D1207A585BC089FC1026DC89E40</SHA256Hash>
+  </File>
+  <File Name="U_Cisco_IOS-XE_Switch_RTR_STIG_V3R4_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>07E6DA46B9EA7945FDD6893F0D792B6231D2F6085CE90C316E086DEA80B55194</SHA256Hash>
+  </File>
+  <File Name="U_Cisco_IOS-XR_Router_NDM_STIG_V3R6_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>4C0E0C18D65FFF727A5B64C39E6ABF1A901B589D5C89CDA1667B6E7AED58B215</SHA256Hash>
+  </File>
+  <File Name="U_Cisco_IOS-XR_Router_RTR_STIG_V3R3_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B61D3ACF092C40BED15B5EF81C69C66C49476A70DE4A4D530CF582AED2FB7356</SHA256Hash>
+  </File>
+  <File Name="U_Citrix_VAD_7-x_Workspace_App_STIG_V1R3_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>270EE64597F9B92B7F6D1A1E4F281DACA6FCA658200E30ADCA7143C897B70365</SHA256Hash>
+  </File>
+  <File Name="U_Google_Chrome_STIG_V2R11_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>D1FCF0B51A839EF78B1A3C53484BBD14194D399A3A2BB1F4EA6F6A86C4282B42</SHA256Hash>
+  </File>
+  <File Name="U_JBoss_EAP_6-3_STIG_V2R6_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E737196F171ED8EE9EBC7B1E7026B99F12CD87255EEC55B54A11BB90E2DE6FE0</SHA256Hash>
+  </File>
+  <File Name="U_McAfee_VirusScan88_Local_Client_STIG_V6R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>0ABDD6AC862AF3BAA10B8AC1BD5B1DCB6A2C5E4C8534037B5DD0A6E53DEFA3D8</SHA256Hash>
+  </File>
+  <File Name="U_MDB_Enterprise_Advanced_3-x_STIG_V2R3_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>D113E14E94F3CD8EB936097D97203149A0088822827FC786FA0842FA8AC0BB89</SHA256Hash>
+  </File>
+  <File Name="U_Microsoft_Project_2016_STIG_V1R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>9AB9CDE614A0C3B47917A8AE9551E04830BF99257DFC003BCCDBD9BBD8DA2034</SHA256Hash>
+  </File>
+  <File Name="U_MOZ_Firefox_STIG_V6R8_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E84276E78A3167ED37F1B75D4B2FB79FFC857204DD6D38B8C256A6E91F4EFFDF</SHA256Hash>
+  </File>
+  <File Name="U_MS_Access_2013_STIG_V1R7_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E1B582B4EDA95F74C51A0E15C0AAB5DC0D35FE6D62F27B3CF66A23039D20DB53</SHA256Hash>
+  </File>
+  <File Name="U_MS_Access_2016_STIG_V2R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>A34AF752B7A3C83D4947029247FEB0F47DC50F2C4B6573619809DFDCA5120752</SHA256Hash>
+  </File>
+  <File Name="U_MS_Defender_Antivirus_STIG_V2R9_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>8323EF41C86F8C1F06C01C927E25C042D37BEB95BE841F67A694F5FF655B9AC3</SHA256Hash>
+  </File>
+  <File Name="U_MS_DotNet_Framework_4-0_STIG_V2R9_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>01CC00005819FFCCC5D5D9B4804F8508119BB4C5779C1B5AA106A18F4B276361</SHA256Hash>
+  </File>
+  <File Name="U_MS_Edge_V2R5_STIG_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>8972600CE1CD50258B71F3ED99E4A65C2040874222578FED5F76EB11459BC785</SHA256Hash>
+  </File>
+  <File Name="U_MS_Excel_2013_STIG_V1R8_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>F8264ADA49F14EEBC45EDDA4F32FA15002FAD645D0E0A0DEDBC36D3E4F52F92D</SHA256Hash>
+  </File>
+  <File Name="U_MS_Excel_2016_STIG_V2R2_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>1193DE5831C21EE9225F387BB77B9E01261B1674DFD1800ACCA120F61DB5D01E</SHA256Hash>
+  </File>
+  <File Name="U_MS_Exchange_2016_Edge_Transport_Server_STIG_V2R6_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>CE8C7B263318F331896F602B000028200F32A4D1879BBFF0AAEFA85320300D18</SHA256Hash>
+  </File>
+  <File Name="U_MS_Exchange_2016_Mailbox_Server_STIG_V2R6_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>C44946E374736F4E7D35E64F4DE9209D67B92D56D5ABD5ABB9FC3AC0B565B51F</SHA256Hash>
+  </File>
+  <File Name="U_MS_Exchange_2019_Edge_Server_STIG_V2R2_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E103A4C8BD1AC55FAEFE4114247E2EA976D104AD964EB5B97546311F0DFF6013</SHA256Hash>
+  </File>
+  <File Name="U_MS_Exchange_2019_Mailbox_Server_STIG_V2R3_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>038239E063474A9620AF8464BEB49AF8DBBC34C9FC09E20AC77868F8EC2B1C90</SHA256Hash>
+  </File>
+  <File Name="U_MS_Groove_2013_STIG_V1R4_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>CE3EC916AE879ADE253A09546260ACB4B7979A66CC8C5FAD567B12069AD2323B</SHA256Hash>
+  </File>
+  <File Name="U_MS_IE11_STIG_V2R7_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>0F88277E096F1746FEE33B44F5036AAB86EBA359E1AC453818B655776650818B</SHA256Hash>
+  </File>
+  <File Name="U_MS_IIS_10-0_Server_STIG_V3R7_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>33B604D7390AF2AC505883261CF604B595BA1D421E514AF7A4E822172E3411B2</SHA256Hash>
+  </File>
+  <File Name="U_MS_IIS_10-0_Site_STIG_V2R16_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>C0E6FE9983AD6B7D4AD9E37B0D24A662483D06DD8A0AEEB253CDCD6181BB8D8B</SHA256Hash>
+  </File>
+  <File Name="U_MS_IIS_8-5_Server_STIG_V2R7_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>ED2BDCDC9141AFCCFF08BA05FD5B192216D8E73111B45B3B1F07D11C0FD82F0D</SHA256Hash>
+  </File>
+  <File Name="U_MS_IIS_8-5_Site_STIG_V2R9_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>18C7EE5A54672C739F7E335898015B49F5A186F1B26C87EE7879388D1E8286B7</SHA256Hash>
+  </File>
+  <File Name="U_MS_InfoPath_2013_STIG_V1R6_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>5F7F299C219857C5EDFBFC5DFA6D38841FBF7A060FFCAFB0B74939D86EF1892C</SHA256Hash>
+  </File>
+  <File Name="U_MS_Lync_2013_STIG_V1R5_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>27B0FEBBD4AA35B31CE0876931213C0BBF1DD56F326D85CB296F39F2BA98C395</SHA256Hash>
+  </File>
+  <File Name="U_MS_Office_365_ProPlus_STIG_V3R5_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>58C232628E1DD6C40FCA7942BB06E20155B1AAE1B8A71699BEFF2CE33ED5D78E</SHA256Hash>
+  </File>
+  <File Name="U_MS_Office_System_2016_STIG_V2R5_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>203EF3539F808C0FC59FCB49F90727305F4EFA02D65A18B2AF6F157B2DABAD85</SHA256Hash>
+  </File>
+  <File Name="U_MS_OfficeSystem_2013_STIG_V2R2_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>98FF24DB889B9597D925793F5FC5E9CFC1596645E1610A70C7CE55995C43B3E6</SHA256Hash>
+  </File>
+  <File Name="U_MS_OneDrive_STIG_V2R4_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>11240DEFCD422030AA0A744BF02D17E4F68598DC0C4A5A6C402E53BB71DFD255</SHA256Hash>
+  </File>
+  <File Name="U_MS_OneNote_2013_STIG_V1R4_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>06C7DD1B22D820C97F7AB1742EC936C699C0FEC6A86398226248899BE9AA82D2</SHA256Hash>
+  </File>
+  <File Name="U_MS_OneNote_2016_STIG_V2R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>F75D8D2A4328FEF3EA5BDF97B5DA63400435F1F1752BE871D2742E4F1AA0DDF9</SHA256Hash>
+  </File>
+  <File Name="U_MS_Outlook_2013_STIG_V1R14_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>01E01348FA81335A7FDFB47CD8C19BE6087C5473CB657669C8BD5627FE2744AB</SHA256Hash>
+  </File>
+  <File Name="U_MS_Outlook_2016_STIG_V2R4_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>50EA48EDE1514C21BAB8A76EF6FB120A7764BFEFD055E55179F1D4A6BDF81FCA</SHA256Hash>
+  </File>
+  <File Name="U_MS_PowerPoint_2013_STIG_V1R7_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>8A4AA18ED296B36E6AD7AB95BD47A514DE15F43D11ACBD82D51D008F18B641CE</SHA256Hash>
+  </File>
+  <File Name="U_MS_PowerPoint_2016_STIG_V2R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>A0B6E1E32C87CEB807D597349157568232BEABB401676C9977024A5D8134DEA1</SHA256Hash>
+  </File>
+  <File Name="U_MS_Project_2013_STIG_V1R5_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>9F5ABC4A5E87F30AC8D668225DAECE660C8941C96FDA8358B657B541AFEE694E</SHA256Hash>
+  </File>
+  <File Name="U_MS_Publisher_2013_STIG_V1R6_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>CC47E1199DEEA465A9D71324300D5DA45F87AC5C712F2AA1870006B96873A7CF</SHA256Hash>
+  </File>
+  <File Name="U_MS_Publisher_2016_STIG_V2R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>6D46531B1F99BABF85F9B4C0886DFE2E493B5F4DCA745EFFDE81177880A1A930</SHA256Hash>
+  </File>
+  <File Name="U_MS_Sharepoint_2013_STIG_V2R4_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>98E851E634BD66D2ECB794C5C919BCE3E0DFEB43D69A63369F22283EDE04AAA0</SHA256Hash>
+  </File>
+  <File Name="U_MS_SharePointDesigner_2013_STIG_V1R3_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>0F8148691F49E83D97D96D0FF7CD25AAAB369CA22A51AF544D62B07CAC0F057E</SHA256Hash>
+  </File>
+  <File Name="U_MS_Skype_for_Business_2016_STIG_V2R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>A04306AA9819CE477A697FA275EC72FF8223AC1CE8C00F5354F4F65FCDBF00A9</SHA256Hash>
+  </File>
+  <File Name="U_MS_SQL_Server_2014_Database_STIG_V1R7_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>0AEC892C79CC6AD0F6C7110C3FE63B74B1B9C854AD849FD476B64B1040903644</SHA256Hash>
+  </File>
+  <File Name="U_MS_SQL_Server_2014_Instance_STIG_V2R4_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>15FC50D4F476C90DCCD63AF556CD3CE027490DC83E472B6F80FD76FFB8B36433</SHA256Hash>
+  </File>
+  <File Name="U_MS_SQL_Server_2016_Database_STIG_V3R5_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>4F3166A28B65E7B62A2C3539D5EE82892083008447605CCBEF8D43C649105ACE</SHA256Hash>
+  </File>
+  <File Name="U_MS_SQL_Server_2016_Instance_STIG_V3R6_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>C688E5572E4480FA79C13F8DAD73438F869143E2CFA0EB1788B18E7ADB03D8C4</SHA256Hash>
+  </File>
+  <File Name="U_MS_SQL_Server_2022_Database_STIG_V1R3_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B75CDF8BF0AA8CE204274019CCD2A9E64BF97CF7B974CCC7B8FB6623D82ED0EA</SHA256Hash>
+  </File>
+  <File Name="U_MS_SQL_Server_2022_Instance_STIG_V1R4_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E581D8441B5E193CDE83CCB01D2A82A5CBE84FE973631F6F9FC9F337EBCAABAB</SHA256Hash>
+  </File>
+  <File Name="U_MS_Visio_2013_STIG_V1R5_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B26462F473860D303D25B2E5C439BC54909C2246AB2962D0A2BD200A16142E09</SHA256Hash>
+  </File>
+  <File Name="U_MS_Visio_2016_STIG_V2R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>18B3B06F88AB2DB98FCBC2116D4D42D1FE478C3785C35977113A6E8132849601</SHA256Hash>
+  </File>
+  <File Name="U_MS_Windows_10_STIG_V3R6_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>2F1597632BA858AF241E62A27C156A15596738A6A11C5151695461FA4A8E01F8</SHA256Hash>
+  </File>
+  <File Name="U_MS_Windows_11_STIG_V2R8_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>05ECC09AA5CAC2BCB74E030BEECD8E4B3BC732280CEF0B7A5B54DCB7CCBE3436</SHA256Hash>
+  </File>
+  <File Name="U_MS_Windows_2008_R2_MS_STIG_V1R33_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>31279FCF2A97A98F12D1117F0B2407066A74E38F771BD757D9BC695813BDEB7F</SHA256Hash>
+  </File>
+  <File Name="U_MS_Windows_2012_and_2012_R2_DC_STIG_V3R7_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>2948A7F5784BED0EC2E63953091BE790A83F7F70C045867CDA035B208DB7AF5E</SHA256Hash>
+  </File>
+  <File Name="U_MS_Windows_2012_and_2012_R2_MS_STIG_V3R7_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>F8CFA1C77E804365348A48A785CECF3A4092076D6DB7EE450AD14FA0F3012F2C</SHA256Hash>
+  </File>
+  <File Name="U_MS_Windows_7_STIG_V1R32_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>13B4305C7A22451CE987A09E126AA37F42836FE4C4E2C47C2992838A042352C6</SHA256Hash>
+  </File>
+  <File Name="U_MS_Windows_Defender_Firewall_STIG_V2R2_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>1AB51658E50CBCD6A7BF139DEE884AFCA60DE1049A8ED19391160FBD36E769BD</SHA256Hash>
+  </File>
+  <File Name="U_MS_Windows_Server_2016_STIG_V2R10_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>9922F25271D869C13C50B71855A51F3F18108EB93E525790850A9BD993323ED3</SHA256Hash>
+  </File>
+  <File Name="U_MS_Windows_Server_2019_STIG_V3R9_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>8E9CCD5082EB47F0CF094CBCF525DF826E5C18ECEBAC6D9E9D800B7BB34E8231</SHA256Hash>
+  </File>
+  <File Name="U_MS_Windows_Server_2022_STIG_V2R9_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>B0518107B5C427B40D2FA113A3F0F8C25221C27D838F2F5ADA616D47C1809A35</SHA256Hash>
+  </File>
+  <File Name="U_MS_Windows_Server_2025_STIG_V1R2_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>6CA5EC0CE1A222F5F8335BFFEFA3052E2C4AE969403A882045B8EB41CFEE976C</SHA256Hash>
+  </File>
+  <File Name="U_MS_Windows_Server_DNS_STIG_V2R5_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>9559C18F4DED1FC5169EB38C76E2739EDC1534111A1ABEF33832900774359A5D</SHA256Hash>
+  </File>
+  <File Name="U_MS_Word_2013_STIG_V1R7_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>2140638B8418857CABE1BF259F47C0B48FDFED2A1471498ECC6A9262F5F43FAB</SHA256Hash>
+  </File>
+  <File Name="U_MS_Word_2016_STIG_V2R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>ED84A931EACA70781E6E26C449DD8ABE61CAE5F75A2FE83F32A3A8F73ACCFFE6</SHA256Hash>
+  </File>
+  <File Name="U_Oracle_JRE_8_UNIX_STIG_V1R3_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>D07AD9B5A7D5E8807BF3EFC7DD71B4FBE3D47530D5840479A5A10AD697761E7B</SHA256Hash>
+  </File>
+  <File Name="U_Oracle_JRE_8_Windows_STIG_V2R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>BCB1AB7F5F89A5FA0636688EE8A94D7F440E306A404A9CB36B1BE3F8E3AB0F8C</SHA256Hash>
+  </File>
+  <File Name="U_Oracle_Linux_7_STIG_V3R5_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>3C66941519A425D4BC4DB3AA0176968730FB3B41903E64888CFD60588337C1B3</SHA256Hash>
+  </File>
+  <File Name="U_Oracle_Linux_8_STIG_V2R9_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>9BF7A737F9468E9974101FCFFE0960DF4CB43D1F99C23F18E917D91196AF84AD</SHA256Hash>
+  </File>
+  <File Name="U_Oracle_Linux_9_STIG_V1R6_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>425F21D8C5A5DD42383AAB44BF4301BA787C5BED98A6DFEF818A49300FE12162</SHA256Hash>
+  </File>
+  <File Name="U_PGS_SQL_9-x_STIG_V2R5_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>FDDF7DD6850E78B890C060089EE9097B378C7131BDA2327470E26AC21A77E7D8</SHA256Hash>
+  </File>
+  <File Name="U_RGS_RKE2_STIG_V2R7_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>00D9A2A8EB93EB0DF8BC61E4C68B877378A65CE30C5B502DC95CA05222C62D41</SHA256Hash>
+  </File>
+  <File Name="U_RHEL_10_STIG_V1R2_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>8F210DA25CD1BBB2CA02416C859BCC418B5F29B5A03FCEF5D4B70E7C631FB41C</SHA256Hash>
+  </File>
+  <File Name="U_RHEL_7_STIG_V3R15_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>C563A56CCBE934C82FBEA336FABC26D0E5C2C23EFC54E6A562F649BC65EC83B2</SHA256Hash>
+  </File>
+  <File Name="U_RHEL_8_STIG_V2R8_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>51699CE19F4870EB79C0B858B4252D45223A19955C1C137BD136784EADDA594C</SHA256Hash>
+  </File>
+  <File Name="U_RHEL_9_STIG_V2R9_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>C196426B12ED31662CBF9D7111CEDA528DD2583F47F0F2538C3A1E6A9F9E9ADD</SHA256Hash>
+  </File>
+  <File Name="U_VMW_Horizon_7-13_Agent_STIG_V1R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E4FC6005F176FF3A727F7B506AA94502F5FA036526875D31E101A9B398D72098</SHA256Hash>
+  </File>
+  <File Name="U_VMW_Horizon_7-13_Client_STIG_V1R1_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>DB000C7A260F597B86B0200D3B89EB3766941CBCEC7E0F77469B02A0440B68E1</SHA256Hash>
+  </File>
+  <File Name="U_VMW_Horizon_7-13_Connection_Server_STIG_V1R2_Manual-xccdf.xml">
+    <Path>\StigContent</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>1CC848C6010FE2A9536B86DB13E42DF68D6AFAD5D58C29E952AA60440A1CF812</SHA256Hash>
+  </File>
+  <File Name="AnswerFileReport.xslt">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>05E9EB656590542428B9B2D50A0194603A5D9CB13B39558E15078D9B5058C453</SHA256Hash>
+  </File>
+  <File Name="asset-identification_1.1.0.xsd">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>5AAB8A1E71CB4B77D37DB5D5D42AB7D0E6E801F1034AC2EF362C41B9BE9A2A73</SHA256Hash>
+  </File>
+  <File Name="asset-reporting-format_1.1.0.xsd">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>0BAE89A2DE78961D02EE916084158E5C7625C7377D0D18CD27E0D68E438789F0</SHA256Hash>
+  </File>
+  <File Name="CKLB.schema.json">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>442E0DDF0DF0EB45D494B044E212F15EB39144865D632711F057D8CC6D5749F5</SHA256Hash>
+  </File>
+  <File Name="cpe-language_2.3.xsd">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>21AFAB650DAE4A1DC2989441C013C793A60B97596AE44FE1F1A966205DBC2CA1</SHA256Hash>
+  </File>
+  <File Name="cpe-naming_2.3.xsd">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>C7D3942758A833FFC645C26844C147BF09740399569EFAB543156542D9663310</SHA256Hash>
+  </File>
+  <File Name="Preferences.default.xml">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>F7B4312C22C4942BAE7D680F0F4316507D56BFE462DE202A2D3AAE9CDC18948C</SHA256Hash>
+  </File>
+  <File Name="reporting-core_1.1.0.xsd">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>ECA314961155F5853E905BB9D620853CFAD1C0329620C0C5DF20F242004AD768</SHA256Hash>
+  </File>
+  <File Name="Schema_AnswerFile.xsd">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>41B9FEDEB7E112E33D04067A6F44CD63F666C270854606D9FF07233E40A89DE6</SHA256Hash>
+  </File>
+  <File Name="Schema_Preferences.xsd">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>DE7B64BC9C3BABBEA6F8FE4C5262A4DD9A222D1649341CF169F48BC25FBAFFBA</SHA256Hash>
+  </File>
+  <File Name="Schema_STIGList.xsd">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>3896BDE1B62CD2F40F0C9654DEE5B46A663C2B4FE9E0362AFB6B59EF8C2A9351</SHA256Hash>
+  </File>
+  <File Name="simpledc.xsd">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>E0FDB02082FE34A322529C82DBCA0CABA5AA76FBFFB96BBEEFAF0E254F638C57</SHA256Hash>
+  </File>
+  <File Name="STIGList.xml">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>32FA8106DA9D7DD72AD837C7BBBB6FB8F748CF8D1CDE232F804EB35AF17CF5C1</SHA256Hash>
+  </File>
+  <File Name="SummaryReport.xslt">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>74E5AA67FC75A3AC2BA3C48A6974A3CAD10FB0637E00F081DB5F648EAE96E0C7</SHA256Hash>
+  </File>
+  <File Name="U_Checklist_Schema_V2.xsd">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>15D7BBCBB5FC062D9254AF236CC5FCBA05567EDF1873B4E23D77D891BF966A37</SHA256Hash>
+  </File>
+  <File Name="xccdf_1.2.xsd">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>AAB3D47DEA67BD54B4B47F5EB9EDA6BE0D823644085AB1F5C7E1D84ADDAE369D</SHA256Hash>
+  </File>
+  <File Name="xlink.xsd">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>10649083441DDE0A5719A155CA754FD06289BC014D55E5EB3FB047580C147367</SHA256Hash>
+  </File>
+  <File Name="xml.xsd">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>47C5237ED6813072807CBD59416F9D62B0640F0B741462EE6A21B91AE0A8A288</SHA256Hash>
+  </File>
+  <File Name="xmldsig-core-schema.xsd">
+    <Path>\xml</Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>11CF49B2B213CB0C37C6D7F2806E3C5DA5BB5E56C25A41C70DD6505424D3D25F</SHA256Hash>
+  </File>
+  <File Name="Evaluate-STIG_Bash.sh">
+    <Path>
+    </Path>
+    <ScanReq>NotRequired</ScanReq>
+    <SHA256Hash>D838442688B6BD45E26FDD9496E0F11CCFA58AAD57AAC9CE7FC6E9BD7EB9664F</SHA256Hash>
+  </File>
+  <File Name="Evaluate-STIG_GUI.ps1">
+    <Path>
+    </Path>
+    <ScanReq>NotRequired</ScanReq>
+    <SHA256Hash>024A4283B161F86387C8628EDEE495589D3D500E89E8E796766FD046925F267F</SHA256Hash>
+  </File>
+  <File Name="Evaluate-STIG.ps1">
+    <Path>
+    </Path>
+    <ScanReq>Required</ScanReq>
+    <SHA256Hash>D94E350F67B94D910D1D2D14D6C87F5E50262442D6257F1AE2655CEE3FFC2B68</SHA256Hash>
+  </File>
+  <File Name="LICENSE">
+    <Path>
+    </Path>
+    <ScanReq>NotRequired</ScanReq>
+    <SHA256Hash>080DAC2CB2DA1D5516B6360BEAFD97E3E59FEF7FD52F2921CB0F206C25EC5094</SHA256Hash>
+  </File>
+  <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+    <SignedInfo>
+      <CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315" />
+      <SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256" />
+      <Reference URI="">
+        <Transforms>
+          <Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature" />
+        </Transforms>
+        <DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256" />
+        <DigestValue>EhhpZg/fsHgKOBJOKGUxaaoEcoKY2s7j4QbzwZqD1hE=</DigestValue>
+      </Reference>
+    </SignedInfo>
+    <SignatureValue>GSplCud3UlXLtpXgdUar2pHqVS1iPOfXRwSl0uIcxW5i75bzIAR3LB65SQ9ZDvdK/c0rF1B/qk9tJaz6LoBEqNjoteo+IDtxK0vy1ORzqKTj5IeOS0IV3gADKkv4RuIV6aw876khNypvqTbET3Rsdb/P9zy88g+aP8sBlxNU8t9E0I4xnu3ew7EfmAkLKN4EWgdlAWd38Rro1QRgQepWMhCgxDXe9uwvGSwh0nK8uKbFi0YQPICvkBy7ZudG016bVX9pTxuQoYLn/+NdSSQ+jt4d56e4Uil1JVV18g1Jro06N9nTRyfStXgxnaB3HNTEXIYfcSD2FZIGauvhk6mWQQ==</SignatureValue>
+    <KeyInfo>
+      <X509Data>
+        <X509Certificate>MIIFKjCCBBKgAwIBAgIDE2HVMA0GCSqGSIb3DQEBCwUAMFoxCzAJBgNVBAYTAlVTMRgwFgYDVQQKEw9VLlMuIEdvdmVybm1lbnQxDDAKBgNVBAsTA0RvRDEMMAoGA1UECxMDUEtJMRUwEwYDVQQDEwxET0QgSUQgQ0EtNzIwHhcNMjUwMzI1MDAwMDAwWhcNMjgwMzIzMjM1OTU5WjCBjjELMAkGA1UEBhMCVVMxGDAWBgNVBAoTD1UuUy4gR292ZXJubWVudDEMMAoGA1UECxMDRG9EMQwwCgYDVQQLEwNQS0kxDDAKBgNVBAsTA1VTTjE7MDkGA1UEAxMyQ1MuTkFWQUwgU1VSRkFDRSBXQVJGQVJFIENFTlRFUiBDUkFORSBESVZJU0lPTi4wMDEwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQC5fF0dWni9QEQPXPUROOvs1ZrZ22HLHA+lhv3lT6Gzyoc2Hj31tx2UthcUENMh10Tx+gEv/rYwqqRraa/jAOSfq+V/V5KmG9fp8HzJVxwkGQywLJkTeGzQywLQA8xDqfWKIw00yBOtR+fLEUsOn+LicJonFZGF6mdMazztsQtfwdA+4cwVSpsXlRHFhfNawd0H/ayjsIls/YnDGdRZGGQMp2knDeVCL1fj7i4B9JvYpWOeCWOD1hJzQcsTP9gN+CFecRtwL5OVohhTBptZSgsdAcLCp9D31yndESHLv35DhHAs+y5uzX7EEKrWkykbgQBOZi4g/XJpm7dlnJ3wELz3AgMBAAGjggHCMIIBvjAfBgNVHSMEGDAWgBSD9F8168zaXXuZT8JTRBhAWr3vWTA3BgNVHR8EMDAuMCygKqAohiZodHRwOi8vY3JsLmRpc2EubWlsL2NybC9ET0RJRENBXzcyLmNybDAOBgNVHQ8BAf8EBAMCBsAwFgYDVR0gBA8wDTALBglghkgBZQIBCyowHQYDVR0OBBYEFJli7TCgur7Llzs/Z2ELU7Z9bAKXMGUGCCsGAQUFBwEBBFkwVzAzBggrBgEFBQcwAoYnaHR0cDovL2NybC5kaXNhLm1pbC9zaWduL0RPRElEQ0FfNzIuY2VyMCAGCCsGAQUFBzABhhRodHRwOi8vb2NzcC5kaXNhLm1pbDCBkgYDVR0RBIGKMIGHpIGEMIGBMQswCQYDVQQGEwJVUzEYMBYGA1UEChMPVS5TLiBHb3Zlcm5tZW50MQwwCgYDVQQLEwNEb0QxDDAKBgNVBAsTA1BLSTEMMAoGA1UECxMDVVNOMS4wLAYDVQQDEyVJUkVMQU5ELkRBTklFTC5DSFJJU1RPUEhFUi4xMzg3MTUwMzM4MB8GA1UdJQQYMBYGCisGAQQBgjcKAw0GCCsGAQUFBwMDMA0GCSqGSIb3DQEBCwUAA4IBAQCO/l7eTZIkqWGBGiEkaZrCg5xKbqCs7x4xCpeNYJkzC54+5lUy0BZtCFC52i7vBR3pVJCPkZhRVoB8Ghk7o23tB/UusksykBhkre462Yo2BgFghvwbUVFYDki5VmbC8YlQlNO33phBk9iUExIcef+gAwBP2U+hWYnog2GuwmdePtcimdO8freZPoSgBxKnSOvoJCJ8asLp2fFRVKD8kyQ7Ionw14+Sxu/r1K+mDVmX1YdkCSXkN5JoXii10SKjQF9jr2t4BVM5ntOVqfYAE+LzO2ZPOnBwKlRbcDpyvyBkSgVshFtW7SRljOMpPfE8RioeSUjzeBAJZ94tmwH5dgSw</X509Certificate>
+      </X509Data>
+    </KeyInfo>
+  </Signature>
+</FileList>

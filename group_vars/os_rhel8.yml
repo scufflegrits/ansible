@@ -1,0 +1,7 @@
+---
+# RHEL 8 — OS-specific control values.
+# Source manual: tools/stig/U_RHEL_8_STIG_V2R8_Manual-xccdf.xml
+
+os_family: RedHat
+os_stig_id: rhel8
+package_manager: dnf

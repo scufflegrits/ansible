@@ -1,0 +1,6 @@
+---
+- name: Apply STIG remediation
+  hosts: "{{ target | default('all') }}"
+  become: true
+  roles:
+    - rhel_stig

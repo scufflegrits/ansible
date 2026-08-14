@@ -1,0 +1,65 @@
+---
+# Audit tool binaries come from the `audit`/`rsyslog` packages, which the
+# package_and_service.yml install is skipped for in-container (see the
+# comment there) — stat first and only chmod/chown tools that actually
+# exist, so this still converges correctly on real hosts without failing
+# in Molecule when the binaries aren't present.
+- name: Check which audit tool binaries exist on this host
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - /sbin/auditctl
+    - /sbin/aureport
+    - /sbin/ausearch
+    - /sbin/auditd
+    - /sbin/rsyslogd
+    - /sbin/augenrules
+    - /sbin/autrace
+  loop_control:
+    label: "{{ item }}"
+  register: rhel_stig_audit_tool_stats
+
+- name: V-257924/V-257925/V-257887 - ownership and mode on audit tool binaries
+  ansible.builtin.file:
+    path: "{{ item.item }}"
+    owner: root
+    group: root
+    mode: "0755"
+  loop: "{{ rhel_stig_audit_tool_stats.results | selectattr('stat.exists') | rejectattr('item', 'equalto', '/sbin/autrace') | list }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: V-257887 - autrace must be 0750 or less permissive
+  ansible.builtin.file:
+    path: /sbin/autrace
+    owner: root
+    group: root
+    mode: "0750"
+  when: (rhel_stig_audit_tool_stats.results | selectattr('item', 'equalto', '/sbin/autrace') | first).stat.exists
+
+- name: V-270175/V-270176 - /etc/audit/ must be owned and group-owned by root
+  ansible.builtin.file:
+    path: /etc/audit/
+    owner: root
+    group: root
+    mode: "0755"
+    state: directory
+
+- name: V-258166/V-258165 - /var/log/audit directory ownership (root:root or the configured logging group)
+  ansible.builtin.file:
+    path: /var/log/audit
+    owner: root
+    group: "{{ rhel_stig_audit_log_group }}"
+    mode: "0750"
+    state: directory
+
+- name: Check whether the audit log file exists yet
+  ansible.builtin.stat:
+    path: /var/log/audit/audit.log
+  register: rhel_stig_audit_log_stat
+
+- name: V-258167 - audit log file must have mode 0600 or less permissive
+  ansible.builtin.file:
+    path: /var/log/audit/audit.log
+    mode: "0600"
+  when: rhel_stig_audit_log_stat.stat.exists

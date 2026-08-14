@@ -1,0 +1,352 @@
+---
+# Data tables for the audit control topic (roles/rhel_stig/tasks/audit/).
+# Source: tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml — validated
+# against RHEL 9 only so far. Rule lines are copied verbatim from each
+# control's fix text, not re-derived, so they stay traceable back to the
+# STIG.
+
+# /etc/audit/auditd.conf key=value settings. Rendered by
+# tasks/audit/auditd_conf.yml via a looped lineinfile, not a full-file
+# template, so unrelated auditd.conf keys an admin has set are left alone.
+rhel_stig_auditd_conf_settings:
+  - v_id: V-258153
+    stig_id: RHEL-09-653020
+    key: disk_error_action
+    value: HALT
+  - v_id: V-258154
+    stig_id: RHEL-09-653025
+    key: disk_full_action
+    value: HALT
+  - v_id: V-258156
+    stig_id: RHEL-09-653035
+    key: space_left
+    value: "25%"
+  - v_id: V-258157
+    stig_id: RHEL-09-653040
+    key: space_left_action
+    value: email
+  - v_id: V-258158
+    stig_id: RHEL-09-653045
+    key: admin_space_left
+    value: "5%"
+  - v_id: V-258159
+    stig_id: RHEL-09-653050
+    key: admin_space_left_action
+    value: single
+  - v_id: V-258160
+    stig_id: RHEL-09-653055
+    key: max_log_file_action
+    value: ROTATE
+  - v_id: V-258161
+    stig_id: RHEL-09-653060
+    key: name_format
+    value: hostname
+  - v_id: V-258163
+    stig_id: RHEL-09-653070
+    key: action_mail_acct
+    value: "{{ rhel_stig_audit_mail_acct }}"
+  - v_id: V-258164
+    stig_id: RHEL-09-653075
+    key: local_events
+    value: "yes"
+  - v_id: V-258168
+    stig_id: RHEL-09-653095
+    key: freq
+    value: "100"
+  - v_id: V-258169
+    stig_id: RHEL-09-653100
+    key: log_format
+    value: ENRICHED
+  - v_id: V-258170
+    stig_id: RHEL-09-653105
+    key: write_logs
+    value: "yes"
+
+# Syscall / privileged-command audit watch rules, rendered as one line per
+# entry into /etc/audit/rules.d/zz-stig.rules by tasks/audit/rules_d.yml.
+# Collapsed into one templated file rather than ~52 separate tasks since
+# they're mechanically identical in shape — only the syscalls/paths/keys
+# differ.
+rhel_stig_audit_syscall_rules:
+  - v_id: V-258176
+    stig_id: RHEL-09-654010
+    title: audit uses of the execve system call
+    lines:
+      - "-a always,exit -F arch=b32 -S execve -C uid!=euid -F euid=0 -k execpriv"
+      - "-a always,exit -F arch=b64 -S execve -C uid!=euid -F euid=0 -k execpriv"
+      - "-a always,exit -F arch=b32 -S execve -C gid!=egid -F egid=0 -k execpriv"
+      - "-a always,exit -F arch=b64 -S execve -C gid!=egid -F egid=0 -k execpriv"
+  - v_id: V-258177
+    stig_id: RHEL-09-654015
+    title: audit chmod, fchmod, fchmodat system calls
+    lines:
+      - "-a always,exit -F arch=b32 -S chmod,fchmod,fchmodat -F auid>=1000 -F auid!=unset -k perm_mod"
+      - "-a always,exit -F arch=b64 -S chmod,fchmod,fchmodat -F auid>=1000 -F auid!=unset -k perm_mod"
+  - v_id: V-258178
+    stig_id: RHEL-09-654020
+    title: audit chown, fchown, fchownat, lchown system calls
+    lines:
+      - "-a always,exit -F arch=b32 -S chown,fchown,fchownat,lchown -F auid>=1000 -F auid!=unset -k perm_mod"
+      - "-a always,exit -F arch=b64 -S chown,fchown,fchownat,lchown -F auid>=1000 -F auid!=unset -k perm_mod"
+  - v_id: V-258179
+    stig_id: RHEL-09-654025
+    title: audit setxattr/fsetxattr/lsetxattr/removexattr/fremovexattr/lremovexattr system calls
+    lines:
+      - "-a always,exit -F arch=b32 -S setxattr,fsetxattr,lsetxattr,removexattr,fremovexattr,lremovexattr -F auid>=1000 -F auid!=unset -k perm_mod"
+      - "-a always,exit -F arch=b64 -S setxattr,fsetxattr,lsetxattr,removexattr,fremovexattr,lremovexattr -F auid>=1000 -F auid!=unset -k perm_mod"
+      - "-a always,exit -F arch=b32 -S setxattr,fsetxattr,lsetxattr,removexattr,fremovexattr,lremovexattr -F auid=0 -k perm_mod"
+      - "-a always,exit -F arch=b64 -S setxattr,fsetxattr,lsetxattr,removexattr,fremovexattr,lremovexattr -F auid=0 -k perm_mod"
+  - v_id: V-258180
+    stig_id: RHEL-09-654030
+    title: audit umount system calls
+    lines:
+      - "-a always,exit -F path=/usr/bin/umount -F perm=x -F auid>=1000 -F auid!=unset -k privileged-mount"
+  - v_id: V-258181
+    stig_id: RHEL-09-654035
+    title: audit the chacl command
+    lines:
+      - "-a always,exit -F path=/usr/bin/chacl -F perm=x -F auid>=1000 -F auid!=unset -k perm_mod"
+  - v_id: V-258182
+    stig_id: RHEL-09-654040
+    title: audit the setfacl command
+    lines:
+      - "-a always,exit -F path=/usr/bin/setfacl -F perm=x -F auid>=1000 -F auid!=unset -k perm_mod"
+  - v_id: V-258183
+    stig_id: RHEL-09-654045
+    title: audit the chcon command
+    lines:
+      - "-a always,exit -F path=/usr/bin/chcon -F perm=x -F auid>=1000 -F auid!=unset -k perm_mod"
+  - v_id: V-258184
+    stig_id: RHEL-09-654050
+    title: audit the semanage command
+    lines:
+      - "-a always,exit -F path=/usr/sbin/semanage -F perm=x -F auid>=1000 -F auid!=unset -k privileged-unix-update"
+  - v_id: V-258185
+    stig_id: RHEL-09-654055
+    title: audit the setfiles command
+    lines:
+      - "-a always,exit -F path=/usr/sbin/setfiles -F perm=x -F auid>=1000 -F auid!=unset -k privileged-unix-update"
+  - v_id: V-258186
+    stig_id: RHEL-09-654060
+    title: audit the setsebool command
+    lines:
+      - "-a always,exit -F path=/usr/sbin/setsebool -F perm=x -F auid>=1000 -F auid!=unset -F key=privileged"
+  - v_id: V-258187
+    stig_id: RHEL-09-654065
+    title: audit rename, unlink, rmdir, renameat, unlinkat system calls
+    lines:
+      - "-a always,exit -F arch=b32 -S rename,unlink,rmdir,renameat,unlinkat -F auid>=1000 -F auid!=unset -k delete"
+      - "-a always,exit -F arch=b64 -S rename,unlink,rmdir,renameat,unlinkat -F auid>=1000 -F auid!=unset -k delete"
+  - v_id: V-258188
+    stig_id: RHEL-09-654070
+    title: audit truncate, ftruncate, creat, open, openat, open_by_handle_at system calls
+    lines:
+      - "-a always,exit -F arch=b32 -S truncate,ftruncate,creat,open,openat,open_by_handle_at -F exit=-EPERM -F auid>=1000 -F auid!=unset -k perm_access"
+      - "-a always,exit -F arch=b64 -S truncate,ftruncate,creat,open,openat,open_by_handle_at -F exit=-EPERM -F auid>=1000 -F auid!=unset -k perm_access"
+      - "-a always,exit -F arch=b32 -S truncate,ftruncate,creat,open,openat,open_by_handle_at -F exit=-EACCES -F auid>=1000 -F auid!=unset -k perm_access"
+      - "-a always,exit -F arch=b64 -S truncate,ftruncate,creat,open,openat,open_by_handle_at -F exit=-EACCES -F auid>=1000 -F auid!=unset -k perm_access"
+  - v_id: V-258189
+    stig_id: RHEL-09-654075
+    title: audit the delete_module system call
+    lines:
+      - "-a always,exit -F arch=b32 -S delete_module -F auid>=1000 -F auid!=unset -k module_chng"
+      - "-a always,exit -F arch=b64 -S delete_module -F auid>=1000 -F auid!=unset -k module_chng"
+  - v_id: V-258190
+    stig_id: RHEL-09-654080
+    title: audit init_module and finit_module system calls
+    lines:
+      - "-a always,exit -F arch=b32 -S init_module,finit_module -F auid>=1000 -F auid!=unset -k module_chng"
+      - "-a always,exit -F arch=b64 -S init_module,finit_module -F auid>=1000 -F auid!=unset -k module_chng"
+  - v_id: V-258191
+    stig_id: RHEL-09-654085
+    title: audit the chage command
+    lines:
+      - "-a always,exit -F path=/usr/bin/chage -F perm=x -F auid>=1000 -F auid!=unset -k privileged-chage"
+  - v_id: V-258192
+    stig_id: RHEL-09-654090
+    title: audit the chsh command
+    lines:
+      - "-a always,exit -F path=/usr/bin/chsh -F perm=x -F auid>=1000 -F auid!=unset -k priv_cmd"
+  - v_id: V-258193
+    stig_id: RHEL-09-654095
+    title: audit the crontab command
+    lines:
+      - "-a always,exit -F path=/usr/bin/crontab -F perm=x -F auid>=1000 -F auid!=unset -k privileged-crontab"
+  - v_id: V-279936
+    stig_id: RHEL-09-654097
+    title: audit any script or executable called by cron as root or a privileged user
+    lines:
+      - "-a always,exit -F arch=b64 -S execve -F subj_type=crond_t -F euid=0 -k cron_exec"
+      - "-a always,exit -F arch=b32 -S execve -F subj_type=crond_t -F euid=0 -k cron_exec"
+      - "-a always,exit -F arch=b64 -S execve -F subj_type=crond_t -F auid>=1000 -F auid!=unset -k cron_exec"
+      - "-a always,exit -F arch=b32 -S execve -F subj_type=crond_t -F auid>=1000 -F auid!=unset -k cron_exec"
+  - v_id: V-258194
+    stig_id: RHEL-09-654100
+    title: audit the gpasswd command
+    lines:
+      - "-a always,exit -F path=/usr/bin/gpasswd -F perm=x -F auid>=1000 -F auid!=unset -k privileged-gpasswd"
+  - v_id: V-258195
+    stig_id: RHEL-09-654105
+    title: audit the kmod command
+    lines:
+      - "-a always,exit -F path=/usr/bin/kmod -F perm=x -F auid>=1000 -F auid!=unset -k modules"
+  - v_id: V-258196
+    stig_id: RHEL-09-654110
+    title: audit the newgrp command
+    lines:
+      - "-a always,exit -F path=/usr/bin/newgrp -F perm=x -F auid>=1000 -F auid!=unset -k priv_cmd"
+  - v_id: V-258197
+    stig_id: RHEL-09-654115
+    title: audit the pam_timestamp_check command
+    lines:
+      - "-a always,exit -F path=/usr/sbin/pam_timestamp_check -F perm=x -F auid>=1000 -F auid!=unset -k privileged-pam_timestamp_check"
+  - v_id: V-258198
+    stig_id: RHEL-09-654120
+    title: audit the passwd command
+    lines:
+      - "-a always,exit -F path=/usr/bin/passwd -F perm=x -F auid>=1000 -F auid!=unset -k privileged-passwd"
+  - v_id: V-258199
+    stig_id: RHEL-09-654125
+    title: audit the postdrop command
+    lines:
+      - "-a always,exit -F path=/usr/sbin/postdrop -F perm=x -F auid>=1000 -F auid!=unset -k privileged-unix-update"
+  - v_id: V-258200
+    stig_id: RHEL-09-654130
+    title: audit the postqueue command
+    lines:
+      - "-a always,exit -F path=/usr/sbin/postqueue -F perm=x -F auid>=1000 -F auid!=unset -k privileged-unix-update"
+  - v_id: V-258201
+    stig_id: RHEL-09-654135
+    title: audit the ssh-agent command
+    lines:
+      - "-a always,exit -F path=/usr/bin/ssh-agent -F perm=x -F auid>=1000 -F auid!=unset -k privileged-ssh"
+  - v_id: V-258202
+    stig_id: RHEL-09-654140
+    title: audit the ssh-keysign command
+    lines:
+      - "-a always,exit -F path=/usr/libexec/openssh/ssh-keysign -F perm=x -F auid>=1000 -F auid!=unset -k privileged-ssh"
+  - v_id: V-258203
+    stig_id: RHEL-09-654145
+    title: audit the su command
+    lines:
+      - "-a always,exit -F path=/usr/bin/su -F perm=x -F auid>=1000 -F auid!=unset -k privileged-priv_change"
+  - v_id: V-258204
+    stig_id: RHEL-09-654150
+    title: audit the sudo command
+    lines:
+      - "-a always,exit -F path=/usr/bin/sudo -F perm=x -F auid>=1000 -F auid!=unset -k priv_cmd"
+  - v_id: V-258205
+    stig_id: RHEL-09-654155
+    title: audit the sudoedit command
+    lines:
+      - "-a always,exit -F path=/usr/bin/sudoedit -F perm=x -F auid>=1000 -F auid!=unset -k priv_cmd"
+  - v_id: V-258206
+    stig_id: RHEL-09-654160
+    title: audit the unix_chkpwd command
+    lines:
+      - "-a always,exit -F path=/usr/sbin/unix_chkpwd -F perm=x -F auid>=1000 -F auid!=unset -k privileged-unix-update"
+  - v_id: V-258207
+    stig_id: RHEL-09-654165
+    title: audit the unix_update command
+    lines:
+      - "-a always,exit -F path=/usr/sbin/unix_update -F perm=x -F auid>=1000 -F auid!=unset -k privileged-unix-update"
+  - v_id: V-258208
+    stig_id: RHEL-09-654170
+    title: audit the userhelper command
+    lines:
+      - "-a always,exit -F path=/usr/sbin/userhelper -F perm=x -F auid>=1000 -F auid!=unset -k privileged-unix-update"
+  - v_id: V-258209
+    stig_id: RHEL-09-654175
+    title: audit the usermod command
+    lines:
+      - "-a always,exit -F path=/usr/sbin/usermod -F perm=x -F auid>=1000 -F auid!=unset -k privileged-usermod"
+  - v_id: V-258210
+    stig_id: RHEL-09-654180
+    title: audit the mount command
+    lines:
+      - "-a always,exit -F path=/usr/bin/mount -F perm=x -F auid>=1000 -F auid!=unset -k privileged-mount"
+  - v_id: V-258211
+    stig_id: RHEL-09-654185
+    title: audit the init command
+    lines:
+      - "-a always,exit -F path=/usr/sbin/init -F perm=x -F auid>=1000 -F auid!=unset -k privileged-init"
+  - v_id: V-258212
+    stig_id: RHEL-09-654190
+    title: audit the poweroff command
+    lines:
+      - "-a always,exit -F path=/usr/sbin/poweroff -F perm=x -F auid>=1000 -F auid!=unset -k privileged-poweroff"
+  - v_id: V-258213
+    stig_id: RHEL-09-654195
+    title: audit the reboot command
+    lines:
+      - "-a always,exit -F path=/usr/sbin/reboot -F perm=x -F auid>=1000 -F auid!=unset -k privileged-reboot"
+  - v_id: V-258214
+    stig_id: RHEL-09-654200
+    title: audit the shutdown command
+    lines:
+      - "-a always,exit -F path=/usr/sbin/shutdown -F perm=x -F auid>=1000 -F auid!=unset -k privileged-shutdown"
+  - v_id: V-258215
+    stig_id: RHEL-09-654205
+    title: audit the umount system call
+    lines:
+      - "-a always,exit -F arch=b32 -S umount -F auid>=1000 -F auid!=unset -k privileged-umount"
+  - v_id: V-258216
+    stig_id: RHEL-09-654210
+    title: audit the umount2 system call
+    lines:
+      - "-a always,exit -F arch=b32 -S umount2 -F auid>=1000 -F auid!=unset -k privileged-umount"
+      - "-a always,exit -F arch=b64 -S umount2 -F auid>=1000 -F auid!=unset -k privileged-umount"
+  - v_id: V-258217
+    stig_id: RHEL-09-654215
+    title: audit changes to /etc/sudoers
+    lines:
+      - "-a always,exit -F arch=b32 -F path=/etc/sudoers -F perm=wa -k identity"
+      - "-a always,exit -F arch=b64 -F path=/etc/sudoers -F perm=wa -k identity"
+  - v_id: V-258218
+    stig_id: RHEL-09-654220
+    title: audit changes to /etc/sudoers.d
+    lines:
+      - "-a always,exit -F arch=b32 -F path=/etc/sudoers.d -F perm=wa -k identity"
+      - "-a always,exit -F arch=b64 -F path=/etc/sudoers.d -F perm=wa -k identity"
+  - v_id: V-258219
+    stig_id: RHEL-09-654225
+    title: audit changes to /etc/group
+    lines:
+      - "-a always,exit -F arch=b32 -F path=/etc/group -F perm=wa -k identity"
+      - "-a always,exit -F arch=b64 -F path=/etc/group -F perm=wa -k identity"
+  - v_id: V-258220
+    stig_id: RHEL-09-654230
+    title: audit changes to /etc/gshadow
+    lines:
+      - "-a always,exit -F arch=b32 -F path=/etc/gshadow -F perm=wa -k identity"
+      - "-a always,exit -F arch=b64 -F path=/etc/gshadow -F perm=wa -k identity"
+  - v_id: V-258221
+    stig_id: RHEL-09-654235
+    title: audit changes to /etc/opasswd
+    lines:
+      - "-a always,exit -F arch=b32 -F path=/etc/opasswd -F perm=wa -k identity"
+      - "-a always,exit -F arch=b64 -F path=/etc/opasswd -F perm=wa -k identity"
+  - v_id: V-258222
+    stig_id: RHEL-09-654240
+    title: audit changes to /etc/passwd
+    lines:
+      - "-a always,exit -F arch=b32 -F path=/etc/passwd -F perm=wa -k identity"
+      - "-a always,exit -F arch=b64 -F path=/etc/passwd -F perm=wa -k identity"
+  - v_id: V-258223
+    stig_id: RHEL-09-654245
+    title: audit changes to /etc/shadow
+    lines:
+      - "-a always,exit -F arch=b32 -F path=/etc/shadow -F perm=wa -k identity"
+      - "-a always,exit -F arch=b64 -F path=/etc/shadow -F perm=wa -k identity"
+  - v_id: V-258224
+    stig_id: RHEL-09-654250
+    title: audit changes to /var/log/faillock
+    lines:
+      - "-a always,exit -F arch=b32 -F path=/var/log/faillock -F perm=wa -F auid>=1000 -F auid!=unset -k logins"
+      - "-a always,exit -F arch=b64 -F path=/var/log/faillock -F perm=wa -F auid>=1000 -F auid!=unset -k logins"
+  - v_id: V-258225
+    stig_id: RHEL-09-654255
+    title: audit changes to /var/log/lastlog
+    lines:
+      - "-a always,exit -F arch=b32 -F path=/var/log/lastlog -F perm=wa -F auid>=1000 -F auid!=unset -k logins"
+      - "-a always,exit -F arch=b64 -F path=/var/log/lastlog -F perm=wa -F auid>=1000 -F auid!=unset -k logins"

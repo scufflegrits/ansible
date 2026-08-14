@@ -1,0 +1,21 @@
+---
+- name: V-258151/V-258175/V-258141 - install audit-related packages
+  ansible.builtin.package:
+    name:
+      - audit
+      - audispd-plugins
+      - rsyslog-gnutls
+    state: present
+  # Real RHEL/Alma/OL hosts always carry these in BaseOS/AppStream; the UBI
+  # substitute images used for RHEL8/9/10 in Molecule genuinely don't ship
+  # them at all (confirmed: not a repo-config gap, they're just not in
+  # UBI's package set) — same "can't fully exercise this in a container
+  # substitute" category as the service/kernel tasks below.
+  when: not rhel_stig_in_container
+
+- name: V-258152 - ensure the auditd service is enabled and running
+  ansible.builtin.systemd:
+    name: auditd
+    enabled: true
+    state: started
+  when: not rhel_stig_in_container

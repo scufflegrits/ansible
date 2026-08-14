@@ -1,0 +1,12 @@
+---
+# vlab — flat lab network, 192.168.2.0/24 and 192.168.3.0/24.
+# Placeholder values — fill in real lab NTP/log targets once vlab
+# infrastructure is finalized.
+
+env_name: vlab
+env_subnets:
+  - 192.168.2.0/24
+  - 192.168.3.0/24
+
+ntp_servers: []
+syslog_server: ""

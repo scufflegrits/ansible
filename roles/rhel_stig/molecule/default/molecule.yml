@@ -1,0 +1,125 @@
+---
+# Molecule tests the rhel_stig role's own logic (converges cleanly, is
+# idempotent) — it is not a STIG compliance framework. Real compliance
+# evidence comes from a scanner run against real vlab/production hosts.
+#
+# Platforms are appended here one at a time as each OS gets covered.
+# All six targets now covered: Alma Linux 9, Oracle Linux 8/9, RHEL 8/9/10.
+
+dependency:
+  name: galaxy
+
+driver:
+  name: podman
+
+platforms:
+  - name: rhel_stig-alma9
+    image: docker.io/almalinux:9
+    pre_build_image: false
+    privileged: true
+    command: /usr/sbin/init
+    systemd: always
+    # No explicit `tmpfs:` here on purpose — this molecule-plugins/podman
+    # version's create playbook passes it straight through to
+    # containers.podman.podman_container, whose `tmpfs` arg is type=dict,
+    # while molecule's own molecule.yml schema validates platforms.tmpfs as
+    # an array. Any value here fails one side or the other. privileged +
+    # systemd:always + the cgroup mount below are sufficient for a systemd
+    # container without it.
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+
+  - name: rhel_stig-ol9
+    image: docker.io/oraclelinux:9
+    pre_build_image: false
+    privileged: true
+    command: /usr/sbin/init
+    systemd: always
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+
+  - name: rhel_stig-ol8
+    image: docker.io/oraclelinux:8
+    pre_build_image: false
+    privileged: true
+    command: /usr/sbin/init
+    systemd: always
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+
+  - name: rhel_stig-rhel8
+    # Real RHEL images require a subscription; the freely-pullable
+    # substitute is Red Hat's UBI-init image, which (unlike plain ubiN)
+    # ships systemd. UBI is a minimal subset of RHEL's package set, so
+    # package-presence-dependent tasks may not converge identically to a
+    # real subscribed RHEL host — treat these as testing the role's logic,
+    # not as a stand-in for a real RHEL compliance target.
+    image: registry.access.redhat.com/ubi8/ubi-init:latest
+    pre_build_image: false
+    privileged: true
+    command: /usr/sbin/init
+    systemd: always
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+
+  - name: rhel_stig-rhel9
+    image: registry.access.redhat.com/ubi9/ubi-init:latest
+    pre_build_image: false
+    privileged: true
+    command: /usr/sbin/init
+    systemd: always
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+
+  - name: rhel_stig-rhel10
+    image: registry.access.redhat.com/ubi10/ubi-init:latest
+    pre_build_image: false
+    privileged: true
+    command: /usr/sbin/init
+    systemd: always
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+
+provisioner:
+  name: ansible
+  env:
+    # Molecule's role-scenario auto-detection doesn't add the role's own
+    # parent directory to the search path in this ansible-core/molecule
+    # combo — add it explicitly so `roles: [rhel_stig]` in converge.yml
+    # resolves. MOLECULE_PROJECT_DIRECTORY is the role root
+    # (roles/rhel_stig); its parent is roles/.
+    ANSIBLE_ROLES_PATH: "${MOLECULE_PROJECT_DIRECTORY}/.."
+  inventory:
+    group_vars:
+      all:
+        # Stand-ins for the group_vars a real inventory would supply from
+        # os_*.yml / class_vm.yml / env_*.yml — Molecule instances aren't
+        # members of those inventory groups, so equivalent values are
+        # injected directly here to keep converge.yml's variable context
+        # matching what the role sees on a real host. os_stig_id differs
+        # per platform, so it lives in host_vars below instead.
+        os_family: RedHat
+        package_manager: dnf
+        device_class: vm
+        screen_lock_enabled: false
+        env_name: molecule
+        env_subnets: []
+        ntp_servers: []
+        syslog_server: ""
+        rhel_stig_remediate: true
+    host_vars:
+      rhel_stig-alma9:
+        os_stig_id: alma
+      rhel_stig-ol9:
+        os_stig_id: ol9
+      rhel_stig-ol8:
+        os_stig_id: ol8
+      rhel_stig-rhel8:
+        os_stig_id: rhel8
+      rhel_stig-rhel9:
+        os_stig_id: rhel9
+      rhel_stig-rhel10:
+        os_stig_id: rhel10
+
+verifier:
+  name: ansible

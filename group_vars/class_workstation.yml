@@ -1,0 +1,5 @@
+---
+# Workstation-class devices — physical, fixed location, single/shared user.
+
+device_class: workstation
+screen_lock_enabled: true

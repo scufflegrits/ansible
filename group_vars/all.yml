@@ -1,0 +1,12 @@
+---
+# Org-wide defaults, merged onto every host regardless of OS/environment/class.
+# OS-, environment-, and class-specific values live in their own group_vars
+# files and take precedence via Ansible's normal group_vars merge order.
+
+stig_remediate: true
+
+# Default port for TLS-encrypted syslog offload (used by the audit log
+# offload rsyslog config). Environment-specific overrides can set this in
+# inventory/*/group_vars/env_*.yml alongside syslog_server if a site uses
+# a non-default port.
+syslog_port: 6514

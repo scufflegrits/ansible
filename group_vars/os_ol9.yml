@@ -1,0 +1,7 @@
+---
+# Oracle Linux 9 — OS-specific control values.
+# Source manual: tools/stig/U_Oracle_Linux_9_STIG_V1R6_Manual-xccdf.xml
+
+os_family: RedHat
+os_stig_id: ol9
+package_manager: dnf

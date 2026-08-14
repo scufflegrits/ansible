@@ -1,0 +1,7 @@
+---
+# Laptop-class devices — physical, mobile, single-user.
+# Controls that only make sense for laptops (FDE/LUKS enforcement, wireless,
+# power management, physical port lockdown) get their toggles here.
+
+device_class: laptop
+screen_lock_enabled: true

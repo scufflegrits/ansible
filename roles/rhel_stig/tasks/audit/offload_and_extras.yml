@@ -1,0 +1,78 @@
+---
+- name: V-258146/V-258147/V-258148/V-258149 - authenticate and encrypt audit log offload via rsyslog
+  ansible.builtin.template:
+    src: audit/stig-audit-offload.conf.j2
+    dest: /etc/rsyslog.d/60-stig-audit-offload.conf
+    owner: root
+    group: root
+    mode: "0640"
+  when: (syslog_server | default('')) != ''
+  notify: Restart rsyslog
+
+- name: V-258174 - configure ISSO/SA mail alias for audit processing failure notifications
+  ansible.builtin.lineinfile:
+    path: /etc/aliases
+    regexp: "^root:"
+    line: "root:    {{ rhel_stig_audit_mail_acct }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Run newaliases
+
+- name: Check current GRUB kernel command line arguments
+  ansible.builtin.command: grubby --info=ALL
+  register: rhel_stig_grub_cmdline
+  changed_when: false
+  failed_when: false
+  when: not rhel_stig_in_container
+
+- name: V-257796 - enable auditing of processes that start prior to the audit daemon (grub)
+  ansible.builtin.command: grubby --update-kernel=ALL --args="audit=1"
+  when: >-
+    not rhel_stig_in_container and
+    'audit=1' not in (rhel_stig_grub_cmdline.stdout | default(''))
+  changed_when: true
+
+- name: V-258173 - allocate sufficient audit_backlog_limit (grub)
+  ansible.builtin.command: >-
+    grubby --update-kernel=ALL --args="audit_backlog_limit={{ rhel_stig_audit_backlog_limit }}"
+  when: >-
+    not rhel_stig_in_container and
+    ('audit_backlog_limit=' ~ rhel_stig_audit_backlog_limit) not in (rhel_stig_grub_cmdline.stdout | default(''))
+  changed_when: true
+
+- name: Check whether AIDE is configured on this host
+  ansible.builtin.stat:
+    path: /etc/aide.conf
+  register: rhel_stig_aide_conf_stat
+
+- name: V-258137 - protect integrity of audit tools via AIDE, when AIDE is in use
+  ansible.builtin.lineinfile:
+    path: /etc/aide.conf
+    regexp: "^{{ item | regex_escape }}\\b"
+    line: "{{ item }} p+i+n+u+g+s+b+acl+xattrs+sha512"
+  loop:
+    - /usr/sbin/auditctl
+    - /usr/sbin/auditd
+    - /usr/sbin/ausearch
+    - /usr/sbin/aureport
+    - /usr/sbin/autrace
+    - /usr/sbin/augenrules
+  loop_control:
+    label: "{{ item }}"
+  when: rhel_stig_aide_conf_stat.stat.exists
+
+- name: Check whether USBGuard is configured on this host
+  ansible.builtin.stat:
+    path: /etc/usbguard/usbguard-daemon.conf
+  register: rhel_stig_usbguard_conf_stat
+
+- name: V-258037 - enable Linux audit logging for the USBGuard daemon (not applicable to VMs)
+  ansible.builtin.lineinfile:
+    path: /etc/usbguard/usbguard-daemon.conf
+    regexp: "^#?\\s*AuditBackend\\s*="
+    line: "AuditBackend=LinuxAudit"
+  when:
+    - device_class != 'vm'
+    - rhel_stig_usbguard_conf_stat.stat.exists

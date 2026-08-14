@@ -1,0 +1,10 @@
+---
+# sail — vlan 31, 10.31.31.0/24.
+# Placeholder values — fill in real syslog/NTP targets for this VLAN.
+
+env_name: sail
+env_vlan_id: 31
+env_subnet: 10.31.31.0/24
+
+ntp_servers: []
+syslog_server: ""

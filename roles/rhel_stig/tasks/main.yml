@@ -1,0 +1,29 @@
+---
+# rhel_stig — shared remediation role for Alma/Oracle Linux/RHEL 8/9/10.
+# OS differences are expressed as variables (see group_vars/os_*.yml) and
+# `when:` conditionals inside each control-topic file below, not as
+# per-OS copies of this role.
+
+- name: Audit controls
+  ansible.builtin.import_tasks: audit/main.yml
+  tags: [audit]
+
+- name: Authentication / PAM controls
+  ansible.builtin.import_tasks: auth_pam.yml
+  tags: [auth, pam]
+
+- name: SSH controls
+  ansible.builtin.import_tasks: ssh.yml
+  tags: [ssh]
+
+- name: Firewall controls
+  ansible.builtin.import_tasks: firewall.yml
+  tags: [firewall]
+
+- name: Banner controls
+  ansible.builtin.import_tasks: banners.yml
+  tags: [banners]
+
+- name: Filesystem controls
+  ansible.builtin.import_tasks: filesystem.yml
+  tags: [filesystem]

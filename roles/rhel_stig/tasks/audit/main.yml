@@ -1,0 +1,29 @@
+---
+# audit.yml (topic: Audit / auditd controls) was split into this directory
+# once real remediation logic replaced the TODO stub — 89 STIG controls is
+# too much for one flat file. Source:
+# tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml (validated against RHEL 9
+# only so far — Alma/OL8/OL9/RHEL8/RHEL10 haven't been diffed against
+# their own manuals yet).
+#
+# 4 more audit-adjacent controls (mount/partition topology, not audit
+# config) live in ../filesystem.yml instead: V-257847, V-257873,
+# V-257874, V-257875.
+
+- name: Load audit data tables (rule lines, auditd.conf settings)
+  ansible.builtin.include_vars: audit_rules.yml
+
+- name: Package and service
+  ansible.builtin.import_tasks: package_and_service.yml
+
+- name: Auditd.conf settings and storage assertion
+  ansible.builtin.import_tasks: auditd_conf.yml
+
+- name: Audit watch rules (syscalls and privileged commands)
+  ansible.builtin.import_tasks: rules_d.yml
+
+- name: File and directory permissions
+  ansible.builtin.import_tasks: permissions.yml
+
+- name: Offload, mail alerting, kernel args, tool integrity
+  ansible.builtin.import_tasks: offload_and_extras.yml

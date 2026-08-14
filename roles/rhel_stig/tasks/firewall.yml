@@ -1,0 +1,5 @@
+---
+# Firewall (firewalld/nftables) controls.
+# Environment-scoped values (env_subnet, syslog_server, etc.) come from
+# group_vars/env_*.yml — see inventory/<env>/group_vars/.
+# TODO: populate against tools/stig/*.xml — no tasks implemented yet.

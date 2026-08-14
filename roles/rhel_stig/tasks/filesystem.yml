@@ -1,0 +1,41 @@
+---
+# Filesystem / mount option controls.
+# Source: tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml (validated
+# against RHEL 9 only so far). These 4 controls are routed here rather
+# than audit.yml because they're mount/partition topology, not audit
+# subsystem configuration — see roles/rhel_stig/tasks/audit/main.yml.
+
+# Container mount topology (a single overlay root, typically) doesn't
+# resemble a real host's, so this whole file is container-guarded —
+# partition/mount-option checks are meaningless against an ephemeral test
+# container's filesystem.
+- name: Find the mount entry currently backing /var/log/audit
+  ansible.builtin.set_fact:
+    rhel_stig_var_log_audit_mount: >-
+      {{ (ansible_mounts | selectattr('mount', 'in', ['/var/log/audit', '/var/log', '/var', '/']) | list | sort(attribute='mount') | last) }}
+  when: not rhel_stig_in_container
+
+- name: V-257847 - assert /var/log/audit is on its own filesystem
+  ansible.builtin.assert:
+    that:
+      - rhel_stig_var_log_audit_mount.mount == '/var/log/audit'
+    fail_msg: >-
+      /var/log/audit is not its own mount point (currently backed by
+      {{ rhel_stig_var_log_audit_mount.mount }}) — V-257847 requires a
+      separate filesystem for the audit data path. This is a
+      partitioning/provisioning decision Ansible should not resolve by
+      itself; migrate audit data onto a dedicated filesystem.
+    success_msg: "/var/log/audit is its own mount point (V-257847)."
+  when: not rhel_stig_in_container
+
+- name: V-257873/V-257874/V-257875 - enforce nodev,noexec,nosuid on /var/log/audit
+  ansible.posix.mount:
+    path: /var/log/audit
+    src: "{{ rhel_stig_var_log_audit_mount.device }}"
+    fstype: "{{ rhel_stig_var_log_audit_mount.fstype }}"
+    opts: >-
+      {{ (rhel_stig_var_log_audit_mount.options.split(',') | difference(['nodev', 'noexec', 'nosuid']) + ['nodev', 'noexec', 'nosuid']) | join(',') }}
+    state: mounted
+  when: >-
+    not rhel_stig_in_container and
+    (rhel_stig_var_log_audit_mount.mount | default('')) == '/var/log/audit'

@@ -1,0 +1,19 @@
+# Managed by the rhel_stig Ansible role — DO NOT EDIT BY HAND.
+# STIG-mandated audit watch rules (RHEL 9 STIG V2R9). Named "zz-" so it
+# sorts and loads last among /etc/audit/rules.d/*.rules, since the
+# immutability rule (-e 2) at the bottom must be the final rule augenrules
+# loads to actually lock the running ruleset.
+{% for rule in rhel_stig_audit_syscall_rules %}
+# {{ rule.v_id }} ({{ rule.stig_id }}) - {{ rule.title }}
+{% for line in rule.lines %}
+{{ line }}
+{% endfor %}
+{% endfor %}
+# V-258228 (RHEL-09-654270) - protect logon UIDs from unauthorized change
+--loginuid-immutable
+
+# V-258227 (RHEL-09-654265) - shut down when auditing failures occur
+-f 2
+
+# V-258229 (RHEL-09-654275) - lock the audit configuration (must stay last)
+-e 2

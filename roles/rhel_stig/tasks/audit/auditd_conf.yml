@@ -1,0 +1,39 @@
+---
+- name: Configure auditd.conf STIG-mandated settings
+  ansible.builtin.lineinfile:
+    path: /etc/audit/auditd.conf
+    regexp: "^#?\\s*{{ item.key }}\\s*="
+    line: "{{ item.key }} = {{ item.value }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0640"
+  loop: "{{ rhel_stig_auditd_conf_settings }}"
+  loop_control:
+    label: "{{ item.v_id }} {{ item.key }}"
+  notify: Restart auditd
+
+# Container mount topology (a single overlay root, typically) doesn't
+# resemble a real host's, so this whole check is container-guarded like
+# the service/kernel tasks — free-space/partition sizing is meaningless to
+# verify against an ephemeral test container's filesystem anyway.
+- name: Find the mount entry currently backing /var/log/audit
+  ansible.builtin.set_fact:
+    rhel_stig_audit_log_mount: >-
+      {{ (ansible_mounts | selectattr('mount', 'in', ['/var/log/audit', '/var/log', '/var', '/']) | list | sort(attribute='mount') | last) }}
+  when: not rhel_stig_in_container
+
+- name: V-258155 - assert sufficient free space is allocated for audit record storage
+  ansible.builtin.assert:
+    that:
+      - (rhel_stig_audit_log_mount.size_available / (1024 * 1024 * 1024)) >= (rhel_stig_audit_min_free_gb | float)
+    fail_msg: >-
+      Less than {{ rhel_stig_audit_min_free_gb }}GB free on
+      {{ rhel_stig_audit_log_mount.mount }} (backing /var/log/audit) —
+      V-258155 requires enough capacity for at least one week of audit
+      records. Partition sizing is a human decision Ansible should not
+      resolve by itself; resize or relocate the audit log volume.
+    success_msg: >-
+      {{ rhel_stig_audit_log_mount.mount }} has at least
+      {{ rhel_stig_audit_min_free_gb }}GB free for audit storage (V-258155).
+  when: not rhel_stig_in_container

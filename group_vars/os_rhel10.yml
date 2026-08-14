@@ -1,0 +1,7 @@
+---
+# RHEL 10 — OS-specific control values.
+# Source manual: tools/stig/U_RHEL_10_STIG_V1R2_Manual-xccdf.xml
+
+os_family: RedHat
+os_stig_id: rhel10
+package_manager: dnf

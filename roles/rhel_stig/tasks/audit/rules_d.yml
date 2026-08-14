@@ -1,0 +1,17 @@
+---
+- name: Ensure /etc/audit/rules.d/ exists
+  ansible.builtin.file:
+    path: /etc/audit/rules.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Deploy STIG-mandated audit watch rules (V-258176 through V-258229 family)
+  ansible.builtin.template:
+    src: audit/zz-stig.rules.j2
+    dest: /etc/audit/rules.d/zz-stig.rules
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Reload audit rules

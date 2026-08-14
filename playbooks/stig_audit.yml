@@ -1,0 +1,9 @@
+---
+# Report-only run — invoke with --check --diff to see what would change
+# without applying it. Same role; every task should be idempotent and
+# check-mode-safe rather than maintaining separate audit-only logic.
+- name: Audit STIG compliance (check-mode)
+  hosts: "{{ target | default('all') }}"
+  become: true
+  roles:
+    - rhel_stig

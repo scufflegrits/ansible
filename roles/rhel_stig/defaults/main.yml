@@ -1,0 +1,19 @@
+---
+# Defaults for rhel_stig. OS-, environment-, and class-specific overrides
+# live in group_vars (os_*.yml, env_*.yml, class_*.yml) and take precedence
+# over these role defaults per Ansible's normal variable precedence.
+
+rhel_stig_remediate: true
+
+# True when running inside a container (Molecule/Podman test instances) —
+# used to skip tasks that can't work there (service starts, augenrules
+# --load, grubby kernel args) while still deploying and idempotency-testing
+# config file content. Real service/kernel behavior is verified by
+# Evaluate-STIG against real hosts instead — see README.md.
+rhel_stig_in_container: "{{ ansible_virtualization_type | default('') in ['container', 'docker', 'podman'] }}"
+
+# audit.yml tunables
+rhel_stig_audit_mail_acct: root
+rhel_stig_audit_backlog_limit: 8192
+rhel_stig_audit_min_free_gb: 10
+rhel_stig_audit_log_group: root

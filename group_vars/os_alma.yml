@@ -1,0 +1,7 @@
+---
+# Alma Linux OS 9 — OS-specific control values.
+# Source manual: tools/stig/U_CL_AlmaLinux_OS_9_STIG_V1R7_Manual-xccdf.xml
+
+os_family: RedHat
+os_stig_id: alma
+package_manager: dnf

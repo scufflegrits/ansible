@@ -1,0 +1,15 @@
+---
+# Thin verifier — no control-specific assertions yet, since
+# roles/rhel_stig/tasks/*.yml are still TODO stubs. `molecule test` already
+# proves convergence (converge.yml) and idempotence (built-in idempotence
+# step) without anything here. As real remediation tasks are added per
+# control, add ansible.builtin.assert checks for a representative sample —
+# not full STIG-checklist coverage; that's a scanner's job, not Molecule's.
+
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Placeholder — replace with ansible.builtin.assert checks as controls are implemented
+      ansible.builtin.debug:
+        msg: No control assertions implemented yet.
