@@ -1,0 +1,90 @@
+---
+# Data table for the ssh control topic (roles/rhel_stig/tasks/ssh.yml).
+# Source: tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml — validated
+# against RHEL 9 only so far. Values copied verbatim from each control's
+# fix text, not re-derived — every setting here is a fixed DISA-mandated
+# posture toggle, not a site-tunable knob, so unlike auth_pam_rules.yml
+# there's nothing here sourced from defaults/main.yml instead.
+#
+# Rendered by tasks/ssh.yml via a looped lineinfile into
+# /etc/ssh/sshd_config.d/50-stig.conf — a drop-in, not a rewrite of the
+# package-owned /etc/ssh/sshd_config. RHEL 9's stock sshd_config
+# `Include /etc/ssh/sshd_config.d/*.conf`s before its own directives, so
+# drop-in settings win over the packaged defaults.
+
+rhel_stig_sshd_settings:
+  - v_id: V-257982
+    stig_id: RHEL-09-255030
+    key: LogLevel
+    value: VERBOSE
+  - v_id: V-257983
+    stig_id: RHEL-09-255035
+    key: PubkeyAuthentication
+    value: "yes"
+  - v_id: V-257984
+    stig_id: RHEL-09-255040
+    key: PermitEmptyPasswords
+    value: "no"
+  - v_id: V-257985
+    stig_id: RHEL-09-255045
+    key: PermitRootLogin
+    value: "no"
+  - v_id: V-257986
+    stig_id: RHEL-09-255050
+    key: UsePAM
+    value: "yes"
+  - v_id: V-257992
+    stig_id: RHEL-09-255080
+    key: HostbasedAuthentication
+    value: "no"
+  - v_id: V-257993
+    stig_id: RHEL-09-255085
+    key: PermitUserEnvironment
+    value: "no"
+  - v_id: V-257994
+    stig_id: RHEL-09-255090
+    key: RekeyLimit
+    value: "1G 1h"
+  # V-257995/V-257996 are explicitly codependent per the fixtext — DISA
+  # documents each as only functioning correctly in conjunction with the
+  # other.
+  - v_id: V-257995
+    stig_id: RHEL-09-255095
+    key: ClientAliveCountMax
+    value: 1
+  - v_id: V-257996
+    stig_id: RHEL-09-255100
+    key: ClientAliveInterval
+    value: 600
+  - v_id: V-258003
+    stig_id: RHEL-09-255135
+    key: GSSAPIAuthentication
+    value: "no"
+  - v_id: V-258004
+    stig_id: RHEL-09-255140
+    key: KerberosAuthentication
+    value: "no"
+  - v_id: V-258005
+    stig_id: RHEL-09-255145
+    key: IgnoreRhosts
+    value: "yes"
+  - v_id: V-258006
+    stig_id: RHEL-09-255150
+    key: IgnoreUserKnownHosts
+    value: "yes"
+  - v_id: V-258007
+    stig_id: RHEL-09-255155
+    key: X11Forwarding
+    value: "no"
+  - v_id: V-258008
+    stig_id: RHEL-09-255160
+    key: StrictModes
+    value: "yes"
+  - v_id: V-258009
+    stig_id: RHEL-09-255165
+    key: PrintLastLog
+    value: "yes"
+  - v_id: V-258011
+    stig_id: RHEL-09-255175
+    key: X11UseLocalhost
+    value: "yes"

@@ -1,3 +1,130 @@
 ---
-# SSH (sshd) controls.
-# TODO: populate against tools/stig/*.xml — no tasks implemented yet.
+# SSH (OpenSSH server/client) controls.
+# Source: tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml — validated
+# against RHEL 9 only so far (Alma/OL8/OL9/RHEL8/RHEL10 haven't been
+# diffed against their own manuals yet).
+#
+# Not covered here, deliberately:
+# - V-257981 (DoD banner on SSH logon) — same remediation as the CLI/GUI
+#   banner controls (point sshd's Banner directive at /etc/issue), already
+#   implemented in banners.yml as V-230225 (that file's RHEL 8 V-ID;
+#   RHEL 9's V-257981 still needs cross-referencing in during banners.yml's
+#   own RHEL 9 diff pass — see TODO.md).
+# - V-258201/V-258202 (audit ssh-agent/ssh-keysign command use) — audit
+#   watch rules, already implemented in audit/rules_d.yml as part of the
+#   original 89-control audit sweep.
+
+- name: Load ssh data (sshd_config directive table)
+  ansible.builtin.include_vars: ssh_rules.yml
+
+- name: V-257978 - install openssh-server
+  ansible.builtin.package:
+    name: openssh-server
+    state: present
+
+- name: V-257980 - install openssh-clients
+  ansible.builtin.package:
+    name: openssh-clients
+    state: present
+
+- name: V-257979 - ensure sshd is active
+  ansible.builtin.systemd:
+    name: sshd
+    state: started
+    enabled: true
+  when: not rhel_stig_in_container
+
+- name: V-257982-V-258011 - apply STIG-mandated sshd_config directives
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config.d/50-stig.conf
+    regexp: "^#?\\s*{{ item.key }}\\s"
+    line: "{{ item.key }} {{ item.value }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0600"
+  loop: "{{ rhel_stig_sshd_settings }}"
+  loop_control:
+    label: "{{ item.v_id }} {{ item.key }}"
+  notify: Restart sshd
+
+- name: V-257997/V-257998 - sshd_config file owned and group-owned by root
+  ansible.builtin.file:
+    path: /etc/ssh/sshd_config
+    owner: root
+    group: root
+
+- name: V-257997/V-257998 - sshd_config.d contents owned and group-owned by root
+  ansible.builtin.file:
+    path: /etc/ssh/sshd_config.d
+    state: directory
+    owner: root
+    group: root
+    recurse: true
+
+# rpm --setugids/--setperms walks every file in the package's metadata,
+# including man pages — the minimal Molecule substitute images build with
+# nodocs (confirmed on Oracle Linux 9: "chown: cannot access
+# '/usr/share/man/man5/sshd_config.5.gz': No such file or directory"), so
+# those doc paths never land on disk and the command fails there. Same
+# "can't fully exercise this in a container substitute" category as the
+# audit package install/USBGuard tasks.
+- name: V-257999 - restore openssh-server packaged file permissions
+  ansible.builtin.command: "{{ item }}"
+  loop:
+    - rpm --setugids openssh-server
+    - rpm --setperms openssh-server
+  changed_when: false
+  when: not rhel_stig_in_container
+
+- name: V-258000 - find SSH private host key files
+  ansible.builtin.find:
+    paths: /etc/ssh
+    patterns: "ssh_host_*_key"
+  register: rhel_stig_ssh_private_host_keys
+
+- name: V-258000 - enforce private host key file mode
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    mode: "0600"
+  loop: "{{ rhel_stig_ssh_private_host_keys.files }}"
+  loop_control:
+    label: "{{ item.path }}"
+
+- name: V-258001 - find SSH public host key files
+  ansible.builtin.find:
+    paths: /etc/ssh
+    patterns: "ssh_host_*_key.pub"
+  register: rhel_stig_ssh_public_host_keys
+
+- name: V-258001 - enforce public host key file mode
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    mode: "0644"
+  loop: "{{ rhel_stig_ssh_public_host_keys.files }}"
+  loop_control:
+    label: "{{ item.path }}"
+
+# V-257989/V-257991 (server ciphers/MACs) and V-270177/V-270178 (client
+# ciphers/MACs) are all satisfied by one system-wide crypto-policy switch
+# — not an sshd_config setting. Big blast radius: FIPS crypto policy
+# applies to every crypto-consuming service on the host (TLS, SSH, IPsec,
+# the kernel...), not just SSH, and DISA's own fixtext notes a reboot is
+# recommended for it to take full effect everywhere — this role does not
+# automate that reboot, the same way it doesn't automate any other
+# host-wide restart with effects this broad. Implemented as an idempotent
+# check-then-set rather than the fixtext's unconditional
+# "dnf -y reinstall crypto-policies", since forcing a package reinstall on
+# every remediation run has no idempotency benefit here.
+- name: V-257989/V-257991/V-270177/V-270178 - check active system-wide crypto policy
+  ansible.builtin.command: update-crypto-policies --show
+  register: rhel_stig_crypto_policy_check
+  changed_when: false
+  when: not rhel_stig_in_container
+
+- name: V-257989/V-257991/V-270177/V-270178 - set system-wide crypto policy to FIPS
+  ansible.builtin.command: update-crypto-policies --set FIPS
+  when: >-
+    not rhel_stig_in_container and
+    rhel_stig_crypto_policy_check.stdout | default('') != 'FIPS'
+  changed_when: true
