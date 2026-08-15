@@ -11,3 +11,13 @@
   loop: "{{ rhel_stig_pwquality_settings }}"
   loop_control:
     label: "{{ item.v_id }} {{ item.key }}"
+
+- name: V-258101 - enforce password complexity on the root account too
+  ansible.builtin.lineinfile:
+    path: /etc/security/pwquality.conf
+    regexp: "^#?\\s*enforce_for_root\\s*$"
+    line: enforce_for_root
+    create: true
+    owner: root
+    group: root
+    mode: "0644"

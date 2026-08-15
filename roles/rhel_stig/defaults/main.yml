@@ -18,10 +18,14 @@ rhel_stig_audit_backlog_limit: 8192
 rhel_stig_audit_min_free_gb: 10
 rhel_stig_audit_log_group: root
 
-# auth_pam.yml tunables — password aging enforced on EXISTING accounts
-# (V-230364/V-230367). Must match the PASS_MIN_DAYS/PASS_MAX_DAYS values in
-# vars/auth_pam_rules.yml's login.defs table, which only govern accounts
-# created after the change; keep the two in sync if the STIG value changes.
+# auth_pam.yml tunables — password aging enforced on EXISTING accounts via
+# chage (account_mgmt.yml, V-258042/V-258105). rhel_stig_pass_min_days also
+# feeds the PASS_MIN_DAYS default for newly created accounts
+# (vars/auth_pam_rules.yml's login.defs table, V-258104) — keep the two in
+# sync if the STIG value changes. rhel_stig_pass_max_days is NOT similarly
+# wired to V-258041/V-258042 yet; those still use the separate
+# rhel_stig_password_max_days below — the two max-days vars are a known
+# duplicate left over from a session collision (see TODO.md housekeeping).
 rhel_stig_pass_min_days: 1
 rhel_stig_pass_max_days: 60
 

@@ -71,6 +71,10 @@ rhel_stig_login_defs_settings:
     stig_id: RHEL-09-611140
     key: ENCRYPT_METHOD
     value: SHA512
+  - v_id: V-258104
+    stig_id: RHEL-09-611075
+    key: PASS_MIN_DAYS
+    value: "{{ rhel_stig_pass_min_days }}"
 
 # /etc/security/faillock.conf key=value settings. even_deny_root is a
 # value-less directive (a flag, not a key=value pair) so it's handled by a

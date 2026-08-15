@@ -45,6 +45,14 @@
     (ansible_facts.getent_shadow[item][3] | default('') | string) != (rhel_stig_password_max_days | string)
   changed_when: true
 
+- name: V-258105 - enforce the account password min-age on existing interactive accounts
+  ansible.builtin.command: >-
+    chage -m {{ rhel_stig_pass_min_days }} {{ item }}
+  loop: "{{ rhel_stig_interactive_users }}"
+  when: >-
+    (ansible_facts.getent_shadow[item][2] | default('') | string) != (rhel_stig_pass_min_days | string)
+  changed_when: true
+
 # System-wide shell init files only — per-user dotfiles are explicitly out
 # of scope here (fixtext itself documents an ISSO-exception path for
 # application accounts that need a less restrictive umask instead of a
