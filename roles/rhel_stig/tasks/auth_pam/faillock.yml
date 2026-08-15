@@ -22,6 +22,18 @@
     group: root
     mode: "0644"
 
+# authselect enable-feature with-faillock (the other half of V-258070's
+# fixtext) is already done by V-258095/V-258096 in pam_stack.yml.
+- name: V-258070 - log username information on failed logon attempts
+  ansible.builtin.lineinfile:
+    path: /etc/security/faillock.conf
+    regexp: "^#?\\s*audit\\s*$"
+    line: audit
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+
 # Nondefault faillock tally directory (/var/log/faillock, so lockouts
 # survive a reboot — the default /var/run/faillock is tmpfs) needs its own
 # SELinux fcontext, which is meaningless against a Molecule container's

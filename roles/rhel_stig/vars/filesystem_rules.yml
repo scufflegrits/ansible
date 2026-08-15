@@ -43,6 +43,8 @@ rhel_stig_blacklisted_modules:
     v_id: V-257880
   - name: usb-storage
     v_id: V-258034
+  - name: bluetooth
+    v_id: V-258039
 
 # fstype values that are pseudo-filesystems, not real local or network
 # storage — excluded from the generic non-root-partition nodev sweep

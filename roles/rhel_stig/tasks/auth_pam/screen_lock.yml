@@ -21,7 +21,7 @@
 # GNOME/GUI-only settings and that's the axis the rest of this file already
 # uses to mean "has a GUI session."
 
-- name: V-258019/V-258021/V-258025/V-258027 - configure the system-wide screensaver lock policy
+- name: V-258019/V-258021/V-258025/V-258027/V-258023/V-258031/V-258033 - configure the system-wide screensaver/session/login-screen lock policy
   ansible.builtin.copy:
     dest: /etc/dconf/db/local.d/00-security-settings
     content: |
@@ -32,13 +32,23 @@
 
       [org/gnome/settings-daemon/peripherals/smartcard]
       removal-action='lock-screen'
+
+      [org/gnome/desktop/session]
+      idle-delay=uint32 600
+
+      [org/gnome/login-screen]
+      disable-restart-buttons=true
+      disable-user-list=true
+
+      [org/gnome/settings-daemon/plugins/media-keys]
+      logout=['']
     owner: root
     group: root
     mode: "0644"
   when: screen_lock_enabled
   notify: Update dconf databases
 
-- name: V-258020/V-258022/V-258026 - prevent users from overriding the screensaver lock policy
+- name: V-258020/V-258022/V-258026/V-258024/V-258030/V-258032 - prevent users from overriding the screensaver/session/login-screen lock policy
   ansible.builtin.copy:
     dest: /etc/dconf/db/local.d/locks/00-security-settings-lock
     content: |
@@ -46,6 +56,9 @@
       /org/gnome/desktop/screensaver/lock-delay
       /org/gnome/desktop/screensaver/picture-uri
       /org/gnome/settings-daemon/peripherals/smartcard/removal-action
+      /org/gnome/desktop/session/idle-delay
+      /org/gnome/login-screen/disable-restart-buttons
+      /org/gnome/settings-daemon/plugins/media-keys/logout
     owner: root
     group: root
     mode: "0644"
@@ -54,4 +67,9 @@
 
 # V-258028 ("effective dconf policy must match the policy keyfiles") is
 # satisfied by the "Update dconf databases" handler firing whenever either
-# file above changes — no separate task needed.
+# file above changes — no separate task needed. V-258033 (disable-user-list)
+# has no companion lock V-ID in this bucket, so it's set above with no
+# matching lock-file entry. V-258030's own fixtext is the lock line only
+# (no explicit value-set line) — disable-restart-buttons=true is set above
+# anyway since locking an unset key achieves nothing; harmless if GDM's
+# own default already happens to be true.

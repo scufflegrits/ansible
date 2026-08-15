@@ -75,3 +75,19 @@
     group: root
     mode: "0600"
   notify: Restart sssd
+
+# V-258133 isn't a smart-card control at all (it's SSSD's general offline
+# cached-credential expiry) — it lives here only because this is where
+# sssd.conf's [pam] section already gets edited via ini_file.
+- name: V-258133 - expire cached authenticators after one day
+  community.general.ini_file:
+    path: /etc/sssd/sssd.conf
+    section: pam
+    option: offline_credentials_expiration
+    value: "1"
+    no_extra_spaces: true
+    create: true
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Restart sssd

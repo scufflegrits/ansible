@@ -65,28 +65,53 @@
 # would silently clobber each other's section on whichever ran last. Every
 # dconf-writing topic file needs its own filename under local.d/ for this
 # reason; don't reuse 00-security-settings for anything new.
-- name: V-258014 - disable GUI automount of removable media
+- name: V-258014/V-258016 - disable GUI automount and autorun of removable media
   ansible.builtin.copy:
     dest: /etc/dconf/db/local.d/00-media-handling
     content: |
       [org/gnome/desktop/media-handling]
       automount-open=false
+      autorun-never=true
     owner: root
     group: root
     mode: "0644"
   when: screen_lock_enabled
   notify: Update dconf databases
 
-- name: V-258015 - prevent users from overriding the GUI automount setting
+- name: V-258015/V-258017 - prevent users from overriding the GUI automount/autorun settings
   ansible.builtin.copy:
     dest: /etc/dconf/db/local.d/locks/00-media-handling-lock
     content: |
       /org/gnome/desktop/media-handling/automount-open
+      /org/gnome/desktop/media-handling/autorun-never
     owner: root
     group: root
     mode: "0644"
   when: screen_lock_enabled
   notify: Update dconf databases
+
+# nmcli radio is a live/persistent runtime toggle, not a config file — same
+# "genuinely disruptive on this class" territory as FDE in
+# docs/waiver/rhel9/V-257879.md, except here the disruption is real and
+# automatable (cutting a laptop's own wifi could sever the very session
+# managing it), so it's a device_class gate + waiver
+# (docs/waiver/rhel9/class/laptop/V-258040.md) rather than a silent skip.
+# The check-then-set split avoids a spurious "changed" on hosts where
+# NetworkManager/nmcli isn't present at all (rc != 0, condition short-circuits).
+- name: Check current wireless radio state
+  ansible.builtin.command: nmcli -t -f WIFI,WWAN radio
+  register: rhel_stig_wireless_radio_state
+  changed_when: false
+  failed_when: false
+  when: device_class != 'laptop'
+
+- name: V-258040 - disable wireless network radios
+  ansible.builtin.command: nmcli radio all off
+  when: >-
+    device_class != 'laptop' and
+    rhel_stig_wireless_radio_state.rc == 0 and
+    'enabled' in rhel_stig_wireless_radio_state.stdout
+  changed_when: true
 
 # autofs may not be installed at all (it's optional) — failed_when: false
 # so this doesn't fail the play over a service that was never expected to

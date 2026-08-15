@@ -57,7 +57,7 @@
 # of scope here (fixtext itself documents an ISSO-exception path for
 # application accounts that need a less restrictive umask instead of a
 # blanket rewrite of every user's own files).
-- name: V-258044 - set default umask to 077 in system-wide shell init files
+- name: V-258044/V-258072/V-258073/V-258075 - set default umask to 077 in system-wide shell init files
   ansible.builtin.replace:
     path: "{{ item }}"
     regexp: '^(\s*umask\s+)[0-7]+\b'
