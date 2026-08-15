@@ -5,6 +5,22 @@
 # `visudo -cf` validation on every write so a bad edit can never leave
 # sudo unusable.
 
+- name: V-258083 - install sudo
+  ansible.builtin.package:
+    name: sudo
+    state: present
+  when: not rhel_stig_in_container
+
+- name: V-258084 - require reauthentication on every sudo invocation
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/stig-timestamp-timeout
+    content: |
+      Defaults timestamp_timeout=0
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "visudo -cf %s"
+
 - name: V-258085 - use the invoking user's password for privilege escalation
   ansible.builtin.copy:
     dest: /etc/sudoers.d/stig-privilege-escalation

@@ -1,0 +1,61 @@
+---
+# SELinux / fapolicyd controls.
+# Source: tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml — validated
+# against RHEL 9 only so far (Alma/OL8/OL9/RHEL8/RHEL10 haven't been
+# diffed against their own manuals yet).
+#
+# V-258083 (sudo package) and V-258084 (sudo reauthentication timeout) are
+# under this same STIG-ID family (RHEL-09-43xxxx) but are sudo-specific,
+# not SELinux/LSM controls — implemented in auth_pam/sudo.yml instead.
+# V-258084 (RHEL-09-432015) specifically is the sudo package's own
+# reauthentication requirement, distinct from V-258102-family PAM controls
+# already in that file.
+
+- name: V-258078 - enforce SELinux (targeted policy enforcement mode)
+  ansible.builtin.lineinfile:
+    path: /etc/selinux/config
+    regexp: "^SELINUX="
+    line: "SELINUX=enforcing"
+    owner: root
+    group: root
+    mode: "0644"
+  # SELinux enforcement is a host-kernel feature that doesn't apply inside
+  # a Podman/Molecule container the same way it does on a real host — same
+  # "can't fully exercise this in a container substitute" category as
+  # firewalld's DefaultZone edit in firewall.yml.
+  when: not rhel_stig_in_container
+
+- name: V-258079 - use the SELinux targeted policy
+  ansible.builtin.lineinfile:
+    path: /etc/selinux/config
+    regexp: "^SELINUXTYPE="
+    line: "SELINUXTYPE=targeted"
+    owner: root
+    group: root
+    mode: "0644"
+  when: not rhel_stig_in_container
+
+- name: V-258081 - install policycoreutils
+  ansible.builtin.package:
+    name: policycoreutils
+    state: present
+  when: not rhel_stig_in_container
+
+- name: V-258082 - install policycoreutils-python-utils
+  ansible.builtin.package:
+    name: policycoreutils-python-utils
+    state: present
+  when: not rhel_stig_in_container
+
+- name: V-258089 - install fapolicyd
+  ansible.builtin.package:
+    name: fapolicyd
+    state: present
+  when: not rhel_stig_in_container
+
+- name: V-258090 - enable and start fapolicyd
+  ansible.builtin.systemd:
+    name: fapolicyd
+    enabled: true
+    state: started
+  when: not rhel_stig_in_container

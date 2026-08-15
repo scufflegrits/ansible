@@ -27,3 +27,7 @@
 - name: Filesystem controls
   ansible.builtin.import_tasks: filesystem/main.yml
   tags: [filesystem]
+
+- name: SELinux controls
+  ansible.builtin.import_tasks: selinux.yml
+  tags: [selinux]
