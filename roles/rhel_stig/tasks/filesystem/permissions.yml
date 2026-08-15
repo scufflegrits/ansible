@@ -65,3 +65,27 @@
   loop_control:
     label: "{{ item.item.mount }}"
   when: not rhel_stig_in_container
+
+# /var/log always exists (base FHS), but /var/log/messages may not on a
+# freshly provisioned host that hasn't had rsyslog write to it yet — same
+# stat-then-set pattern as ../auth_pam/file_perms.yml's passwd/shadow/group
+# family, reused here rather than duplicated logic.
+- name: Check /var/log and /var/log/messages exist
+  ansible.builtin.stat:
+    path: "{{ item.path }}"
+  loop: "{{ rhel_stig_filesystem_file_perms }}"
+  loop_control:
+    label: "{{ item.path }}"
+  register: rhel_stig_filesystem_file_stat
+  when: not rhel_stig_in_container
+
+- name: Set ownership and mode on /var/log and /var/log/messages
+  ansible.builtin.file:
+    path: "{{ item.item.path }}"
+    owner: "{{ item.item.owner }}"
+    group: "{{ item.item.group }}"
+    mode: "{{ item.item.mode }}"
+  loop: "{{ rhel_stig_filesystem_file_stat.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.v_id }} {{ item.item.path }}"
+  when: not rhel_stig_in_container and item.stat.exists

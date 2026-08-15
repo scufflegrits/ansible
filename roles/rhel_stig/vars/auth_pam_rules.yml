@@ -109,15 +109,27 @@ rhel_stig_faillock_settings:
 # /etc/{passwd,passwd-,shadow,shadow-,gshadow,gshadow-} ownership and mode.
 # Rendered by tasks/auth_pam/file_perms.yml.
 rhel_stig_auth_file_perms:
-  - v_id: V-257906/V-257907
-    stig_id: RHEL-09-232130/RHEL-09-232135
+  - v_id: V-257906/V-257907/V-257895
+    stig_id: RHEL-09-232130/RHEL-09-232135/RHEL-09-232075
     path: /etc/passwd
     owner: root
     group: root
     mode: "0644"
-  - v_id: V-257908/V-257909
-    stig_id: RHEL-09-232140/RHEL-09-232145
+  - v_id: V-257908/V-257909/V-257896
+    stig_id: RHEL-09-232140/RHEL-09-232145/RHEL-09-232080
     path: /etc/passwd-
+    owner: root
+    group: root
+    mode: "0644"
+  - v_id: V-257898/V-257899/V-257891
+    stig_id: RHEL-09-232090/RHEL-09-232095/RHEL-09-232055
+    path: /etc/group
+    owner: root
+    group: root
+    mode: "0644"
+  - v_id: V-257900/V-257901/V-257892
+    stig_id: RHEL-09-232100/RHEL-09-232105/RHEL-09-232060
+    path: /etc/group-
     owner: root
     group: root
     mode: "0644"

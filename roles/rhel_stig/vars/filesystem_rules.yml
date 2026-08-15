@@ -46,6 +46,25 @@ rhel_stig_blacklisted_modules:
   - name: bluetooth
     v_id: V-258039
 
+# Owner/group/mode for specific non-account-database files. Rendered by
+# permissions.yml via the same stat-then-set pattern
+# ../auth_pam/file_perms.yml uses for the passwd/shadow/group family — some
+# of these (e.g. /var/log/messages before rsyslog has ever written to it)
+# may not exist yet on a freshly provisioned host.
+rhel_stig_filesystem_file_perms:
+  - v_id: V-257914/V-257915/V-257885
+    stig_id: RHEL-09-232170/RHEL-09-232175/RHEL-09-232025
+    path: /var/log
+    owner: root
+    group: root
+    mode: "0755"
+  - v_id: V-257916/V-257917/V-257886
+    stig_id: RHEL-09-232180/RHEL-09-232185/RHEL-09-232030
+    path: /var/log/messages
+    owner: root
+    group: root
+    mode: "0640"
+
 # fstype values that are pseudo-filesystems, not real local or network
 # storage — excluded from the generic non-root-partition nodev sweep
 # (mount_options.yml) and the world-writable-directory scan
