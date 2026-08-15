@@ -1,0 +1,71 @@
+---
+# Network-adjacent services from the RHEL-09-25xxxx (network hardening)
+# gap-triage bucket that don't fit elsewhere: chrony/NTP, NetworkManager
+# DNS mode, libreswan. The ~22 sysctl controls from this same bucket are
+# in system_hardening/sysctl.yml instead (same drop-in-file mechanism as
+# the kernel sysctls there), and V-257939 (firewalld backend) is in
+# firewall.yml (same file V-257937 already edits).
+# Source: tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml — validated
+# against RHEL 9 only so far.
+#
+# ntp_servers (inventory/*/group_vars/env_*.yml) already exists as a
+# placeholder for a future "configure specific NTP server pool" control,
+# but none of the V-IDs in this bucket actually require one — only
+# package/service presence and disabling server/network-management mode.
+# Left unconsumed here rather than scope-creeping into it.
+
+- name: V-257943 - install chrony
+  ansible.builtin.package:
+    name: chrony
+    state: present
+  when: not rhel_stig_in_container
+
+- name: V-257944 - enable and start chronyd
+  ansible.builtin.systemd:
+    name: chronyd
+    enabled: true
+    state: started
+  when: not rhel_stig_in_container
+
+- name: V-257946 - disable the chrony daemon from acting as a server
+  ansible.builtin.lineinfile:
+    path: /etc/chrony.conf
+    regexp: "^#?\\s*port\\s"
+    line: "port 0"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart chronyd
+
+- name: V-257947 - disable network management of the chrony daemon
+  ansible.builtin.lineinfile:
+    path: /etc/chrony.conf
+    regexp: "^#?\\s*cmdport\\s"
+    line: "cmdport 0"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart chronyd
+
+# NetworkManager.conf is genuine INI — ini_file, not lineinfile, same
+# section-safety reasoning as sssd.conf/dnf.conf elsewhere in this role.
+- name: V-257949 - configure a DNS processing mode in NetworkManager
+  community.general.ini_file:
+    path: /etc/NetworkManager/NetworkManager.conf
+    section: main
+    option: dns
+    value: "{{ rhel_stig_networkmanager_dns_mode }}"
+    no_extra_spaces: true
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload NetworkManager
+
+- name: V-257954 - install libreswan
+  ansible.builtin.package:
+    name: libreswan
+    state: present
+  when: not rhel_stig_in_container

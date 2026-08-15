@@ -6,6 +6,14 @@
 # Source: tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml (validated
 # against RHEL 9 only so far).
 #
+# sysctl.yml also carries the RHEL-09-25xxxx (network hardening) bucket's
+# ~22 sysctl controls (TCP syncookies, IPv4/IPv6 redirect/forwarding/
+# martian-logging/rp_filter settings) — same drop-in-file mechanism, no
+# reason to duplicate it in a separate topic. The other 25xxxx controls
+# (firewalld backend, chrony, NetworkManager DNS, libreswan) are in
+# ../network_services.yml and ../firewall.yml instead — see those files'
+# headers.
+#
 # 5 kernel-module blacklists (atm, can, firewire-core, sctp, tipc) from
 # this same STIG-ID family live in ../filesystem/modules_and_usbguard.yml
 # instead — added to the existing rhel_stig_blacklisted_modules table
@@ -22,7 +30,7 @@
 - name: GRUB config file ownership
   ansible.builtin.import_tasks: grub.yml
 
-- name: Kernel sysctl hardening
+- name: Kernel and network sysctl hardening
   ansible.builtin.import_tasks: sysctl.yml
 
 - name: DNF GPG/cleanup settings

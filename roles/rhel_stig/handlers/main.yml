@@ -53,6 +53,18 @@
     state: restarted
   when: not rhel_stig_in_container
 
+- name: Restart chronyd
+  ansible.builtin.systemd:
+    name: chronyd
+    state: restarted
+  when: not rhel_stig_in_container
+
+- name: Reload NetworkManager
+  ansible.builtin.systemd:
+    name: NetworkManager
+    state: reloaded
+  when: not rhel_stig_in_container
+
 # Most of the sysctl keys this role sets (kernel.dmesg_restrict,
 # kernel.kptr_restrict, etc.) aren't namespaced — writing them from inside
 # a container fails even when privileged, since only the host kernel

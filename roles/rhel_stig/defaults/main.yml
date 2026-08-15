@@ -56,3 +56,10 @@ rhel_stig_faillock_unlock_time: 0
 rhel_stig_password_max_days: 60
 rhel_stig_account_inactive_days: 35
 rhel_stig_max_concurrent_sessions: 10
+
+# network_services.yml tunables. V-257949's fixtext allows "default",
+# "none", or "systemd-resolved" — no site in this repo uses
+# systemd-resolved yet, so "default" (NetworkManager's own built-in
+# resolver) is the safe generic value; override per env/host if that
+# changes.
+rhel_stig_networkmanager_dns_mode: default

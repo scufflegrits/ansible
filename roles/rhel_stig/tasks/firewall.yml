@@ -12,6 +12,13 @@
 # unnecessary, since V-257937 is scoped by service/zone/interface, not by
 # source subnet. See TODO.md for the (now-fixed) env_subnet/env_subnets
 # naming inconsistency this file never ended up consuming either way.
+#
+# V-257939 (RHEL-09-25xxxx network-hardening bucket) lands here too since
+# it's a firewalld.conf setting, same file V-257937's default-zone task
+# already edits. Its fixtext also calls for "rate-limiting rules based on
+# organization-defined types of DoS attacks" — that half is inherently
+# site-specific with no concrete, generically-correct rule to write, so
+# only the FirewallBackend setting is remediated here.
 
 - name: V-257935 - install firewalld
   ansible.builtin.package:
@@ -64,6 +71,17 @@
     path: /etc/firewalld/firewalld.conf
     regexp: "^DefaultZone="
     line: "DefaultZone={{ rhel_stig_firewall_default_zone }}"
+    owner: root
+    group: root
+    mode: "0644"
+  when: not rhel_stig_in_container
+  notify: Restart firewalld
+
+- name: V-257939 - use nftables as the firewalld backend
+  ansible.builtin.lineinfile:
+    path: /etc/firewalld/firewalld.conf
+    regexp: "^FirewallBackend="
+    line: "FirewallBackend=nftables"
     owner: root
     group: root
     mode: "0644"

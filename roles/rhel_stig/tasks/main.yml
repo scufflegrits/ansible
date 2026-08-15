@@ -39,3 +39,7 @@
 - name: System/kernel hardening controls
   ansible.builtin.import_tasks: system_hardening/main.yml
   tags: [system_hardening]
+
+- name: Network services controls (chrony, NetworkManager, libreswan)
+  ansible.builtin.import_tasks: network_services.yml
+  tags: [network_services]
