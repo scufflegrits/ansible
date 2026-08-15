@@ -5,3 +5,6 @@
 os_family: RedHat
 os_stig_id: ol8
 package_manager: dnf
+
+# mailx, not RHEL 9's renamed s-nail — see defaults/main.yml.
+rhel_stig_mail_package: mailx

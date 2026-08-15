@@ -57,6 +57,13 @@ rhel_stig_password_max_days: 60
 rhel_stig_account_inactive_days: 35
 rhel_stig_max_concurrent_sessions: 10
 
+# system_hardening/packages.yml tunables. The mail-notification MTA
+# client package was renamed between major versions — RHEL 8/OL 8 still
+# call it mailx (V-256974/RHEL-08-010358); RHEL 9/OL 9/Alma 9/RHEL 10 use
+# s-nail (V-257842/RHEL-09-215095). Overridden to mailx in
+# group_vars/os_rhel8.yml and os_ol8.yml.
+rhel_stig_mail_package: s-nail
+
 # network_services.yml tunables. V-257949's fixtext allows "default",
 # "none", or "systemd-resolved" — no site in this repo uses
 # systemd-resolved yet, so "default" (NetworkManager's own built-in

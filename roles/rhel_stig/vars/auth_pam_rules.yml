@@ -83,6 +83,14 @@ rhel_stig_login_defs_settings:
     stig_id: RHEL-09-412065
     key: UMASK
     value: "077"
+  # Belt-and-suspenders duplicate of pam_stack.yml's pam_unix.so
+  # rounds= setting (also rhel_stig_pam_hash_rounds) — RHEL 8's literal
+  # STIG check reads login.defs specifically; added on every OS since a
+  # harmless duplicate is cheaper than an OS-conditional here.
+  - v_id: V-230233
+    stig_id: RHEL-08-010130
+    key: SHA_CRYPT_MIN_ROUNDS
+    value: "{{ rhel_stig_pam_hash_rounds }}"
 
 # /etc/security/faillock.conf key=value settings. even_deny_root is a
 # value-less directive (a flag, not a key=value pair) so it's handled by a

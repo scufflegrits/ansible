@@ -205,9 +205,9 @@ rhel_stig_required_packages:
   - v_id: V-257841
     stig_id: RHEL-09-215090
     name: rng-tools
-  - v_id: V-257842
-    stig_id: RHEL-09-215095
-    name: s-nail
+  - v_id: V-257842/V-256974
+    stig_id: RHEL-09-215095/RHEL-08-010358
+    name: "{{ rhel_stig_mail_package }}"
   - v_id: V-258234
     stig_id: RHEL-09-215100
     name: crypto-policies
