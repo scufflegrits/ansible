@@ -45,6 +45,16 @@ rhel_stig_blacklisted_modules:
     v_id: V-258034
   - name: bluetooth
     v_id: V-258039
+  - name: atm
+    v_id: V-257804
+  - name: can
+    v_id: V-257805
+  - name: firewire-core
+    v_id: V-257806
+  - name: sctp
+    v_id: V-257807
+  - name: tipc
+    v_id: V-257808
 
 # Owner/group/mode for specific non-account-database files. Rendered by
 # permissions.yml via the same stat-then-set pattern

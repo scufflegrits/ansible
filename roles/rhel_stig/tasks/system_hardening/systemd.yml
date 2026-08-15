@@ -1,0 +1,94 @@
+---
+# systemd unit/service hardening: journald, Ctrl-Alt-Del handling,
+# debug-shell, kdump, core dumps.
+
+- name: V-257783 - enable systemd-journald
+  ansible.builtin.systemd:
+    name: systemd-journald
+    enabled: true
+    state: started
+  when: not rhel_stig_in_container
+
+- name: Ensure /etc/systemd/system.conf.d exists
+  ansible.builtin.file:
+    path: /etc/systemd/system.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: V-257784 - disable the Ctrl-Alt-Del burst key sequence
+  ansible.builtin.copy:
+    dest: /etc/systemd/system.conf.d/55-CtrlAltDel-BurstAction.conf
+    content: |
+      [Manager]
+      CtrlAltDelBurstAction=none
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd daemon
+
+- name: V-257785 - disable and mask ctrl-alt-del.target
+  ansible.builtin.systemd:
+    name: ctrl-alt-del.target
+    enabled: false
+    masked: true
+    state: stopped
+  when: not rhel_stig_in_container
+
+- name: V-257786 - disable and mask the debug-shell service
+  ansible.builtin.systemd:
+    name: debug-shell.service
+    enabled: false
+    masked: true
+    state: stopped
+  when: not rhel_stig_in_container
+
+# /etc/systemd/coredump.conf is the admin-override file — unlike
+# /usr/lib/systemd/coredump.conf (always shipped by the package), it
+# usually doesn't exist until first customized, so there's no [Coredump]
+# header to rely on. ini_file (not lineinfile) creates the section header
+# correctly if missing — same reasoning as sssd.conf/dnf.conf elsewhere in
+# this role; a raw lineinfile append here would write the directive
+# outside any section, which systemd silently ignores.
+- name: V-257812 - disable core dump backtraces
+  community.general.ini_file:
+    path: /etc/systemd/coredump.conf
+    section: Coredump
+    option: ProcessSizeMax
+    value: "0"
+    no_extra_spaces: true
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: V-257813 - disable storing core dumps
+  community.general.ini_file:
+    path: /etc/systemd/coredump.conf
+    section: Coredump
+    option: Storage
+    value: none
+    no_extra_spaces: true
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: V-257815 - mask systemd-coredump.socket
+  ansible.builtin.systemd:
+    name: systemd-coredump.socket
+    masked: true
+    state: stopped
+  when: not rhel_stig_in_container
+
+- name: V-257818 - disable and mask the kdump service
+  ansible.builtin.systemd:
+    name: kdump
+    enabled: false
+    masked: true
+    state: stopped
+  # kdump depends on a real kernel crash-dump path (kexec) that's
+  # meaningless inside a container — same category as the grubby
+  # kernel-arg tasks in ../audit/.
+  when: not rhel_stig_in_container

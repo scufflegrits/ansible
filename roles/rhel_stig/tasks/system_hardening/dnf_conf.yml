@@ -1,0 +1,18 @@
+---
+# /etc/dnf/dnf.conf [main] section settings. ini_file, not lineinfile —
+# dnf.conf is genuine INI, same section-safety reasoning as sssd.conf in
+# ../auth_pam/smart_card.yml.
+- name: Configure dnf.conf STIG-mandated [main] settings
+  community.general.ini_file:
+    path: /etc/dnf/dnf.conf
+    section: main
+    option: "{{ item.option }}"
+    value: "{{ item.value }}"
+    no_extra_spaces: true
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ rhel_stig_dnf_conf_settings }}"
+  loop_control:
+    label: "{{ item.v_id }} {{ item.option }}"

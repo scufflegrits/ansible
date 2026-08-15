@@ -1,0 +1,36 @@
+---
+- name: Install STIG-required packages (see rhel_stig_required_packages for V-IDs)
+  ansible.builtin.package:
+    name: "{{ item.name }}"
+    state: present
+  loop: "{{ rhel_stig_required_packages }}"
+  loop_control:
+    label: "{{ item.v_id }} {{ item.name }}"
+  when: not rhel_stig_in_container
+
+- name: Remove STIG-forbidden packages (see rhel_stig_forbidden_packages for V-IDs)
+  ansible.builtin.package:
+    name: "{{ item.name }}"
+    state: absent
+  loop: "{{ rhel_stig_forbidden_packages }}"
+  loop_control:
+    label: "{{ item.v_id }} {{ item.name }}"
+
+# V-257830 is a repo, not just a package — epel-release owns
+# /etc/yum.repos.d/epel.repo, so check before removal (removing the
+# package deletes the repo file too, making a post-removal check
+# meaningless).
+- name: Check whether the EPEL repository is configured
+  ansible.builtin.stat:
+    path: /etc/yum.repos.d/epel.repo
+  register: rhel_stig_epel_repo_stat
+
+- name: V-257830 - remove the epel-release package
+  ansible.builtin.package:
+    name: epel-release
+    state: absent
+
+- name: V-257830 - disable the EPEL repository if it was configured some other way
+  ansible.builtin.command: dnf config-manager --set-disabled epel
+  when: rhel_stig_epel_repo_stat.stat.exists
+  changed_when: true

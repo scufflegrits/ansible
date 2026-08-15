@@ -1,0 +1,19 @@
+---
+# GRUB bootloader file ownership. Companion to the waived V-257787/
+# V-257789 superuser-password controls (docs/waiver/rhel9/) — ownership is
+# automatable even though the password isn't. grub.cfg doesn't exist in a
+# Molecule container (no real bootloader), so this is stat-guarded rather
+# than container-guarded outright, matching ../auth_pam/file_perms.yml's
+# pattern for files that may genuinely not exist.
+
+- name: Check whether /boot/grub2/grub.cfg exists
+  ansible.builtin.stat:
+    path: /boot/grub2/grub.cfg
+  register: rhel_stig_grub_cfg_stat
+
+- name: V-257790/V-257791 - grub.cfg must be owned and group-owned by root
+  ansible.builtin.file:
+    path: /boot/grub2/grub.cfg
+    owner: root
+    group: root
+  when: rhel_stig_grub_cfg_stat.stat.exists

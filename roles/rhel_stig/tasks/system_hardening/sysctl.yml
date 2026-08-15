@@ -1,0 +1,20 @@
+---
+- name: Ensure /etc/sysctl.d exists
+  ansible.builtin.file:
+    path: /etc/sysctl.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy STIG-mandated sysctl drop-ins (see rhel_stig_sysctl_settings for V-IDs)
+  ansible.builtin.copy:
+    dest: "/etc/sysctl.d/{{ item.file }}"
+    content: "{{ item.key }} = {{ item.value }}\n"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ rhel_stig_sysctl_settings }}"
+  loop_control:
+    label: "{{ item.v_id }} {{ item.key }}"
+  notify: Reload sysctl settings

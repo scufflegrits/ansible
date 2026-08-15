@@ -52,3 +52,13 @@
     name: firewalld
     state: restarted
   when: not rhel_stig_in_container
+
+# Most of the sysctl keys this role sets (kernel.dmesg_restrict,
+# kernel.kptr_restrict, etc.) aren't namespaced — writing them from inside
+# a container fails even when privileged, since only the host kernel
+# actually owns them. Same "grubby kernel args" container-guard category
+# documented in CLAUDE.md.
+- name: Reload sysctl settings
+  ansible.builtin.command: sysctl --system
+  when: not rhel_stig_in_container
+  changed_when: true

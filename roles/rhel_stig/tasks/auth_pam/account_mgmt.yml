@@ -94,6 +94,20 @@
     group: root
     mode: "0644"
 
+# RHEL-09-213095, part of the 21xxxx (system/kernel hardening) gap-triage
+# bucket — lands here rather than a new file because limits.conf is
+# already owned by this task file (V-258069 above).
+- name: V-257814 - disable core dumps for all users
+  ansible.builtin.lineinfile:
+    path: /etc/security/limits.conf
+    regexp: "^\\*\\s+hard\\s+core\\s"
+    line: "*    hard    core    0"
+    insertbefore: BOF
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+
 - name: V-258051 - assert every interactive user has a home directory assigned in /etc/passwd
   ansible.builtin.assert:
     that: (ansible_facts.getent_passwd[item][4] | default('')) != ''

@@ -11,7 +11,7 @@
     group: root
     mode: "0755"
 
-- name: V-257880/V-258034 - blacklist kernel modules
+- name: Blacklist kernel modules (see rhel_stig_blacklisted_modules for V-IDs)
   ansible.builtin.copy:
     dest: "/etc/modprobe.d/{{ item.name }}.conf"
     content: |

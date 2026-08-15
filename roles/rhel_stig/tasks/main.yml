@@ -35,3 +35,7 @@
 - name: Rsyslog controls
   ansible.builtin.import_tasks: rsyslog.yml
   tags: [rsyslog]
+
+- name: System/kernel hardening controls
+  ansible.builtin.import_tasks: system_hardening/main.yml
+  tags: [system_hardening]
