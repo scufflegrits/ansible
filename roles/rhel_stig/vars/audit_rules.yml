@@ -41,6 +41,10 @@ rhel_stig_auditd_conf_settings:
     stig_id: RHEL-09-653060
     key: name_format
     value: hostname
+  - v_id: V-258162
+    stig_id: RHEL-09-653065
+    key: overflow_action
+    value: syslog
   - v_id: V-258163
     stig_id: RHEL-09-653070
     key: action_mail_acct

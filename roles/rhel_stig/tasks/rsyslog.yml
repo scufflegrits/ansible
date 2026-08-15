@@ -1,0 +1,48 @@
+---
+# rsyslog controls.
+# Source: tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml — validated
+# against RHEL 9 only so far (Alma/OL8/OL9/RHEL8/RHEL10 haven't been
+# diffed against their own manuals yet).
+#
+# Only 4 controls under this STIG-ID prefix (RHEL-09-652xxx) are actually
+# rsyslog-specific. The rest of the RHEL-09-65xxxx gap-triage bucket
+# (V-258162, V-258227/V-258228/V-258229) is auditd/audit.rules territory,
+# not rsyslog — V-258162 (overflow_action) went into
+# audit/auditd_conf.yml's existing data table, and V-258227/V-258228/
+# V-258229 turned out to already be implemented in
+# templates/audit/zz-stig.rules.j2 (-f 2, --loginuid-immutable, -e 2).
+#
+# A drop-in file under /etc/rsyslog.d/ is used for V-258144/V-258150
+# rather than editing /etc/rsyslog.conf directly, matching the
+# conf.d/sshd_config.d/rsyslog.d drop-in precedent elsewhere in this role.
+
+- name: V-258140 - install rsyslog
+  ansible.builtin.package:
+    name: rsyslog
+    state: present
+  # rsyslog needs a running syslog socket/journal integration that doesn't
+  # mean much inside a Molecule/Podman container — same "can't fully
+  # exercise this in a container substitute" category as firewalld.
+  when: not rhel_stig_in_container
+
+- name: V-258142 - enable and start rsyslog
+  ansible.builtin.systemd:
+    name: rsyslog
+    enabled: true
+    state: started
+  when: not rhel_stig_in_container
+
+- name: V-258144/V-258150 - monitor remote access methods and log cron messages
+  ansible.builtin.copy:
+    dest: /etc/rsyslog.d/60-stig.conf
+    content: |
+      auth.*;authpriv.*;daemon.* /var/log/secure
+      cron.* /var/log/cron
+    owner: root
+    group: root
+    mode: "0644"
+  # /etc/rsyslog.d only exists once rsyslog itself is installed
+  # (V-258140), which doesn't happen in a container per the guard above —
+  # so this needs the same guard rather than a directory-exists workaround.
+  when: not rhel_stig_in_container
+  notify: Restart rsyslog

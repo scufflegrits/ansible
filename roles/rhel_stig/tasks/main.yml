@@ -31,3 +31,7 @@
 - name: SELinux controls
   ansible.builtin.import_tasks: selinux.yml
   tags: [selinux]
+
+- name: Rsyslog controls
+  ansible.builtin.import_tasks: rsyslog.yml
+  tags: [rsyslog]
