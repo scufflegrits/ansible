@@ -15,6 +15,7 @@
   loop: "{{ rhel_stig_forbidden_packages }}"
   loop_control:
     label: "{{ item.v_id }} {{ item.name }}"
+  when: item.os is not defined or os_stig_id in item.os
 
 # V-257830 is a repo, not just a package — epel-release owns
 # /etc/yum.repos.d/epel.repo, so check before removal (removing the

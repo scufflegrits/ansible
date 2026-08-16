@@ -243,3 +243,20 @@ rhel_stig_forbidden_packages:
   - v_id: V-257836
     stig_id: RHEL-09-215065
     name: quagga
+  - v_id: V-257835/V-230533
+    stig_id: RHEL-09-215060/RHEL-08-040190
+    name: tftp-server
+  - v_id: V-257826/V-230558
+    stig_id: RHEL-09-215015/RHEL-08-040360
+    name: vsftpd
+  # RHEL-8-only entries below (no RHEL 9 manual equivalent found) — see
+  # the `os:` field convention note in auth_pam_rules.yml.
+  - v_id: V-230239
+    stig_id: RHEL-08-010162
+    name: krb5-workstation
+    os: [rhel8]
+  # dnf/yum natively expand this as a package-name glob on removal.
+  - v_id: V-230488
+    stig_id: RHEL-08-040001
+    name: "abrt*"
+    os: [rhel8]

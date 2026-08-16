@@ -91,6 +91,16 @@ rhel_stig_login_defs_settings:
     stig_id: RHEL-08-010130
     key: SHA_CRYPT_MIN_ROUNDS
     value: "{{ rhel_stig_pam_hash_rounds }}"
+  # RHEL 9 dropped this legacy login.defs check and relies on pwquality's
+  # minlen alone (V-258107) — genuinely RHEL-8-only, not an
+  # everywhere-is-cheaper case like SHA_CRYPT_MIN_ROUNDS above. First use
+  # of the optional `os:` field (list of os_stig_id values); omitted/unset
+  # means "every OS" — see login_defs.yml's `when:`.
+  - v_id: V-230370
+    stig_id: RHEL-08-020231
+    key: PASS_MIN_LEN
+    value: "{{ rhel_stig_pwquality_minlen }}"
+    os: [rhel8]
 
 # /etc/security/faillock.conf key=value settings. even_deny_root is a
 # value-less directive (a flag, not a key=value pair) so it's handled by a

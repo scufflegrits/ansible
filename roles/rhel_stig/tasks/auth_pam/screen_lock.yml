@@ -65,6 +65,23 @@
   when: screen_lock_enabled
   notify: Update dconf databases
 
+# /etc/gdm/custom.conf is genuine INI, not dconf — ini_file (not
+# lineinfile), same section-safety reasoning as sssd.conf/dnf.conf
+# elsewhere in this role. GDM-specific (not GNOME-desktop-settings, unlike
+# everything else in this file), but same "has a GUI" gate applies.
+- name: V-258018/V-230329 - disable automatic/unattended GDM login
+  community.general.ini_file:
+    path: /etc/gdm/custom.conf
+    section: daemon
+    option: AutomaticLoginEnable
+    value: "false"
+    no_extra_spaces: true
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+  when: screen_lock_enabled
+
 # V-258028 ("effective dconf policy must match the policy keyfiles") is
 # satisfied by the "Update dconf databases" handler firing whenever either
 # file above changes — no separate task needed. V-258033 (disable-user-list)

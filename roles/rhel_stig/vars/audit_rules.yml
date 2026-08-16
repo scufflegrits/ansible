@@ -184,6 +184,21 @@ rhel_stig_audit_syscall_rules:
       - "-a always,exit -F arch=b32 -S execve -F subj_type=crond_t -F euid=0 -k cron_exec"
       - "-a always,exit -F arch=b64 -S execve -F subj_type=crond_t -F auid>=1000 -F auid!=unset -k cron_exec"
       - "-a always,exit -F arch=b32 -S execve -F subj_type=crond_t -F auid>=1000 -F auid!=unset -k cron_exec"
+  # RHEL 8's V-274877 shares this rule's title but tests something
+  # different — plain path watches on the cron config directories
+  # (catches jobs being added/edited), not SELinux-context execve
+  # auditing (catches privileged execution). Complementary, not
+  # redundant, so added alongside rather than treated as "already
+  # covered." RHEL-8-only since RHEL 9 dropped the path-watch form in
+  # favor of the execve rule above — adding it everywhere would audit
+  # something DISA no longer requires on RHEL 9.
+  - v_id: V-274877
+    stig_id: RHEL-08-030655
+    title: audit any script or executable called by cron as root or a privileged user (path-watch form)
+    os: [rhel8]
+    lines:
+      - "-w /etc/cron.d/ -p wa -k cronjobs"
+      - "-w /var/spool/cron/ -p wa -k cronjobs"
   - v_id: V-258194
     stig_id: RHEL-09-654100
     title: audit the gpasswd command

@@ -11,6 +11,7 @@
   loop: "{{ rhel_stig_login_defs_settings }}"
   loop_control:
     label: "{{ item.v_id }} {{ item.key }}"
+  when: item.os is not defined or os_stig_id in item.os
 
 - name: Check current useradd defaults
   ansible.builtin.command: useradd -D

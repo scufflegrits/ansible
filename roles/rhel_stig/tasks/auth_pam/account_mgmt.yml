@@ -71,6 +71,20 @@
     rhel_stig_umask_replace.failed and
     'does not exist' not in (rhel_stig_umask_replace.msg | default(''))
 
+# RHEL 9's V-258068 and RHEL 8's V-279929 are the identical fix (same
+# path, same content, word-for-word fixtext) — not the same control as
+# V-258077 (systemd-logind StopIdleSessionSec), a genuinely different
+# idle-session mechanism that's still unimplemented and out of scope here.
+- name: V-258068/V-279929 - exit interactive shells after 10 minutes of inactivity
+  ansible.builtin.copy:
+    dest: /etc/profile.d/tmout.sh
+    content: |
+      #!/bin/bash
+      declare -xr TMOUT=600
+    owner: root
+    group: root
+    mode: "0644"
+
 - name: V-258046 - disable interactive shells on system accounts
   ansible.builtin.user:
     name: "{{ item.key }}"

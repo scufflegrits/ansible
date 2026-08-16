@@ -4,10 +4,12 @@
 # immutability rule (-e 2) at the bottom must be the final rule augenrules
 # loads to actually lock the running ruleset.
 {% for rule in rhel_stig_audit_syscall_rules %}
+{% if rule.os is not defined or os_stig_id in rule.os %}
 # {{ rule.v_id }} ({{ rule.stig_id }}) - {{ rule.title }}
 {% for line in rule.lines %}
 {{ line }}
 {% endfor %}
+{% endif %}
 {% endfor %}
 # V-258228 (RHEL-09-654270) - protect logon UIDs from unauthorized change
 --loginuid-immutable
