@@ -1,0 +1,6 @@
+---
+- name: Install PowerShell (pwsh) — Evaluate-STIG prerequisite
+  hosts: "{{ target | default('all') }}"
+  become: true
+  roles:
+    - pwsh

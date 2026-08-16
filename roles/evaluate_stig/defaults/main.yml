@@ -1,0 +1,27 @@
+---
+# Controller-side path to the vendored, already-unpacked Evaluate-STIG
+# tool (committed to git, not downloaded per run).
+evaluate_stig_local_root: "{{ playbook_dir }}/../tools/Evaluate-STIG/Evaluate-STIG_1.2607.0/Evaluate-STIG"
+
+# Persistent staging path on the target — not /tmp, since the tool itself
+# is a real installed asset for repeat scans, not a one-shot temp payload.
+evaluate_stig_remote_root: /opt/evaluate-stig
+
+# Matches README's existing manual-invocation example verbatim.
+evaluate_stig_remote_output_dir: /tmp/evaluate-stig-results
+
+# Where fetched results land on the controller, one directory per target.
+evaluate_stig_local_results_dir: "{{ playbook_dir }}/../evaluate-stig-results/{{ inventory_hostname }}"
+
+evaluate_stig_output_format: CKLB
+
+# Alma Linux has no native Evaluate-STIG module (see
+# vars/select_stig_map.yml's comment). Two explicit choices:
+#   force_rhel9  - scan with --ForceSTIG RHEL9 (automated, but the tool's
+#                  own docs say results aren't guaranteed under this flag)
+#   manual_only  - skip the scan entirely; rely on the manual XCCDF
+#                  drop-in path documented in README.md instead
+# Defaulting to force_rhel9 rather than silently skipping, so a real Alma
+# run at least produces *something* to look at — but this is a real
+# tradeoff, not a "solved" case; see README.md's Evaluate-STIG section.
+evaluate_stig_alma_mode: force_rhel9

@@ -1,0 +1,59 @@
+---
+# Installs pwsh from the vendored RPM (tools/powershell-7.6.5-1.rh.x86_64.rpm)
+# — Evaluate-STIG's bash wrapper shells out to pwsh locally on whatever
+# host is being scanned, so this must run against the scan target itself,
+# not just the controller.
+
+- name: Assert the vendored PowerShell RPM exists on the controller
+  ansible.builtin.stat:
+    path: "{{ pwsh_rpm_local_path }}"
+  register: pwsh_rpm_stat
+  delegate_to: localhost
+  become: false
+  run_once: true
+
+- name: Fail with an actionable message if the RPM is missing
+  ansible.builtin.assert:
+    that: pwsh_rpm_stat.stat.exists
+    fail_msg: >-
+      No PowerShell RPM found at {{ pwsh_rpm_local_path }}. Download
+      Microsoft's official pwsh RPM for RHEL and place it there.
+    success_msg: "Vendored PowerShell RPM found at {{ pwsh_rpm_local_path }}."
+  delegate_to: localhost
+  become: false
+  run_once: true
+
+- name: Copy the PowerShell RPM to the target
+  ansible.builtin.copy:
+    src: "{{ pwsh_rpm_local_path }}"
+    dest: "{{ pwsh_rpm_remote_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+# dnf already treats a local-file install as a no-op when an
+# equal-or-newer version is present — no manual version-comparison dance
+# needed (unlike apt/dpkg, which lacks this built in).
+#
+# disable_gpg_check is required here because Microsoft's signing key for
+# this RPM isn't imported on any target in this repo — not the same risk
+# class as an integrity-bypass flag on a *scanner* (nothing here silently
+# accepts a corrupted/tampered STIG result), but a real tradeoff
+# nonetheless. If Microsoft's public key gets vendored into this repo
+# later, prefer rpm_key + a real signature check over this.
+- name: Install PowerShell from the local RPM
+  ansible.builtin.dnf:
+    name: "{{ pwsh_rpm_remote_path }}"
+    state: present
+    disable_gpg_check: true
+
+# A real "does it run" probe, not just trusting dnf's changed:true — an
+# RPM can register installed while the binary fails to dynamically link.
+- name: Verify pwsh actually runs
+  ansible.builtin.command: pwsh --version
+  register: pwsh_version_check
+  changed_when: false
+
+- name: Report installed PowerShell version
+  ansible.builtin.debug:
+    msg: "{{ pwsh_version_check.stdout }}"

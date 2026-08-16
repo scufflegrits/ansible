@@ -1,0 +1,206 @@
+---
+# Stages the vendored Evaluate-STIG tool on a target, runs a scan, and
+# fetches results back to the controller. Deliberately does NOT depend on
+# roles/pwsh (no meta dependency) — the seam is explicit: this role just
+# asserts pwsh is present and fails with the exact remediation command if
+# it isn't, rather than silently installing a prerequisite as a side
+# effect.
+
+- name: Load the OS -> Evaluate-STIG product mapping
+  ansible.builtin.include_vars: select_stig_map.yml
+
+- name: Verify pwsh is present and runs
+  ansible.builtin.command: pwsh --version
+  register: evaluate_stig_pwsh_check
+  changed_when: false
+  failed_when: false
+
+- name: Fail fast if pwsh isn't available
+  ansible.builtin.assert:
+    that: evaluate_stig_pwsh_check.rc == 0
+    fail_msg: >-
+      pwsh not found on this host. Run
+      `ansible-playbook playbooks/pwsh_install.yml --limit {{ inventory_hostname }}`
+      first.
+    success_msg: "{{ evaluate_stig_pwsh_check.stdout }}"
+
+- name: Determine the Evaluate-STIG product for this OS
+  ansible.builtin.set_fact:
+    evaluate_stig_select: "{{ evaluate_stig_select_map[os_stig_id] | default('') }}"
+
+- name: Fail if this OS has no known product mapping and isn't the documented Alma exception
+  ansible.builtin.assert:
+    that: evaluate_stig_select != '' or os_stig_id == 'alma'
+    fail_msg: >-
+      No Evaluate-STIG product mapping for os_stig_id={{ os_stig_id }}.
+      Add an entry to roles/evaluate_stig/vars/select_stig_map.yml.
+
+# Alma has no native Evaluate-STIG module at all (confirmed: no entry in
+# the tool's own xml/STIGList.xml) — see defaults/main.yml for the two
+# explicit evaluate_stig_alma_mode choices.
+- name: Handle Alma Linux (no native Evaluate-STIG module)
+  when: os_stig_id == 'alma'
+  block:
+    - name: Report the Alma tradeoff being applied
+      ansible.builtin.debug:
+        msg: >-
+          Alma Linux has no native Evaluate-STIG module.
+          evaluate_stig_alma_mode={{ evaluate_stig_alma_mode }} — {{
+          "scanning with --ForceSTIG RHEL9 (results not guaranteed per Evaluate-STIG's own docs; use at own risk)."
+          if evaluate_stig_alma_mode == 'force_rhel9' else
+          'skipping the automated scan; use the manual XCCDF drop-in path documented in README.md instead.'
+          }}
+
+    - name: Skip the rest of this play for this host in manual_only mode
+      ansible.builtin.meta: end_host
+      when: evaluate_stig_alma_mode == 'manual_only'
+
+- name: Build the Evaluate-STIG command-line arguments
+  ansible.builtin.set_fact:
+    evaluate_stig_cli_args: >-
+      {{ ['--SelectSTIG', evaluate_stig_select] if evaluate_stig_select != ''
+         else ['--ForceSTIG', 'RHEL9'] }}
+
+- name: Assert the vendored Evaluate-STIG tool exists on the controller
+  ansible.builtin.stat:
+    path: "{{ evaluate_stig_local_root }}/Evaluate-STIG_Bash.sh"
+  register: evaluate_stig_local_stat
+  delegate_to: localhost
+  become: false
+  run_once: true
+
+- name: Fail with an actionable message if the vendored tool is missing
+  ansible.builtin.assert:
+    that: evaluate_stig_local_stat.stat.exists
+    fail_msg: >-
+      Evaluate-STIG not found at {{ evaluate_stig_local_root }}. Expected
+      the already-vendored, unpacked tool committed under tools/Evaluate-STIG/.
+  delegate_to: localhost
+  become: false
+  run_once: true
+
+- name: Ensure the Evaluate-STIG staging directory exists
+  ansible.builtin.file:
+    path: "{{ evaluate_stig_remote_root }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+# ansible.posix.synchronize was tried first (rsync's own diffing gives
+# idempotent staging for free) but doesn't work here: it spawns its own
+# separate rsync-over-ssh subprocess for the remote side, and that
+# subprocess's `sudo` invocation needs a TTY/askpass — it doesn't inherit
+# ansible_become_pass the way a normal module task does. Confirmed
+# against the real rhel9 host 2026-08-16 ("sudo: a terminal is required
+# to read the password"). ansible.builtin.copy uses the same
+# already-working SSH+become connection as every other task here, and is
+# still per-file idempotent via checksum comparison — just without
+# rsync's delta-transfer benefit, which doesn't matter for an
+# infrequently-changed vendored tool.
+- name: Stage the Evaluate-STIG tool on the target
+  ansible.builtin.copy:
+    src: "{{ evaluate_stig_local_root }}/"
+    dest: "{{ evaluate_stig_remote_root }}/"
+    owner: root
+    group: root
+    mode: preserve
+
+# mode: preserve above carries the source's executable bit through
+# faithfully — which is exactly the problem if the vendored copy in this
+# repo ever loses it again (confirmed happened once already: both entry
+# points were committed as plain 0644, found via a real scan attempt
+# 2026-08-16, fixed at the source — see git history). Belt-and-suspenders
+# against a future re-vendor reintroducing the same breakage.
+- name: Ensure the Evaluate-STIG entry points are executable
+  ansible.builtin.file:
+    path: "{{ evaluate_stig_remote_root }}/{{ item }}"
+    mode: "0750"
+  loop:
+    - Evaluate-STIG_Bash.sh
+    - Prerequisites/Test-Prerequisites.sh
+
+- name: Ensure the Evaluate-STIG output directory exists
+  ansible.builtin.file:
+    path: "{{ evaluate_stig_remote_output_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+# Best-effort insurance against a stray already-running scan racing this
+# one's output directory — a check-then-act guard, not a real mutex.
+- name: Check for an already-running Evaluate-STIG scan
+  ansible.builtin.command: pgrep -f '[E]valuate-STIG_Bash.sh'
+  register: evaluate_stig_orphan_check
+  changed_when: false
+  failed_when: false
+
+- name: Fail if a scan is already running
+  ansible.builtin.assert:
+    that: evaluate_stig_orphan_check.rc != 0
+    fail_msg: >-
+      An Evaluate-STIG scan already appears to be running on this host
+      (pid(s): {{ evaluate_stig_orphan_check.stdout }}). Wait for it to
+      finish, or investigate a possibly-stuck process, before starting
+      another.
+
+- name: Snapshot existing scan output files before running
+  ansible.builtin.find:
+    paths: "{{ evaluate_stig_remote_output_dir }}"
+    patterns: "*.{{ evaluate_stig_output_format | lower }}"
+    recurse: true
+  register: evaluate_stig_before
+
+# Deliberately does not gate success on this task's rc/changed — the
+# wrapper can report success even when a missing prerequisite made the
+# underlying pwsh engine fail within seconds. The before/after file-count
+# assert below is the real success check.
+- name: Run Evaluate-STIG
+  ansible.builtin.command:
+    argv: >-
+      {{ ['./Evaluate-STIG_Bash.sh'] + evaluate_stig_cli_args +
+         ['--Output', evaluate_stig_output_format, '--OutputPath', evaluate_stig_remote_output_dir] }}
+    chdir: "{{ evaluate_stig_remote_root }}"
+  register: evaluate_stig_scan_result
+  changed_when: true
+  failed_when: false
+
+- name: Snapshot scan output files after running
+  ansible.builtin.find:
+    paths: "{{ evaluate_stig_remote_output_dir }}"
+    patterns: "*.{{ evaluate_stig_output_format | lower }}"
+    recurse: true
+  register: evaluate_stig_after
+
+- name: Assert the scan actually produced new output
+  ansible.builtin.assert:
+    that: (evaluate_stig_after.files | length) > (evaluate_stig_before.files | length)
+    fail_msg: >-
+      Evaluate-STIG reported completion but produced no new
+      {{ evaluate_stig_output_format }} file under
+      {{ evaluate_stig_remote_output_dir }} — the wrapper's exit code
+      isn't reliable on its own. Check for a log under
+      {{ evaluate_stig_remote_root }} and the scan command's own output:
+      rc={{ evaluate_stig_scan_result.rc }}
+      stdout={{ evaluate_stig_scan_result.stdout | default('') }}
+      stderr={{ evaluate_stig_scan_result.stderr | default('') }}
+
+- name: Identify newly created output files
+  ansible.builtin.set_fact:
+    evaluate_stig_new_files: >-
+      {{ evaluate_stig_after.files | map(attribute='path') | list
+         | difference(evaluate_stig_before.files | map(attribute='path') | list) }}
+
+- name: Fetch new scan results back to the controller
+  ansible.builtin.fetch:
+    src: "{{ item }}"
+    dest: "{{ evaluate_stig_local_results_dir }}/"
+    flat: true
+  loop: "{{ evaluate_stig_new_files }}"
+  loop_control:
+    label: "{{ item }}"
+
+- name: Report where results landed
+  ansible.builtin.debug:
+    msg: "Fetched {{ evaluate_stig_new_files | length }} result file(s) to {{ evaluate_stig_local_results_dir }}/"

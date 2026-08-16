@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  role_name: evaluate_stig
+  author: sysadmin
+  description: Stages DISA's Evaluate-STIG scanner on a target, runs it, and fetches results back
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+        - "10"
+
+dependencies: []

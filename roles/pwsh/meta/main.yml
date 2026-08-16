@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  role_name: pwsh
+  author: sysadmin
+  description: Installs PowerShell (pwsh) from a locally vendored RPM — Evaluate-STIG prerequisite
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+        - "10"
+
+dependencies: []

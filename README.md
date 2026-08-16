@@ -168,10 +168,24 @@ sudo ./Evaluate-STIG_Bash.sh --ListApplicableProducts   # preview what would be 
 sudo ./Evaluate-STIG_Bash.sh --Output CKLB --OutputPath /tmp/evaluate-stig-results
 ```
 
-**Status**: documentation only for now — no Ansible automation runs this
-yet. The natural next step, once `roles/rhel_stig/tasks/*.yml` has real
-remediation logic to verify, is a playbook that copies this tool to each
-target and pulls the CKLB results back centrally; not built yet.
+**Automated invocation**: `playbooks/pwsh_install.yml` (`roles/pwsh`)
+installs PowerShell from a vendored RPM
+(`tools/powershell-7.6.5-1.rh.x86_64.rpm`) on the target;
+`playbooks/stig_evaluate.yml` (`roles/evaluate_stig`) stages the tool,
+runs the scan with the right `--SelectSTIG`/`--ForceSTIG` for that host's
+OS (`roles/evaluate_stig/vars/select_stig_map.yml`), and fetches CKLB
+results back to the controller under `evaluate-stig-results/<inventory_hostname>/`
+(gitignored — host-specific evidence, not source):
+
+```
+ansible-playbook -i inventory/vlab/inventory.ini playbooks/pwsh_install.yml --limit rhel9
+ansible-playbook -i inventory/vlab/inventory.ini playbooks/stig_evaluate.yml --limit rhel9
+```
+
+Success is verified by diffing the target's output directory before and
+after the scan runs, not by trusting the wrapper script's exit code — a
+missing prerequisite can make the underlying `pwsh` engine fail within
+seconds while the wrapper still reports success.
 
 ## Status
 

@@ -1,0 +1,17 @@
+---
+# Maps this repo's os_stig_id (group_vars/os_*.yml) to Evaluate-STIG's own
+# --SelectSTIG product name, confirmed against
+# tools/Evaluate-STIG/Evaluate-STIG_1.2607.0/Evaluate-STIG/xml/STIGList.xml's
+# <ShortName> values. A scanner-tool fact (changes when Evaluate-STIG is
+# upgraded), not a remediation-control value, so it lives here rather than
+# in group_vars/os_*.yml alongside os_family/os_stig_id/package_manager.
+#
+# alma is deliberately absent — STIGList.xml has no Alma Linux entry at
+# all. Handled via evaluate_stig_alma_mode in defaults/main.yml instead of
+# a table entry, since there's no real --SelectSTIG value to put here.
+evaluate_stig_select_map:
+  rhel8: RHEL8
+  rhel9: RHEL9
+  rhel10: RHEL10
+  ol8: Oracle8
+  ol9: Oracle9

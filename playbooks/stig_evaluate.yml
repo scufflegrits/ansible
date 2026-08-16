@@ -1,0 +1,6 @@
+---
+- name: Run Evaluate-STIG and fetch results
+  hosts: "{{ target | default('all') }}"
+  become: true
+  roles:
+    - evaluate_stig
