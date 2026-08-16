@@ -22,17 +22,33 @@
 - name: Load filesystem data tables (mount-option targets, module blacklist)
   ansible.builtin.include_vars: filesystem_rules.yml
 
+# Sub-tags below exist because separate_partitions.yml's asserts are
+# fatal (assert failures halt ALL remaining tasks for that host in the
+# play, not just the rest of this topic) on any host that genuinely lacks
+# separate filesystems — which blanket `--skip-tags filesystem` avoided
+# by skipping this whole topic, silently also skipping
+# modules_and_usbguard.yml/permissions.yml/removable_media.yml, none of
+# which depend on partition layout at all. Found 2026-08-16: kernel
+# module blacklists had never actually been applied to the real rhel9
+# host all session as a result — `--skip-tags filesystem_partitions`
+# (not the whole topic) is the fix for a host whose partition layout
+# can't be remediated by Ansible.
 - name: Separate-filesystem requirements (provisioning, assert-only)
   ansible.builtin.import_tasks: separate_partitions.yml
+  tags: [filesystem_partitions]
 
 - name: Mount option enforcement (named mounts, NFS, generic nodev sweep)
   ansible.builtin.import_tasks: mount_options.yml
+  tags: [filesystem_partitions]
 
 - name: Removable media handling (fstab assert, GUI automount, autofs)
   ansible.builtin.import_tasks: removable_media.yml
+  tags: [filesystem_removable_media]
 
 - name: Kernel module blacklists and USBGuard
   ansible.builtin.import_tasks: modules_and_usbguard.yml
+  tags: [filesystem_modules]
 
 - name: World-writable directory permissions
   ansible.builtin.import_tasks: permissions.yml
+  tags: [filesystem_permissions]
