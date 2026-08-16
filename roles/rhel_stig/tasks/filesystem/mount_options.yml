@@ -22,6 +22,62 @@
 # Container mount topology doesn't resemble a real host's, so this whole
 # file is container-guarded — meaningless against an ephemeral test
 # container's filesystem.
+#
+# NON-IDEMPOTENCY FIX (confirmed against alma9 2026-08-16, real host, not
+# theoretical): every enforcement task below used to build its target
+# `opts` string starting from `ansible_mounts`' reported options — the
+# *kernel's* live-reported order (e.g. XFS's own internal enum order).
+# `ansible.posix.mount`'s idempotency check compares `opts` against the
+# existing /etc/fstab line's options field with a plain string equality
+# (see its `_set_mount_save_old`) — not a set comparison — and the
+# kernel's option order essentially never matches whatever order the
+# file already has (anaconda's installer writes its own order, unrelated
+# to the kernel's). Result: every single run recomputed a
+# same-options-different-order string and reported `changed`, forever.
+# Confirmed on /boot (fstab: "attr2,noquota,relatime,rw,...,nodev" vs.
+# ansible_mounts-derived: "rw,seclabel,...,attr2,noquota,nodev" — same
+# set, different order) and /boot/efi (same story). Fix, part 1: read
+# /etc/fstab directly and use *its* option string as the base to
+# diff/append onto, instead of ansible_mounts.
+#
+# That alone still wasn't enough — confirmed by testing twice in a row
+# against alma9 after part 1, still `changed` both times. Second cause,
+# more fundamental: `ansible.builtin.difference` (used to strip
+# already-present required opts before re-appending them) is
+# `list(set(a) - set(b))` under the hood — Python's set iteration order
+# for strings depends on per-process hash randomization
+# (PYTHONHASHSEED), so it silently returns its surviving elements in a
+# *different order every single ansible-playbook invocation*, even given
+# byte-identical input. No amount of stabilizing the input (part 1)
+# fixes that. Fix, part 2: replaced every `| difference(x) + x` with the
+# order-preserving `| reject('in', x) | list + x` — `reject`/`select`
+# don't touch Python sets, so the surviving elements keep their original
+# relative order and the computed string is a genuine fixed point.
+# Both fixes needed together; neither alone was sufficient. Not
+# Alma-specific either way — both bugs are latent in any host exercising
+# these tasks against a real named/NFS/other-local mount.
+
+- name: Read /etc/fstab (need its own option order, not ansible_mounts' kernel-reported order)
+  ansible.builtin.slurp:
+    src: /etc/fstab
+  register: rhel_stig_fstab_raw
+  when: not rhel_stig_in_container
+
+- name: Parse non-comment /etc/fstab entries
+  ansible.builtin.set_fact:
+    rhel_stig_fstab_entries: >-
+      {{ (rhel_stig_fstab_raw.content | b64decode).splitlines()
+         | select('match', '^\s*[^#\s]')
+         | map('split')
+         | selectattr('2', 'defined')
+         | list }}
+  when: not rhel_stig_in_container
+
+- name: Build a mount-point -> current fstab options lookup
+  ansible.builtin.set_fact:
+    rhel_stig_fstab_opts_by_mount: >-
+      {{ dict(rhel_stig_fstab_entries | map(attribute='1') | zip(rhel_stig_fstab_entries | map(attribute='3'))) }}
+  when: not rhel_stig_in_container
 
 - name: Find the mount entry currently backing /boot
   ansible.builtin.set_fact:
@@ -59,8 +115,8 @@
     src: "{{ rhel_stig_separate_fs_mounts[item.mount].device }}"
     fstype: "{{ rhel_stig_separate_fs_mounts[item.mount].fstype }}"
     opts: >-
-      {{ (rhel_stig_separate_fs_mounts[item.mount].options.split(',')
-          | difference(item.opts) + item.opts) | join(',') }}
+      {{ ((rhel_stig_fstab_opts_by_mount[item.mount] | default(rhel_stig_separate_fs_mounts[item.mount].options)).split(',')
+          | reject('in', item.opts) | list + item.opts) | join(',') }}
     state: mounted
   loop: "{{ rhel_stig_mount_option_targets }}"
   loop_control:
@@ -80,7 +136,8 @@
     src: "{{ item.device }}"
     fstype: "{{ item.fstype }}"
     opts: >-
-      {{ (item.options.split(',') | difference(['nodev', 'noexec', 'nosuid']) + ['nodev', 'noexec', 'nosuid']) | join(',') }}
+      {{ ((rhel_stig_fstab_opts_by_mount[item.mount] | default(item.options)).split(',')
+          | reject('in', ['nodev', 'noexec', 'nosuid']) | list + ['nodev', 'noexec', 'nosuid']) | join(',') }}
     state: mounted
   loop: "{{ rhel_stig_nfs_mounts | default([]) }}"
   loop_control:
@@ -104,7 +161,8 @@
     src: "{{ item.device }}"
     fstype: "{{ item.fstype }}"
     opts: >-
-      {{ (item.options.split(',') | difference(['nodev']) + ['nodev']) | join(',') }}
+      {{ ((rhel_stig_fstab_opts_by_mount[item.mount] | default(item.options)).split(',')
+          | reject('in', ['nodev']) | list + ['nodev']) | join(',') }}
     state: mounted
   loop: "{{ rhel_stig_other_local_mounts | default([]) }}"
   loop_control:
