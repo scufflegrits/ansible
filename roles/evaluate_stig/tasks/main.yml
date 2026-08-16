@@ -173,9 +173,23 @@
     recurse: true
   register: evaluate_stig_after
 
+- name: Identify newly created output files
+  ansible.builtin.set_fact:
+    evaluate_stig_new_files: >-
+      {{ evaluate_stig_after.files | map(attribute='path') | list
+         | difference(evaluate_stig_before.files | map(attribute='path') | list) }}
+
+# A raw file-COUNT comparison isn't reliable here: Evaluate-STIG archives
+# the previous run's checklist into Previous/<timestamp>/ and prunes
+# older archives (confirmed 2026-08-16 against a real host — a genuinely
+# successful third scan left the total .cklb count unchanged, since one
+# old archive got pruned as the new file and new archive were created).
+# Comparing the actual SET of paths is immune to that: a real new scan
+# always produces a uniquely-timestamped filename regardless of how many
+# old ones got pruned elsewhere in the tree.
 - name: Assert the scan actually produced new output
   ansible.builtin.assert:
-    that: (evaluate_stig_after.files | length) > (evaluate_stig_before.files | length)
+    that: (evaluate_stig_new_files | length) > 0
     fail_msg: >-
       Evaluate-STIG reported completion but produced no new
       {{ evaluate_stig_output_format }} file under
@@ -185,12 +199,6 @@
       rc={{ evaluate_stig_scan_result.rc }}
       stdout={{ evaluate_stig_scan_result.stdout | default('') }}
       stderr={{ evaluate_stig_scan_result.stderr | default('') }}
-
-- name: Identify newly created output files
-  ansible.builtin.set_fact:
-    evaluate_stig_new_files: >-
-      {{ evaluate_stig_after.files | map(attribute='path') | list
-         | difference(evaluate_stig_before.files | map(attribute='path') | list) }}
 
 - name: Fetch new scan results back to the controller
   ansible.builtin.fetch:
