@@ -57,13 +57,27 @@
   when: not rhel_stig_in_container
   notify: Restart sshd
 
+# dconf's keyfile format requires banner-message-text's multi-line value
+# collapsed to a single-quoted string with literal \n escapes — but the
+# replace() filter chain silently doesn't take effect when inlined
+# directly inside this content: block scalar (confirmed 2026-08-16: the
+# identical filter chain correctly escapes when computed into a fact
+# first, but produces real embedded newlines when written inline here —
+# an Ansible/Jinja quirk with this specific combination, not something
+# worth chasing further once a working pattern was found). Precomputing
+# via set_fact and just interpolating the fact avoids it entirely.
+- name: Precompute the escaped GUI banner text
+  ansible.builtin.set_fact:
+    rhel_stig_dod_banner_text_escaped: "{{ rhel_stig_dod_banner_text | trim | replace('\n', '\\n') }}"
+  when: screen_lock_enabled
+
 - name: V-230226/V-244519/V-258012/V-270174 - display the DoD banner on graphical logon
   ansible.builtin.copy:
     dest: /etc/dconf/db/local.d/01-banner-message
     content: |
       [org/gnome/login-screen]
       banner-message-enable=true
-      banner-message-text='{{ rhel_stig_dod_banner_text | trim | replace('\n', '\\n') }}'
+      banner-message-text='{{ rhel_stig_dod_banner_text_escaped }}'
     owner: root
     group: root
     mode: "0644"

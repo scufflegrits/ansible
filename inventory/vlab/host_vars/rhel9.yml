@@ -1,0 +1,10 @@
+---
+# vlab is documented as VM-only with no GUI, hence roles/rhel_stig's
+# screen_lock_enabled role default of false (see defaults/main.yml). This
+# specific host is an exception: confirmed 2026-08-16 via real Evaluate-STIG
+# scan findings plus a direct package check (gnome-shell/gdm installed,
+# `systemctl get-default` reports graphical.target) — it genuinely has a
+# full GNOME desktop and boots to a graphical login, accessible via the
+# Proxmox console. Host-specific override rather than changing the vlab
+# default, since other vlab VMs remain genuinely headless.
+screen_lock_enabled: true
