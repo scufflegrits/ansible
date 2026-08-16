@@ -28,13 +28,27 @@
     mode: "0644"
   notify: Reload systemd daemon
 
-- name: V-257785 - disable and mask ctrl-alt-del.target
-  ansible.builtin.systemd:
-    name: ctrl-alt-del.target
-    enabled: false
-    masked: true
-    state: stopped
+# A stock RHEL install ships /etc/systemd/system/ctrl-alt-del.target as a
+# real symlink to reboot.target (not a mask-to-/dev/null link) — plain
+# `systemctl mask` (and the ansible.builtin.systemd module, which has no
+# force option) refuses to overwrite an existing non-mask symlink and
+# fails outright. Confirmed against a real host 2026-08-16: DISA's own
+# fixtext command (`systemctl mask --now`) fails here too on a fresh
+# install; `--force` is required. is-enabled printing "masked" is the
+# idempotent check.
+- name: Check current ctrl-alt-del.target mask state  # noqa command-instead-of-module
+  ansible.builtin.command: systemctl is-enabled ctrl-alt-del.target
+  register: rhel_stig_ctrl_alt_del_state
+  changed_when: false
+  failed_when: false
   when: not rhel_stig_in_container
+
+- name: V-257785 - disable and mask ctrl-alt-del.target  # noqa command-instead-of-module
+  ansible.builtin.command: systemctl mask --force --now ctrl-alt-del.target
+  when: >-
+    not rhel_stig_in_container and
+    rhel_stig_ctrl_alt_del_state.stdout | default('') != 'masked'
+  changed_when: true
 
 - name: V-257786 - disable and mask the debug-shell service
   ansible.builtin.systemd:
