@@ -9,6 +9,30 @@
   when: (syslog_server | default('')) != ''
   notify: Restart rsyslog
 
+# audisp-remote is this site's actual audit-offload mechanism (distinct
+# from the rsyslog TLS forwarding above, which exists to satisfy DISA's
+# specific V-258146-149 checks — both can run simultaneously; audisp-remote
+# forwards audit records directly via the audit dispatcher, not through
+# rsyslog at all). No dedicated STIG V-ID covers this configuration step
+# specifically — V-258175 above only requires the audispd-plugins package
+# be installed, not that au-remote be active — so this isn't attributed to
+# a V-ID, it's a real operational requirement for this environment.
+- name: Activate the audisp-remote plugin
+  ansible.builtin.lineinfile:
+    path: /etc/audit/plugins.d/au-remote.conf
+    regexp: "^active\\s*="
+    line: "active = yes"
+  when: (syslog_server | default('')) != ''
+  notify: Restart auditd
+
+- name: Point audisp-remote at the central logger
+  ansible.builtin.lineinfile:
+    path: /etc/audit/audisp-remote.conf
+    regexp: "^remote_server\\s*="
+    line: "remote_server = {{ syslog_server }}"
+  when: (syslog_server | default('')) != ''
+  notify: Restart auditd
+
 - name: V-258174 - configure ISSO/SA mail alias for audit processing failure notifications
   ansible.builtin.lineinfile:
     path: /etc/aliases

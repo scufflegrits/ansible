@@ -8,11 +8,18 @@
 # Evaluate-STIG scan 2026-08-16 found a stuck-notify-chain bug — see the
 # comments in those two files for the full explanation.
 
-- name: Restart auditd
-  ansible.builtin.systemd:
-    name: auditd
-    state: restarted
+# auditd.service ships with RefuseManualStop=yes (a deliberate systemd
+# protection against accidental audit-log gaps), so systemctl
+# restart/ansible.builtin.systemd is refused outright ("Operation
+# refused, unit auditd.service may be requested by dependency only") —
+# confirmed against a real host 2026-08-16, the first time this handler
+# actually fired all session. `service auditd restart` is the documented
+# correct path: it's a SysV-compat wrapper auditd's own tooling handles
+# specially, bypassing the systemd-level refusal.
+- name: Restart auditd  # noqa command-instead-of-module
+  ansible.builtin.command: service auditd restart
   when: not rhel_stig_in_container
+  changed_when: true
 
 - name: Restart rsyslog
   ansible.builtin.systemd:

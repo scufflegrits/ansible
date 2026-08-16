@@ -1,7 +1,7 @@
 ---
 # vlab — flat lab network, 192.168.2.0/24 and 192.168.3.0/24.
-# Placeholder values — fill in real lab NTP/log targets once vlab
-# infrastructure is finalized.
+# ntp_servers still a placeholder — fill in once vlab NTP infrastructure
+# is finalized.
 
 env_name: vlab
 env_subnets:
@@ -9,4 +9,8 @@ env_subnets:
   - 192.168.3.0/24
 
 ntp_servers: []
-syslog_server: ""
+
+# Central logger for the vlab environment — audisp-remote and rsyslog TLS
+# forwarding both target this host (audit/offload_and_extras.yml,
+# rsyslog.yml). Confirmed 2026-08-16.
+syslog_server: "10.31.31.254"
