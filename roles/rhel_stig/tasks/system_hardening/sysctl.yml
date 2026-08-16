@@ -17,4 +17,24 @@
   loop: "{{ rhel_stig_sysctl_settings }}"
   loop_control:
     label: "{{ item.v_id }} {{ item.file }}"
-  notify: Reload sysctl settings
+
+# Deliberately NOT a notify-triggered handler. Found via a real
+# Evaluate-STIG scan 2026-08-16: if an earlier apply run writes these
+# drop-in files (task reports changed, notifies the reload) but then a
+# LATER, unrelated task fails before end-of-play handler flush, the
+# already-queued reload never fires — and a subsequent clean run finds
+# the files already correct (no diff, no re-notify), so the live kernel
+# state stays stale indefinitely even though the config was right the
+# whole time and every run reports success. sysctl --system is cheap and
+# safe to run unconditionally, so there's no idempotency cost to just
+# always doing it instead of trusting a notify chain that can get stuck.
+# changed_when: false deliberately — this always runs (that's the fix),
+# but the config-writing task above already reports the real change;
+# reapplying already-correct values isn't itself compliance-relevant, and
+# reporting "changed" here on every single run would break idempotence
+# (molecule's idempotence stage asserts zero changes on the second
+# converge).
+- name: Reload sysctl settings
+  ansible.builtin.command: sysctl --system
+  when: not rhel_stig_in_container
+  changed_when: false

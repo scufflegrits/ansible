@@ -14,4 +14,16 @@
     owner: root
     group: root
     mode: "0600"
-  notify: Reload audit rules
+
+# Deliberately NOT a notify-triggered handler — same reasoning as
+# system_hardening/sysctl.yml's reload task (see its comment for the
+# full explanation): a stuck notify chain from an earlier interrupted
+# apply left this host's live auditd ruleset at effectively nothing
+# (`auditctl -l` showed 1 line) despite a fully correct 142-line rules
+# file on disk, discovered via a real Evaluate-STIG scan 2026-08-16.
+# augenrules --load is cheap and safe to run unconditionally.
+# changed_when: false deliberately — see sysctl.yml's identical reasoning.
+- name: Reload audit rules
+  ansible.builtin.command: augenrules --load
+  when: not rhel_stig_in_container
+  changed_when: false

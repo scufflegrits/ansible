@@ -1,11 +1,12 @@
 ---
 # Handlers for rhel_stig. Populated as remediation tasks that need a
 # restart/reload (sshd, auditd, firewalld, etc.) are added.
-
-- name: Reload audit rules
-  ansible.builtin.command: augenrules --load
-  when: not rhel_stig_in_container
-  changed_when: true
+#
+# "Reload audit rules" and "Reload sysctl settings" used to live here as
+# notify-triggered handlers; both were converted to unconditional direct
+# tasks (audit/rules_d.yml, system_hardening/sysctl.yml) after a real
+# Evaluate-STIG scan 2026-08-16 found a stuck-notify-chain bug — see the
+# comments in those two files for the full explanation.
 
 - name: Restart auditd
   ansible.builtin.systemd:
@@ -64,13 +65,3 @@
     name: NetworkManager
     state: reloaded
   when: not rhel_stig_in_container
-
-# Most of the sysctl keys this role sets (kernel.dmesg_restrict,
-# kernel.kptr_restrict, etc.) aren't namespaced — writing them from inside
-# a container fails even when privileged, since only the host kernel
-# actually owns them. Same "grubby kernel args" container-guard category
-# documented in CLAUDE.md.
-- name: Reload sysctl settings
-  ansible.builtin.command: sysctl --system
-  when: not rhel_stig_in_container
-  changed_when: true
