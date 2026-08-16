@@ -35,9 +35,23 @@
   ansible.builtin.set_fact:
     rhel_stig_separate_fs_mounts: >-
       {{ rhel_stig_separate_fs_mounts | default({}) | combine({
-        '/dev/shm': (ansible_mounts | selectattr('mount', 'equalto', '/dev/shm') | list | first)
+        '/dev/shm': ((ansible_mounts | selectattr('mount', 'equalto', '/dev/shm') | list) or
+          [{'mount': '/dev/shm', 'device': 'tmpfs', 'fstype': 'tmpfs', 'options': 'defaults'}]) | first
       }) }}
   when: not rhel_stig_in_container
+  # /dev/shm is genuinely always mounted (systemd mounts it as an API
+  # filesystem even with no /etc/fstab entry at all), but ansible_mounts
+  # doesn't always report it — confirmed on alma9 2026-08-16: `mount`/
+  # `/proc/mounts` show it, but ansible_mounts (which real hosts like
+  # rhel9 happened to have an explicit fstab line for) came back with no
+  # entry, and the old bare `| first` crashed the whole play
+  # ("No first item, sequence was empty") instead of degrading. Falls
+  # back to a synthetic tmpfs entry so the mount-options task below still
+  # enforces nodev/nosuid/noexec and — correctly — adds a real /etc/fstab
+  # line via ansible.posix.mount, since a host relying on the implicit
+  # systemd mount has no persisted hardened options to survive a reboot
+  # otherwise. Not Alma-specific: any host without an explicit /dev/shm
+  # fstab line hits this.
 
 - name: Enforce required mount options on named mounts
   ansible.posix.mount:

@@ -1,0 +1,10 @@
+---
+# Same discovery as rhel9.yml (see that file's comment for the full
+# rationale) — confirmed 2026-08-16 via real Evaluate-STIG findings
+# (V-257781/V-257837 flagged open: a graphical display manager is
+# installed and is the default target) plus a direct check
+# (`systemctl get-default` -> graphical.target, gdm/gnome-shell installed).
+# alma9 also has a full GNOME desktop, likely for the same
+# Proxmox-console-access reason as rhel9. Host-specific override, not a
+# vlab-wide default change — other vlab VMs remain genuinely headless.
+screen_lock_enabled: true
