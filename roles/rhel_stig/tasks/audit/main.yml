@@ -25,5 +25,8 @@
 - name: File and directory permissions
   ansible.builtin.import_tasks: permissions.yml
 
+- name: File integrity tool (AIDE)
+  ansible.builtin.import_tasks: aide.yml
+
 - name: Offload, mail alerting, kernel args, tool integrity
   ansible.builtin.import_tasks: offload_and_extras.yml

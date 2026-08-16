@@ -17,6 +17,18 @@
 # specifically — V-258175 above only requires the audispd-plugins package
 # be installed, not that au-remote be active — so this isn't attributed to
 # a V-ID, it's a real operational requirement for this environment.
+#
+# The "Restart auditd" handler alone is NOT sufficient to actually start
+# this plugin — confirmed against a real host 2026-08-16: `service auditd
+# restart` is a graceful in-place config reload (auditd's PID never
+# changes, by design, to avoid audit-log gaps), which does NOT spawn a
+# newly-activated plugin's process. Only a real reboot cold-starts the
+# dispatcher with the plugin active (confirmed: /sbin/audisp-remote
+# process and an established connection to the remote server only
+# appeared after a reboot, not after the handler-triggered reload). This
+# role doesn't automate that reboot, same as every other broad-effect
+# change here — activating this plugin for the first time on a host
+# requires a manual reboot afterward.
 - name: Activate the audisp-remote plugin
   ansible.builtin.lineinfile:
     path: /etc/audit/plugins.d/au-remote.conf

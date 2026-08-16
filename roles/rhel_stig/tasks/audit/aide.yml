@@ -1,0 +1,81 @@
+---
+# File integrity tool (AIDE) — install, configure hash/ACL/xattr coverage,
+# initialize the baseline database, and schedule periodic checks.
+# Source: tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml.
+
+- name: V-258134 - install AIDE
+  ansible.builtin.package:
+    name: aide
+    state: present
+  when: not rhel_stig_in_container
+
+- name: Check whether /etc/aide.conf exists
+  ansible.builtin.stat:
+    path: /etc/aide.conf
+  register: rhel_stig_aide_conf_stat2
+
+# RHEL's shipped /etc/aide.conf uses NORMAL/CONTENT/PERMS/DATAONLY groups
+# built on an internal default ("R") that isn't itself visible in the
+# file — confirmed against a real host 2026-08-16 that NORMAL already
+# carries sha512 but CONTENT and PERMS don't carry the full set (CONTENT
+# has no acl/xattrs; PERMS has no hash at all). Rather than reverse-engineer
+# AIDE's compiled-in R group across versions, this appends an authoritative
+# redefinition block at the end of the file — AIDE resolves group macros
+# after parsing the whole config, so a later redefinition applies
+# retroactively to every selection line using that group name, regardless
+# of where in the file it's declared. Values match fixtext's literal
+# wording (sha512 specifically, not just "a FIPS-approved hash").
+- name: V-258136/V-258138/V-258139 - ensure AIDE groups include sha512, acl, and xattrs
+  ansible.builtin.blockinfile:
+    path: /etc/aide.conf
+    marker: "# {mark} ANSIBLE MANAGED BLOCK - rhel_stig STIG group overrides (V-258136/V-258138/V-258139)"
+    block: |
+      NORMAL = R+sha512+acl+xattrs-m-c
+      CONTENT = ftype+sha512+acl+xattrs
+      PERMS = ftype+p+u+g+acl+selinux+xattrs+sha512
+      DATAONLY = ftype+p+l+n+u+g+s+acl+selinux+xattrs+sha512
+  when: rhel_stig_aide_conf_stat2.stat.exists
+
+- name: Check whether the AIDE baseline database already exists
+  ansible.builtin.stat:
+    path: /var/lib/aide/aide.db.gz
+  register: rhel_stig_aide_db_stat
+  when: not rhel_stig_in_container
+
+# Only initializes once — re-running --init after the baseline exists
+# would just reset it to whatever state the host happens to be in at that
+# moment, defeating the point of a baseline (detecting unauthorized
+# drift since the ORIGINAL known-good state). A real re-baseline after
+# deliberate, authorized changes is an administrator action, not
+# something this role should do automatically on every run. AIDE walks
+# the whole filesystem, so this can take a while — no arbitrary timeout
+# imposed here beyond Ansible's own connection timeout.
+- name: V-258134 - initialize the AIDE baseline database
+  ansible.builtin.command: /usr/sbin/aide --init
+  when: >-
+    not rhel_stig_in_container and
+    not rhel_stig_aide_db_stat.stat.exists
+  changed_when: true
+  register: rhel_stig_aide_init
+
+- name: V-258134 - activate the newly-initialized AIDE database
+  ansible.builtin.command: mv /var/lib/aide/aide.db.new.gz /var/lib/aide/aide.db.gz
+  when: >-
+    not rhel_stig_in_container and
+    not rhel_stig_aide_db_stat.stat.exists and
+    rhel_stig_aide_init is not skipped
+  changed_when: true
+
+# V-258135's own fixtext example is a daily check; DISA's wording only
+# requires "at least weekly" so daily satisfies it. Reuses
+# rhel_stig_audit_mail_acct (same ISSO/SA contact as V-258174) rather than
+# hardcoding root@sysname.mil from the fixtext's generic example.
+- name: V-258135 - schedule a daily AIDE integrity check with notification
+  ansible.builtin.copy:
+    dest: /etc/cron.daily/aide
+    content: |
+      #!/bin/bash
+      /usr/sbin/aide --check | /usr/bin/mail -s "$HOSTNAME - Daily aide integrity check run" {{ rhel_stig_audit_mail_acct }}
+    owner: root
+    group: root
+    mode: "0700"
