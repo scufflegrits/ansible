@@ -12,6 +12,21 @@ rhel_stig_remediate: true
 # Evaluate-STIG against real hosts instead — see README.md.
 rhel_stig_in_container: "{{ ansible_virtualization_type | default('') in ['container', 'docker', 'podman'] }}"
 
+# GUI/session-lock controls (screen_lock.yml, banners.yml's GUI banner,
+# removable_media.yml's GUI automount) are gated on this. It's normally
+# set per group_vars/class_*.yml (laptop/workstation: true,
+# server/vm: false) — but that axis is production-only; vlab is
+# documented as VM-only and deliberately has no class_ groups at all, so
+# without a role default here every vlab host hits an "undefined
+# variable" fatal on first real-host run (found 2026-08-16 against a real
+# vlab RHEL 9 VM — Molecule never caught this because its own molecule.yml
+# injects this var directly, bypassing group_vars resolution entirely).
+# false matches class_vm.yml's own value, consistent with "no class info
+# means treat like the class_vm default."
+# Deliberately unprefixed cross-cutting var, matching
+# group_vars/class_*.yml (see README's naming convention).
+screen_lock_enabled: false  # noqa var-naming[no-role-prefix]
+
 # audit.yml tunables
 rhel_stig_audit_mail_acct: root
 rhel_stig_audit_backlog_limit: 8192
