@@ -57,19 +57,31 @@
 # of scope here (fixtext itself documents an ISSO-exception path for
 # application accounts that need a less restrictive umask instead of a
 # blanket rewrite of every user's own files).
+# Was ansible.builtin.replace (edit an existing match only), which
+# silently no-ops when there's nothing to match — confirmed against a
+# real host 2026-08-16: /etc/profile has no umask line at all on a stock
+# RHEL 9 install (nothing for replace to find), and /etc/bashrc's is
+# embedded in a conditional one-liner (`[ \`umask\` -eq 0 ] && umask 022`)
+# that replace's line-anchored regex never matched either — V-258075
+# (which targets /etc/profile specifically) stayed open indefinitely as a
+# result. lineinfile guarantees the line exists: it updates an
+# already-correctly-anchored line in place (csh.cshrc's case) or appends
+# a fresh `umask 077` otherwise — appending after bashrc's conditional
+# line still wins, since a later umask call always overrides an earlier
+# one in the same shell.
 - name: V-258044/V-258072/V-258073/V-258075 - set default umask to 077 in system-wide shell init files
-  ansible.builtin.replace:
+  ansible.builtin.lineinfile:
     path: "{{ item }}"
-    regexp: '^(\s*umask\s+)[0-7]+\b'
-    replace: '\g<1>077'
+    regexp: '^\s*umask\s+[0-7]+\s*$'
+    line: "umask 077"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
   loop:
     - /etc/bashrc
     - /etc/profile
     - /etc/csh.cshrc
-  register: rhel_stig_umask_replace
-  failed_when: >-
-    rhel_stig_umask_replace.failed and
-    'does not exist' not in (rhel_stig_umask_replace.msg | default(''))
 
 # RHEL 9's V-258068 and RHEL 8's V-279929 are the identical fix (same
 # path, same content, word-for-word fixtext) — not the same control as
