@@ -89,3 +89,26 @@
   loop_control:
     label: "{{ item.item.v_id }} {{ item.item.path }}"
   when: not rhel_stig_in_container and item.stat.exists
+
+# V-257921/V-257923 — found via a real alma9 scan, not Alma-specific: any
+# host with a package that installs non-root-group libraries hits this
+# (confirmed cause here was tog-pegasus's /usr/lib64/Pegasus/* — 48 files
+# and 3 directories not group-owned root). find+chgrp/chown sweep rather
+# than a fixed file list, since the offending files are whatever a given
+# host's installed packages happen to ship, not something this role can
+# enumerate in advance.
+- name: V-257923 - group-own systemwide shared library directories as root
+  ansible.builtin.command: >-
+    find /lib /lib64 /usr/lib /usr/lib64 -type d ! -group root
+    -print -exec chgrp root {} +
+  register: rhel_stig_lib_dir_group_fix
+  changed_when: rhel_stig_lib_dir_group_fix.stdout != ''
+  when: not rhel_stig_in_container
+
+- name: V-257921 - group-own systemwide shared library files as root
+  ansible.builtin.command: >-
+    find /lib /lib64 /usr/lib /usr/lib64 -type f -name '*.so*' ! -group root
+    -print -exec chgrp root {} +
+  register: rhel_stig_lib_file_group_fix
+  changed_when: rhel_stig_lib_file_group_fix.stdout != ''
+  when: not rhel_stig_in_container

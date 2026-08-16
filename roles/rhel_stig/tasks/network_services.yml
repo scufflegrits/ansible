@@ -27,6 +27,33 @@
     state: started
   when: not rhel_stig_in_container
 
+- name: Find the active chrony server/pool directive line
+  ansible.builtin.command: grep -E '^(server|pool)\s' /etc/chrony.conf
+  register: rhel_stig_chrony_source_line
+  changed_when: false
+  failed_when: false
+
+# V-257945 wants "maxpoll 16" on the NTP source line so internal clocks
+# get compared at least every ~24h. Deliberately appends to whichever
+# source line already exists (stock installs ship a distro `pool` line;
+# `ntp_servers` — inventory/vlab/group_vars/env_vlab.yml — is still an
+# empty per-env placeholder per that file's own comment, so there's no
+# real site server to switch to yet) rather than replacing the source
+# itself, since maxpoll is a pure polling-interval hardening value with
+# no site-specific dependency, unlike the server address.
+- name: V-257945 - securely compare internal clocks at least every 24 hours
+  ansible.builtin.lineinfile:
+    path: /etc/chrony.conf
+    regexp: "^{{ rhel_stig_chrony_source_line.stdout | regex_escape }}$"
+    line: "{{ rhel_stig_chrony_source_line.stdout }} maxpoll 16"
+    owner: root
+    group: root
+    mode: "0644"
+  when: >-
+    (rhel_stig_chrony_source_line.stdout | default('')) != '' and
+    'maxpoll' not in rhel_stig_chrony_source_line.stdout
+  notify: Restart chronyd
+
 - name: V-257946 - disable the chrony daemon from acting as a server
   ansible.builtin.lineinfile:
     path: /etc/chrony.conf

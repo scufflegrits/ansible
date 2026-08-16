@@ -86,7 +86,10 @@
 # RHEL 9's V-258068 and RHEL 8's V-279929 are the identical fix (same
 # path, same content, word-for-word fixtext) — not the same control as
 # V-258077 (systemd-logind StopIdleSessionSec), a genuinely different
-# idle-session mechanism that's still unimplemented and out of scope here.
+# idle-session mechanism. Implemented separately just below — was flagged
+# unimplemented for a while (see TODO.md/TODO-DISA-ALMA9.md history) but
+# isn't Alma-specific, so it's a normal general task here, not gated on
+# any os:/env: scope.
 - name: V-258068/V-279929 - exit interactive shells after 10 minutes of inactivity
   ansible.builtin.copy:
     dest: /etc/profile.d/tmout.sh
@@ -96,6 +99,29 @@
     owner: root
     group: root
     mode: "0644"
+
+- name: Ensure /etc/systemd/logind.conf.d exists
+  ansible.builtin.file:
+    path: /etc/systemd/logind.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# KillUserProcesses=no is explicit, not just the systemd default — this
+# stops the idle *session*, it isn't meant to kill a user's still-running
+# background jobs/processes on the same host.
+- name: V-258077 - terminate idle user sessions via systemd-logind
+  ansible.builtin.copy:
+    dest: /etc/systemd/logind.conf.d/99-stig-stopidlesession.conf
+    content: |
+      [Login]
+      StopIdleSessionSec=600
+      KillUserProcesses=no
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart systemd-logind
 
 - name: V-258046 - disable interactive shells on system accounts
   ansible.builtin.user:

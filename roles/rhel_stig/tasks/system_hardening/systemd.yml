@@ -58,6 +58,35 @@
     state: stopped
   when: not rhel_stig_in_container
 
+# V-257781/V-257837 both read "...unless approved" in their own
+# fixtext/check-content — screen_lock_enabled is this role's existing
+# vocabulary for "this host has a real GUI, on purpose" (already gates
+# the GUI banner, screensaver lock, and GUI automount controls
+# elsewhere). A host with screen_lock_enabled: true has already made and
+# recorded that approval decision (host_vars, e.g. rhel9.yml/alma9.yml),
+# so these two only assert/enforce "no GUI" on hosts that haven't opted
+# in — same shape as the device_class == 'vm' partition-assert exemption.
+- name: Check current default systemd target
+  ansible.builtin.command: systemctl get-default
+  register: rhel_stig_default_target
+  changed_when: false
+  failed_when: false
+  when: not rhel_stig_in_container
+
+- name: V-257781 - set multi-user.target as the default unless a GUI is approved
+  ansible.builtin.command: systemctl set-default multi-user.target
+  when: >-
+    not rhel_stig_in_container and
+    not screen_lock_enabled and
+    rhel_stig_default_target.stdout | default('') != 'multi-user.target'
+  changed_when: true
+
+- name: V-257837 - remove the graphical display manager unless a GUI is approved
+  ansible.builtin.package:
+    name: "xorg*"
+    state: absent
+  when: not rhel_stig_in_container and not screen_lock_enabled
+
 # /etc/systemd/coredump.conf is the admin-override file — unlike
 # /usr/lib/systemd/coredump.conf (always shipped by the package), it
 # usually doesn't exist until first customized, so there's no [Coredump]

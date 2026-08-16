@@ -8,6 +8,22 @@
     label: "{{ item.v_id }} {{ item.name }}"
   when: not rhel_stig_in_container
 
+# postfix (V-272488 above) ships with an empty smtpd_client_restrictions
+# by default, i.e. open relay.
+- name: Check current postfix smtpd_client_restrictions
+  ansible.builtin.command: postconf smtpd_client_restrictions
+  register: rhel_stig_postfix_relay_check
+  changed_when: false
+  failed_when: false
+  when: not rhel_stig_in_container
+
+- name: V-257951 - prevent unrestricted postfix mail relaying
+  ansible.builtin.command: postconf -e 'smtpd_client_restrictions = permit_mynetworks,reject'
+  when: >-
+    not rhel_stig_in_container and
+    'permit_mynetworks' not in (rhel_stig_postfix_relay_check.stdout | default(''))
+  changed_when: true
+
 - name: Remove STIG-forbidden packages (see rhel_stig_forbidden_packages for V-IDs)
   ansible.builtin.package:
     name: "{{ item.name }}"

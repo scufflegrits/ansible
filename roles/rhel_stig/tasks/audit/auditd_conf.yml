@@ -7,7 +7,11 @@
     create: true
     owner: root
     group: root
-    mode: "0640"
+    # 0600, not the package-default 0640 — V-258171 requires it
+    # (found via a real alma9 scan 2026-08-16: package ships 0640,
+    # group-readable, which the fixtext doesn't allow). Tightening is
+    # safe here: only root-run audit tooling ever reads this file.
+    mode: "0600"
   loop: "{{ rhel_stig_auditd_conf_settings }}"
   loop_control:
     label: "{{ item.v_id }} {{ item.key }}"

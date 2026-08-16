@@ -1,0 +1,50 @@
+---
+# Kernel command-line hardening params (RHEL-09-212035 through -212050),
+# same grubby --update-kernel=ALL --args="..." mechanism already used for
+# audit=1/audit_backlog_limit (../audit/offload_and_extras.yml) and FIPS
+# (../ssh.yml's V-258230) — self-contained check here rather than reusing
+# either of those files' registered var, to keep this file readable on
+# its own. All four require a reboot to actually take effect (same
+# "requires a manual reboot" category as audisp-remote/FIPS — confirmed
+# for FIPS against a real host 2026-08-16; not re-proven per-flag here,
+# same grubby+BLS mechanism).
+#
+# Not container-guarded per-task beyond the shared `rhel_stig_in_container`
+# check — grubby has nothing meaningful to update inside a Molecule
+# container (no real bootloader), same reasoning as the audit/FIPS grubby
+# tasks.
+
+- name: Check current GRUB kernel command line arguments (kernel hardening params)
+  ansible.builtin.command: grubby --info=ALL
+  register: rhel_stig_kernel_cmdline
+  changed_when: false
+  failed_when: false
+  when: not rhel_stig_in_container
+
+- name: V-257792 - disable virtual system calls
+  ansible.builtin.command: grubby --update-kernel=ALL --args="vsyscall=none"
+  when: >-
+    not rhel_stig_in_container and
+    'vsyscall=none' not in (rhel_stig_kernel_cmdline.stdout | default(''))
+  changed_when: true
+
+- name: V-257793 - clear the page allocator to prevent use-after-free attacks
+  ansible.builtin.command: grubby --update-kernel=ALL --args="page_poison=1"
+  when: >-
+    not rhel_stig_in_container and
+    'page_poison=1' not in (rhel_stig_kernel_cmdline.stdout | default(''))
+  changed_when: true
+
+- name: V-257794 - clear memory when freed to prevent use-after-free attacks
+  ansible.builtin.command: grubby --update-kernel=ALL --args="init_on_free=1"
+  when: >-
+    not rhel_stig_in_container and
+    'init_on_free=1' not in (rhel_stig_kernel_cmdline.stdout | default(''))
+  changed_when: true
+
+- name: V-257795 - enable kernel page-table isolation mitigations
+  ansible.builtin.command: grubby --update-kernel=ALL --args="pti=on"
+  when: >-
+    not rhel_stig_in_container and
+    'pti=on' not in (rhel_stig_kernel_cmdline.stdout | default(''))
+  changed_when: true

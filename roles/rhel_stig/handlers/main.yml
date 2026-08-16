@@ -41,6 +41,16 @@
   when: not rhel_stig_in_container
   failed_when: false
 
+# V-258077. Doesn't drop active sessions (KillUserProcesses=no, and
+# logind's session tracking survives its own restart) — same risk
+# category as the other config+restart handlers here, not the
+# destructive kind.
+- name: Restart systemd-logind
+  ansible.builtin.systemd:
+    name: systemd-logind
+    state: restarted
+  when: not rhel_stig_in_container
+
 - name: Update dconf databases
   ansible.builtin.command: dconf update
   changed_when: true

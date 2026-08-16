@@ -27,6 +27,9 @@
 - name: Systemd unit hardening (journald, Ctrl-Alt-Del, debug-shell, kdump, core dumps)
   ansible.builtin.import_tasks: systemd.yml
 
+- name: Kernel command-line hardening params (vsyscall/page-clearing/pti)
+  ansible.builtin.import_tasks: kernel_cmdline.yml
+
 - name: GRUB config file ownership
   ansible.builtin.import_tasks: grub.yml
 
