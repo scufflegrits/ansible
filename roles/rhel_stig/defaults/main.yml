@@ -27,6 +27,12 @@ rhel_stig_in_container: "{{ ansible_virtualization_type | default('') in ['conta
 # group_vars/class_*.yml (see README's naming convention).
 screen_lock_enabled: false  # noqa var-naming[no-role-prefix]
 
+# Same story as screen_lock_enabled above, same fix, same discovery run —
+# gates physical-hardware-only controls (filesystem/removable_media.yml's
+# wireless disable, filesystem/modules_and_usbguard.yml's USBGuard,
+# audit/offload_and_extras.yml). "vm" matches class_vm.yml's own value.
+device_class: vm  # noqa var-naming[no-role-prefix]
+
 # audit.yml tunables
 rhel_stig_audit_mail_acct: root
 rhel_stig_audit_backlog_limit: 8192
