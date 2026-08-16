@@ -1,10 +1,38 @@
 ---
-# GRUB bootloader file ownership. Companion to the waived V-257787/
-# V-257789 superuser-password controls (docs/waiver/rhel9/) — ownership is
-# automatable even though the password isn't. grub.cfg doesn't exist in a
-# Molecule container (no real bootloader), so this is stat-guarded rather
-# than container-guarded outright, matching ../auth_pam/file_perms.yml's
-# pattern for files that may genuinely not exist.
+# GRUB bootloader controls (RHEL-09-212xxx family): file ownership plus,
+# as of 2026-08-16, the superuser password/name pair that used to be
+# waived (docs/waiver/rhel9/V-257787.md, V-257789.md — removed once this
+# landed). grub.cfg doesn't exist in a Molecule container (no real
+# bootloader), so this whole file is stat-guarded on grub.cfg's existence
+# rather than container-guarded outright, matching
+# ../auth_pam/file_perms.yml's pattern for files that may genuinely not
+# exist.
+#
+# V-257787/V-257789 needed a real answer to "how do you get a GRUB
+# password hash into Ansible without either running an interactive tool
+# from a playbook or checking a plaintext password into git." The
+# resolution: `grub2-setpassword` itself is unusable here — beyond being
+# interactive, it writes /boot/grub2/user.cfg directly, which would leave
+# manual host state for this role to fight instead of manage. Its
+# hash-generation half, `grub2-mkpasswd-pbkdf2`, is what's actually
+# needed: it prints a PBKDF2 hash to stdout and touches nothing on disk.
+# A human runs it once, by hand, on the target (never through Ansible/
+# Claude, so the plaintext password is never in this repo or any
+# transcript); the resulting one-way hash is stored vault-encrypted in
+# ../../vars/vault_bootloader.yml as rhel_stig_grub_superuser_password_hash
+# and from here on is just config content this file manages idempotently
+# — the same shape as every other topic file.
+#
+# The 01_users edit targets the standard grub2-tools-shipped template,
+# which hardcodes "root" in two places (the `set superusers=` line and
+# the `password_pbkdf2 root ...` line — both must match, or GRUB has a
+# superuser name with no matching password entry). `replace` (not
+# `lineinfile`) is deliberate: if a host's 01_users doesn't match this
+# expected stock text, `replace` no-ops instead of appending a stray line
+# into the middle of a heredoc-based shell script. This hasn't been
+# live-verified against the real rhel9 vlab VM yet (unlike most of this
+# role) — review with --check --diff before trusting it on a new host
+# shape.
 
 - name: Check whether /boot/grub2/grub.cfg exists
   ansible.builtin.stat:
@@ -17,3 +45,33 @@
     owner: root
     group: root
   when: rhel_stig_grub_cfg_stat.stat.exists
+
+- name: Include vaulted grub superuser password hash
+  ansible.builtin.include_vars: vault_bootloader.yml
+  when: rhel_stig_grub_cfg_stat.stat.exists
+
+- name: V-257787 - deploy grub superuser password hash
+  ansible.builtin.copy:
+    dest: /boot/grub2/user.cfg
+    content: "GRUB2_PASSWORD={{ rhel_stig_grub_superuser_password_hash }}\n"
+    owner: root
+    group: root
+    mode: "0600"
+  when: rhel_stig_grub_cfg_stat.stat.exists
+  notify: Regenerate grub.cfg
+
+- name: V-257789 - set nondefault grub superuser name in 01_users
+  ansible.builtin.replace:
+    path: /etc/grub.d/01_users
+    regexp: 'superusers="root"'
+    replace: 'superusers="{{ rhel_stig_grub_superuser_name }}"'
+  when: rhel_stig_grub_cfg_stat.stat.exists
+  notify: Regenerate grub.cfg
+
+- name: V-257789 - keep grub password_pbkdf2 username consistent with superusers
+  ansible.builtin.replace:
+    path: /etc/grub.d/01_users
+    regexp: 'password_pbkdf2 root '
+    replace: "password_pbkdf2 {{ rhel_stig_grub_superuser_name }} "
+  when: rhel_stig_grub_cfg_stat.stat.exists
+  notify: Regenerate grub.cfg

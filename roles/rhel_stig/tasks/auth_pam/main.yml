@@ -18,9 +18,12 @@
 # - docs/waiver/rhel9/V-258047.md, V-258058.md (72h temporary-account
 #   expiry, no unauthorized accounts) — both require a site-specific
 #   "this account is authorized/temporary" allowlist that doesn't exist.
-# - docs/waiver/rhel9/V-257787.md, V-257789.md (GRUB bootloader superuser
-#   password/name) — real controls, but bootloader hardening, not
-#   PAM/authentication. No existing topic file is a natural home.
+#
+# V-257787/V-257789 (GRUB bootloader superuser password/name) were also
+# waived here originally — no longer; implemented 2026-08-16 in
+# ../system_hardening/grub.yml, which was always their natural home
+# (bootloader hardening, not PAM/authentication) once a real answer
+# existed for the password-hash problem. See that file's header.
 
 - name: Load auth_pam data tables (pwquality/faillock/login.defs/file-perms)
   ansible.builtin.include_vars: auth_pam_rules.yml

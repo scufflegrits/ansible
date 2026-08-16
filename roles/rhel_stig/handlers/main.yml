@@ -72,3 +72,11 @@
     name: NetworkManager
     state: reloaded
   when: not rhel_stig_in_container
+
+# V-257787/V-257789 (system_hardening/grub.yml). Not container-guarded
+# separately — the tasks that notify this are already stat-guarded on
+# grub.cfg's existence, which never exists in a Molecule container, so
+# this never fires there regardless.
+- name: Regenerate grub.cfg
+  ansible.builtin.command: grub2-mkconfig -o /boot/grub2/grub.cfg
+  changed_when: true

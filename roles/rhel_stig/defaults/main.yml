@@ -91,3 +91,10 @@ rhel_stig_mail_package: s-nail
 # resolver) is the safe generic value; override per env/host if that
 # changes.
 rhel_stig_networkmanager_dns_mode: default
+
+# system_hardening/grub.yml tunables (V-257787/V-257789). Only the
+# username is here — it isn't secret. The matching password hash
+# (rhel_stig_grub_superuser_password_hash) lives vault-encrypted in
+# vars/vault_bootloader.yml, generated out-of-band via
+# `grub2-mkpasswd-pbkdf2` (never by Ansible — see grub.yml's header).
+rhel_stig_grub_superuser_name: xAdmin
