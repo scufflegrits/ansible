@@ -42,6 +42,15 @@ ansible-playbook -i inventory/production/inventory.ini playbooks/stig_remediate.
 ansible-playbook -i inventory/production/inventory.ini playbooks/stig_remediate.yml --limit "env_sail:&class_laptop"
 ```
 
+**Before running for real: provision an ECDSA or RSA SSH key for the
+target first.** `ssh.yml`'s FIPS crypto-policy switch (V-257989/etc.)
+immediately restricts sshd to FIPS-approved public-key algorithms —
+Ed25519 isn't one, so an admin reaching the host with an Ed25519-only key
+loses key-based SSH access the moment that task runs (password auth, if
+enabled, still works). Confirmed against a real host; correct/intended
+FIPS behavior, not a role bug — see the comment in `ssh.yml` above that
+task.
+
 ## Testing
 
 `roles/rhel_stig/molecule/default/` tests the role itself (converges

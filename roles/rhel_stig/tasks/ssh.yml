@@ -116,6 +116,17 @@
 # check-then-set rather than the fixtext's unconditional
 # "dnf -y reinstall crypto-policies", since forcing a package reinstall on
 # every remediation run has no idempotency benefit here.
+#
+# OPERATIONAL WARNING (confirmed against a real host 2026-08-16): FIPS
+# crypto policy immediately restricts sshd's PubkeyAcceptedAlgorithms to
+# ECDSA/RSA only — Ed25519 was never a NIST FIPS 186-4-approved signature
+# algorithm, so RHEL's FIPS policy correctly excludes it. Any admin
+# reaching the target host with an Ed25519-only key gets locked out of
+# key-based SSH auth the moment this task runs (password auth, if
+# enabled, still works). Provision an ECDSA or RSA key for hosts this
+# role will touch *before* running it for real — this isn't a role bug,
+# it's the correct, intended effect of a properly-implemented FIPS
+# control, but it's easy to get bitten by unexpectedly.
 - name: V-257989/V-257991/V-270177/V-270178 - check active system-wide crypto policy
   ansible.builtin.command: update-crypto-policies --show
   register: rhel_stig_crypto_policy_check
