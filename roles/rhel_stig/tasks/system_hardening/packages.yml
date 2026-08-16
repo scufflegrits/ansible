@@ -17,19 +17,25 @@
     label: "{{ item.v_id }} {{ item.name }}"
   when: item.os is not defined or os_stig_id in item.os
 
-# V-257830 is a repo, not just a package — epel-release owns
-# /etc/yum.repos.d/epel.repo, so check before removal (removing the
-# package deletes the repo file too, making a post-removal check
-# meaningless).
-- name: Check whether the EPEL repository is configured
-  ansible.builtin.stat:
-    path: /etc/yum.repos.d/epel.repo
-  register: rhel_stig_epel_repo_stat
-
+# V-257830 is a repo, not just a package. Originally checked before
+# removal, on the (backwards) theory that a post-removal check would be
+# "meaningless" — that had the logic inverted: removing epel-release
+# deletes /etc/yum.repos.d/epel.repo along with it in the normal case, so
+# gating on the pre-removal state means `dnf config-manager --set-disabled`
+# runs against a repo definition that's already gone, and fails outright
+# ("No matching repo to modify: epel" — found against a real host
+# 2026-08-16). The check must run AFTER removal: only then does "the repo
+# file still exists" actually mean "configured some other way," which is
+# the one case this second step is for.
 - name: V-257830 - remove the epel-release package
   ansible.builtin.package:
     name: epel-release
     state: absent
+
+- name: Check whether an EPEL repo definition survived epel-release removal
+  ansible.builtin.stat:
+    path: /etc/yum.repos.d/epel.repo
+  register: rhel_stig_epel_repo_stat
 
 - name: V-257830 - disable the EPEL repository if it was configured some other way
   ansible.builtin.command: dnf config-manager --set-disabled epel
