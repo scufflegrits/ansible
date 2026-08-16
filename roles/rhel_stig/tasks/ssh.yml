@@ -139,3 +139,33 @@
     not rhel_stig_in_container and
     rhel_stig_crypto_policy_check.stdout | default('') != 'FIPS'
   changed_when: true
+
+# V-258230 is a genuinely distinct control from the crypto-policy switch
+# above: `update-crypto-policies --set FIPS` only restricts userspace
+# crypto library behavior (confirmed against a real host 2026-08-16 —
+# `fips-mode-setup --check` reported "Inconsistent state detected: crypto
+# policy is FIPS, but FIPS mode is not enabled" even after that policy had
+# been active across a reboot). True FIPS mode is the kernel boot
+# parameter (fips=1) plus a dracut-regenerated initramfs with FIPS
+# self-test hooks, set up by fips-mode-setup --enable — and, per this
+# control's own fixtext, is explicitly NOT guaranteed to be a complete
+# remediation when applied post-install rather than at "fips=1" install
+# time ("If this check fails on an installed system, it is a permanent
+# finding until the system is reinstalled"). Attempted anyway since the
+# mechanism does produce the correct technical end state
+# (/proc/sys/crypto/fips_enabled=1) on a reboot — same
+# "big blast radius, requires a reboot this role won't automate" category
+# as the crypto-policy switch above.
+- name: V-258230 - check current FIPS mode state
+  ansible.builtin.command: fips-mode-setup --check
+  register: rhel_stig_fips_mode_check
+  changed_when: false
+  failed_when: false
+  when: not rhel_stig_in_container
+
+- name: V-258230 - enable FIPS mode (kernel boot parameter + initramfs)
+  ansible.builtin.command: fips-mode-setup --enable
+  when: >-
+    not rhel_stig_in_container and
+    rhel_stig_fips_mode_check.rc != 0
+  changed_when: true
