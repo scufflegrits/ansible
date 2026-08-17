@@ -129,7 +129,7 @@ current list):
 
 **Alma Linux 9 — two scanning options, real tradeoff between them:**
 
-1. **Manual XCCDF drop-in (current default).** `StigContent/Manual/` is
+1. **Manual XCCDF drop-in.** `StigContent/Manual/` is
    Evaluate-STIG's drop-in location for STIGs it doesn't natively support,
    so `tools/stig/U_CL_AlmaLinux_OS_9_STIG_V1R7_Manual-xccdf.xml` is
    symlinked there (`StigContent/Manual/U_CL_AlmaLinux_OS_9_STIG_V1R7_Manual-xccdf.xml`)
@@ -138,7 +138,10 @@ current list):
    checklist, but there is no PowerShell check module behind a
    manually-dropped STIG, so nothing is actually evaluated automatically —
    every finding lands as "Not Reviewed" pending manual review.
-1. **`--ForceSTIG RHEL9`.** RHEL9's entry in `xml/STIGList.xml` gates
+1. **`--ForceSTIG RHEL9`** (the actual default —
+   `roles/evaluate_stig/defaults/main.yml`'s `evaluate_stig_alma_mode: force_rhel9`, chosen so a real Alma run produces *something* to look
+   at rather than an all-"Not Reviewed" checklist). RHEL9's entry in
+   `xml/STIGList.xml` gates
    itself with `<DetectionCode>Test-IsRunningOS -Version RHEL9</DetectionCode>`,
    which normally excludes Alma. `--ForceSTIG` (`Ignore detection of STIG applicability and forcefully run a scan of selected STIG(s)`) bypasses
    that gate and runs the real, automated `Scan-RHEL9_Checks` module
@@ -149,9 +152,17 @@ current list):
    (paths, package names, defaults) isn't guaranteed to hold on Alma even
    though the two are binary-compatible.
 
-Neither has been run against a live Alma host yet to see how close (2)
-actually tracks reality — worth validating against a vlab Alma VM before
-trusting it over (1).
+Option (2) has been run for real against the `alma9` vlab VM — see
+`TODO-DISA-ALMA9.md` for the actual results and how closely RHEL9's
+checks tracked reality there (several confirmed false positives, some
+genuine gaps, one control that's simply not applicable given `alma9`'s
+BIOS/UEFI mode). `--ForceSTIG RHEL9` isn't Alma-exclusive either — an OS
+*with* a native module can still be forced onto RHEL9's for a specific
+scan by setting `evaluate_stig_select: ""` in that host's `host_vars`
+(see `inventory/vlab/host_vars/oracle9.yml`, and
+`roles/evaluate_stig/tasks/main.yml`'s comment on why the `set_fact`
+computing that var has to check for an existing value first rather than
+unconditionally recomputing it).
 
 **Prerequisite**: Evaluate-STIG's Bash wrapper shells out to PowerShell
 (`pwsh`) to run the actual `Evaluate-STIG.ps1` engine — `pwsh` must be
@@ -189,16 +200,17 @@ seconds while the wrapper still reports success.
 
 ## Status
 
-`roles/rhel_stig/tasks/audit/` (89 controls) and the 4 audit-adjacent
-mount/partition controls in `filesystem.yml` are implemented, validated
-against the RHEL 9 manual (`tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml`)
-and passing `molecule test` across all six platforms — real values, not
-placeholders, though Alma/OL8/OL9/RHEL8/RHEL10 haven't been diffed against
-their own manuals yet to confirm audit mechanics match. `auth_pam.yml`,
-`ssh.yml`, `firewall.yml`, and `banners.yml` are still TODO stubs — build
-them out the same way, one control-topic file at a time. Inventory files
-currently contain illustrative placeholder hosts — replace with real
-hostnames as they're provisioned.
+All ten control topics (`audit/`, `auth_pam/`, `ssh.yml`, `firewall.yml`,
+`banners.yml`, `filesystem/`, `selinux.yml`, `rsyslog.yml`,
+`system_hardening/`, `network_services.yml`) are implemented and passing
+`molecule test` across all six platforms. `rhel9`, `alma9`, and `oracle9`
+are real, disposable vlab VMs with the full role applied and verified
+live (not just Molecule) — see `TODO.md` and the per-OS `TODO-DISA-*.md`
+session logs for exactly what's been diffed against which manual,
+verified against a real host, or left as a documented waiver/gap.
+`vlab-ol8-01`, `vlab-rhel8-01`, `vlab-rhel10-01`, and all of
+`inventory/production/` are still illustrative placeholder hosts —
+replace with real hostnames as they're provisioned.
 
 Tasks that can't run meaningfully inside a Molecule/Podman container
 (service starts, `augenrules --load`, `grubby` kernel args, package

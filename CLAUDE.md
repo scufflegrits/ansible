@@ -32,6 +32,10 @@ ansible-playbook -i inventory/vlab/inventory.ini playbooks/stig_remediate.yml --
 # idempotent across all six platforms; it is NOT a STIG compliance check
 cd roles/rhel_stig
 ~/.venv/bin/molecule test
+
+# Real compliance evidence — DISA's Evaluate-STIG scanner against a live host
+ansible-playbook -i inventory/vlab/inventory.ini playbooks/pwsh_install.yml --limit rhel9
+ansible-playbook -i inventory/vlab/inventory.ini playbooks/stig_evaluate.yml --limit rhel9
 ```
 
 ## Architecture
@@ -57,22 +61,30 @@ that varies by one of these axes, add the value to the matching
 
 ### Role structure (`roles/rhel_stig/tasks/`)
 
-`main.yml` imports one file per control topic, each carrying its own tag:
-`audit` (split into `audit/` — 89 controls, too large for one file),
-`auth_pam`/`ssh`/`firewall`/`banners`/`filesystem`. `filesystem.yml` also
-holds 4 audit-*adjacent* mount/partition controls (V-257847, V-257873–5)
-that are topically about disk layout, not the audit subsystem — see the
-comment in `audit/main.yml` before assuming all audit-numbered controls
-live in `audit/`.
+`main.yml` imports one file (or directory) per control topic, each
+carrying its own tag: `audit/`, `auth_pam/`, `ssh.yml`, `firewall.yml`,
+`banners.yml`, `filesystem/`, `selinux.yml`, `rsyslog.yml`,
+`system_hardening/`, `network_services.yml`. A topic starts as a flat
+`<topic>.yml` file and gets split into a `<topic>/` directory (with its
+own `main.yml`) once it outgrows one file — `audit/`, `auth_pam/`,
+`filesystem/`, and `system_hardening/` have all been split this way;
+check `main.yml`'s import line for a topic to see which form it's
+currently in before assuming a flat file exists. `filesystem/` also
+holds a handful of audit-*adjacent* mount/partition controls
+(V-257847, V-257873–5) that are topically about disk layout, not the
+audit subsystem — see the comment in `audit/main.yml` before assuming
+all audit-numbered controls live in `audit/`.
 
 Every task name is prefixed with its STIG V-ID(s) (e.g. `V-258151/...`),
 and rule data pulled verbatim from a control's XCCDF fix text lives in
-`vars/audit_rules.yml` rather than being re-derived inline, so it stays
-traceable back to `tools/stig/*.xml`. Only `audit/` and the 4 filesystem
-controls are implemented and Molecule-passing so far (validated against
-the RHEL 9 manual only); `auth_pam.yml`, `ssh.yml`, `firewall.yml`,
-`banners.yml` are TODO stubs — build them out the same way, one
-control-topic file at a time, sourcing values from `tools/stig/*.xml`.
+`vars/<topic>_rules.yml` rather than being re-derived inline, so it stays
+traceable back to `tools/stig/*.xml`. All ten topics are implemented and
+Molecule-passing across all six platforms. For current status — which
+OS manuals each topic has been diffed against, live-host verification
+progress, known gaps/waivers — read `TODO.md` and the per-OS
+`TODO-DISA-*.md` session logs rather than trusting a status snapshot
+here; that state changes too often to keep duplicated in this file
+without it going stale (as this section previously did).
 
 ### Container-guard pattern
 
@@ -85,21 +97,40 @@ regardless of this flag. When adding a new task, guard it the same way
 only if it falls into one of these categories — don't guard tasks that
 work fine in a container.
 
-### Two STIG tools, different jobs
+### Three ways this role gets verified, different jobs
 
 - **Molecule** (`roles/rhel_stig/molecule/default/`) tests the role's own
   logic only (converges, idempotent) against Podman containers for all six
   platforms. RHEL 8/9/10 use free `ubi-init` images (minimal package
   subset) since real RHEL requires a subscription — see README.md for how
-  to swap in real `registry.redhat.io` images if one is available.
-- **Evaluate-STIG** (`tools/Evaluate-STIG_1.2607.0.zip`, unpacked path
-  documented in README.md) is DISA's official scanner — the actual source
-  of compliance evidence, run locally against real vlab/production hosts.
-  No Ansible automation invokes it yet. Alma Linux has no native scanner
-  module; README.md documents the tradeoff between the manual-XCCDF
-  drop-in (correct V-IDs, no automated checks) and `--ForceSTIG RHEL9`
-  (automated but mislabeled) — read that section before changing Alma
-  scanning behavior.
+  to swap in real `registry.redhat.io` images if one is available. It
+  proves the role runs cleanly; it does not prove the controls are
+  correct against a real filesystem/kernel/SELinux state — containers
+  don't have one.
+- **Live-host testing** — applying the role for real against a live,
+  disposable vlab VM (`rhel9`, `alma9`, `oracle9` so far — see `TODO.md`
+  and the per-OS `TODO-DISA-*.md` logs) is what actually catches bugs
+  Molecule structurally can't: real partition layouts, real SELinux
+  contexts, real idempotency (`ansible.builtin.difference`'s
+  non-deterministic set ordering, `semanage`'s always-`rc=0` "already
+  defined" behavior, etc. — both found this way, not by Molecule or a
+  scan). Every real host onboarded this way has found at least one real
+  bug. Before running the role for real against a host you only have
+  key-based SSH access to: provision an ECDSA or RSA key first —
+  `ssh.yml`'s FIPS crypto-policy switch immediately excludes Ed25519 from
+  `PubkeyAcceptedAlgorithms` (correct FIPS behavior, not a bug), so an
+  Ed25519-only key gets locked out the moment that task runs. See the
+  comment above that task in `ssh.yml` and README.md.
+- **Evaluate-STIG** (`tools/Evaluate-STIG_1.2607.0/`) is DISA's official
+  scanner — the actual source of compliance evidence, automated via
+  `playbooks/pwsh_install.yml` + `playbooks/stig_evaluate.yml`
+  (`roles/evaluate_stig`) against real vlab/production hosts, results
+  fetched back to `evaluate-stig-results/<host>/` (gitignored). Alma
+  Linux has no native scanner module; OL8/OL9 do but can still be forced
+  onto RHEL's module per-host via `evaluate_stig_select: ""` in
+  `host_vars` (see `inventory/vlab/host_vars/oracle9.yml`) — README.md's
+  Evaluate-STIG section documents the `--ForceSTIG` tradeoff in detail;
+  read it before changing scanning behavior for a non-RHEL OS.
 
 ### Waivers, not conditionals, for non-remediation
 
