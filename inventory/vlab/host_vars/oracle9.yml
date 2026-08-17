@@ -1,0 +1,19 @@
+---
+# Same story as rhel9.yml/alma9.yml (see rhel9.yml for the full
+# rationale) — unlike those two, this one didn't need discovering: the
+# user stated up front (2026-08-16) that oracle9 has a GNOME desktop
+# installed as intended, for the same Proxmox-console-access reason.
+# Host-specific override, not a vlab-wide default change — other vlab
+# VMs remain genuinely headless.
+screen_lock_enabled: true
+
+# roles/evaluate_stig scan target override. OL9 *does* have a native
+# Evaluate-STIG module (vars/select_stig_map.yml: ol9 -> Oracle9) —
+# this isn't the Alma situation (no native module at all). The
+# coordinator explicitly asked for this host to be scanned with
+# --ForceSTIG RHEL9 anyway for this pass, and roles/evaluate_stig/tasks/main.yml's existing fallback (`evaluate_stig_select == ''` ->
+# `--ForceSTIG RHEL9`) already does exactly that once evaluate_stig_select
+# is empty — no role code change needed, just override the one input
+# that decides it, host-scoped so this isn't a claim that OL9 lacks a
+# native module generally.
+evaluate_stig_select: ""

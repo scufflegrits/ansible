@@ -190,9 +190,15 @@ rhel_stig_dnf_conf_settings:
 
 # Packages that must be present. Rendered by packages.yml.
 rhel_stig_required_packages:
+  # Not on ol9 — confirmed via a real oracle9 apply 2026-08-16:
+  # subscription-manager ties into Red Hat's own RHSM entitlement system,
+  # which Oracle Linux doesn't use (ULN/Oracle's own update channels
+  # instead) — "No package subscription-manager available." on a real
+  # dnf install attempt, not just an ansible-lint guess.
   - v_id: V-257825
     stig_id: RHEL-09-215010
     name: subscription-manager
+    os: [alma, ol8, rhel8, rhel9, rhel10]
   - v_id: V-257838
     stig_id: RHEL-09-215075
     name: openssl-pkcs11

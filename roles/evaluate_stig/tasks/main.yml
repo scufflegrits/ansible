@@ -24,13 +24,29 @@
       first.
     success_msg: "{{ evaluate_stig_pwsh_check.stdout }}"
 
+# `evaluate_stig_select | default(...)` (not a bare map lookup) so a
+# host_vars-set value survives — e.g. oracle9.yml sets it to "" to force
+# --ForceSTIG RHEL9 for a specific scan even though OL9 has a native
+# module (select_stig_map.yml: ol9 -> Oracle9). Without this, this
+# set_fact would unconditionally recompute from the map every run and
+# silently clobber any such host-level override — found and fixed
+# 2026-08-16 while wiring up exactly that override for oracle9.
 - name: Determine the Evaluate-STIG product for this OS
   ansible.builtin.set_fact:
-    evaluate_stig_select: "{{ evaluate_stig_select_map[os_stig_id] | default('') }}"
+    evaluate_stig_select: "{{ evaluate_stig_select | default(evaluate_stig_select_map[os_stig_id] | default('')) }}"
 
-- name: Fail if this OS has no known product mapping and isn't the documented Alma exception
+# Blank evaluate_stig_select is legitimate two ways, not just Alma's "no
+# mapping exists at all": a host can also have a real map entry
+# (select_stig_map.yml[os_stig_id] is defined) but explicitly override it
+# to "" via host_vars to force --ForceSTIG RHEL9 for one scan, same
+# mechanism, different reason — see oracle9.yml. Only a *genuinely*
+# unmapped OS with no override (neither alma's known exception nor a
+# real map entry) is the real config gap this assert exists to catch.
+- name: Fail if this OS has no known product mapping and isn't a documented exception
   ansible.builtin.assert:
-    that: evaluate_stig_select != '' or os_stig_id == 'alma'
+    that: >-
+      evaluate_stig_select != '' or os_stig_id == 'alma' or
+      (evaluate_stig_select_map[os_stig_id] | default(None)) is not none
     fail_msg: >-
       No Evaluate-STIG product mapping for os_stig_id={{ os_stig_id }}.
       Add an entry to roles/evaluate_stig/vars/select_stig_map.yml.

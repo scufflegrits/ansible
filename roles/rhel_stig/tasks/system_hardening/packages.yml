@@ -6,7 +6,10 @@
   loop: "{{ rhel_stig_required_packages }}"
   loop_control:
     label: "{{ item.v_id }} {{ item.name }}"
-  when: not rhel_stig_in_container
+  # item.os support added 2026-08-16 for V-257825 (subscription-manager
+  # doesn't exist on ol9) — this table never needed OS-scoping before,
+  # unlike the forbidden-packages table just below, which already had it.
+  when: not rhel_stig_in_container and (item.os is not defined or os_stig_id in item.os)
 
 # postfix (V-272488 above) ships with an empty smtpd_client_restrictions
 # by default, i.e. open relay.

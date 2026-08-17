@@ -48,14 +48,25 @@
     mode: "0700"
   when: not rhel_stig_in_container
 
+
+# NON-IDEMPOTENCY FIX (confirmed against a real host, oracle9,
+# 2026-08-16): `semanage fcontext -a` on a rule that already exists
+# still exits 0 - it prints "already defined, modifying instead" to
+# stdout and succeeds, it doesn't error. `changed_when: rc == 0` was
+# therefore true on every single run regardless of whether anything
+# actually changed. Fixed by keying changed_when off that exact message
+# instead - correct here specifically because this task always targets
+# the same hardcoded path/type, so "already defined" here always means
+# "identical to what's already applied," never "modified to something
+# different."
 - name: V-258080 - label the nondefault faillock tally directory for SELinux
   ansible.builtin.command: >-
     semanage fcontext -a -t faillog_t "/var/log/faillock(/.*)?"
   register: rhel_stig_faillock_fcontext
-  changed_when: rhel_stig_faillock_fcontext.rc == 0
+  changed_when: "'already defined' not in rhel_stig_faillock_fcontext.stdout"
   failed_when: >-
     rhel_stig_faillock_fcontext.rc != 0 and
-    'already defined' not in rhel_stig_faillock_fcontext.stderr
+    'already defined' not in rhel_stig_faillock_fcontext.stdout
   when: not rhel_stig_in_container
 
 - name: Apply the faillog_t SELinux context to the faillock tally directory
