@@ -43,12 +43,9 @@ rhel_stig_audit_log_group: root
 # chage (account_mgmt.yml, V-258042/V-258105). rhel_stig_pass_min_days also
 # feeds the PASS_MIN_DAYS default for newly created accounts
 # (vars/auth_pam_rules.yml's login.defs table, V-258104) — keep the two in
-# sync if the STIG value changes. rhel_stig_pass_max_days is NOT similarly
-# wired to V-258041/V-258042 yet; those still use the separate
-# rhel_stig_password_max_days below — the two max-days vars are a known
-# duplicate left over from a session collision (see TODO.md housekeeping).
+# sync if the STIG value changes. Max-days uses the separate
+# rhel_stig_password_max_days below (V-258041/V-258042).
 rhel_stig_pass_min_days: 1
-rhel_stig_pass_max_days: 60
 
 # Accounts at/above this UID, with a shell not in the exclusion list below,
 # are treated as human/interactive for the password-aging remediation loop.
