@@ -8,12 +8,11 @@
 # Deliberately NOT implemented this pass — see docs/waiver/rhel9/ for the
 # formal waiver on each:
 #
-# - docs/waiver/rhel9/V-258123.md (cert status checking / OCSP-CRL) and
-#   V-258131.md (PKI trust-anchor path validation) — need a real PKI
-#   server endpoint / CA bundle that doesn't exist in group_vars for any
-#   env yet. V-258132 (PKI identity mapping) is the same underlying gap
-#   but doesn't have a formal waiver file yet — see TODO.md's waiver
-#   housekeeping item. (V-258019/V-258020 and V-258121/V-258122 —
+# - docs/waiver/rhel9/V-258123.md (cert status checking / OCSP-CRL),
+#   V-258131.md (PKI trust-anchor path validation), and V-258132.md (PKI
+#   identity mapping) — need a real PKI server endpoint / CA bundle that
+#   doesn't exist in group_vars for any env yet. (V-258019/V-258020 and
+#   V-258121/V-258122 —
 #   session-lock-on-removal, driver/cert-auth enable — were implemented
 #   2026-08-14 after cross-checking against DISA's own rhel9STIG Ansible
 #   package V2R9, which applies them unconditionally with no CAC-hardware
