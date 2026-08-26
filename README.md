@@ -35,6 +35,17 @@ Every host belongs to three groups — one per axis:
 `env_*` vars live inside each inventory directory (`inventory/vlab/group_vars/`,
 `inventory/production/group_vars/`) so they never leak across inventories.
 
+`playbooks/group_vars` is a symlink to the root `group_vars/`, not a
+duplicate — Ansible only auto-loads a `group_vars/` directory that sits
+next to the inventory file or the playbook being run, not just anywhere
+in the repo. Without it, `os_*`/`class_*` vars silently never load in a
+real `ansible-playbook` run (they still resolve under `ansible-inventory`
+and ad-hoc `ansible -m debug`, which use looser base-dir rules, and under
+Molecule, which injects them directly as host vars — so this only shows
+up on the real inventory path). Keep it a symlink rather than copying the
+files into each inventory's own `group_vars/`, which would duplicate
+OS/class values per environment instead of sharing them.
+
 Run against a slice with standard Ansible group math, e.g.:
 
 ```
