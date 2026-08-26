@@ -9,24 +9,6 @@
     state: started
   when: not rhel_stig_in_container
 
-# V-257782/V-248599 (OL8) - rng-tools is already a required package
-# (system_hardening_rules.yml's rhel_stig_required_packages, no os:
-# restriction), but installing it doesn't start/enable the rngd service —
-# a genuine cross-OS gap found during the OL8 DISA diff pass (the OL8
-# package enables/starts it as two separate `systemctl` commands; RHEL 9's
-# own manual carries this as a package-install control, V-257841, and a
-# separate service-enable control, V-257782 — package install was
-# implemented, the service enable was not). RHEL 9's fixtext carries a
-# "kernel FIPS mode" N/A carve-out; doesn't apply here since ssh.yml's
-# FIPS task only sets the userspace crypto-policy (`update-crypto-policies
-# --set FIPS`), not kernel FIPS mode.
-- name: V-257782/V-248599 - enable and start rngd
-  ansible.builtin.systemd:
-    name: rngd
-    enabled: true
-    state: started
-  when: not rhel_stig_in_container
-
 - name: Ensure /etc/systemd/system.conf.d exists
   ansible.builtin.file:
     path: /etc/systemd/system.conf.d

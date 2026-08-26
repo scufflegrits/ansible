@@ -51,22 +51,32 @@
 
 # NON-IDEMPOTENCY FIX (confirmed against a real host, oracle9,
 # 2026-08-16): `semanage fcontext -a` on a rule that already exists
-# still exits 0 - it prints "already defined, modifying instead" to
-# stdout and succeeds, it doesn't error. `changed_when: rc == 0` was
+# still exits 0 on OL9 - it prints "already defined, modifying instead"
+# to stdout and succeeds, it doesn't error. `changed_when: rc == 0` was
 # therefore true on every single run regardless of whether anything
 # actually changed. Fixed by keying changed_when off that exact message
 # instead - correct here specifically because this task always targets
 # the same hardcoded path/type, so "already defined" here always means
 # "identical to what's already applied," never "modified to something
 # different."
+#
+# RHEL 8's semanage does not behave like OL9's here: a duplicate `-a`
+# genuinely fails (rc=1), and the message lands on stderr as a Python
+# ValueError ("File context for ... already defined"), not on stdout
+# with rc=0. Checking stdout alone made this an outright fatal error
+# instead of a no-op. Checking both streams for the same substring
+# covers both OS behaviors without needing an `os:`-scoped branch.
 - name: V-258080 - label the nondefault faillock tally directory for SELinux
   ansible.builtin.command: >-
     semanage fcontext -a -t faillog_t "/var/log/faillock(/.*)?"
   register: rhel_stig_faillock_fcontext
-  changed_when: "'already defined' not in rhel_stig_faillock_fcontext.stdout"
+  changed_when: >-
+    'already defined' not in
+    (rhel_stig_faillock_fcontext.stdout + rhel_stig_faillock_fcontext.stderr)
   failed_when: >-
     rhel_stig_faillock_fcontext.rc != 0 and
-    'already defined' not in rhel_stig_faillock_fcontext.stdout
+    'already defined' not in
+    (rhel_stig_faillock_fcontext.stdout + rhel_stig_faillock_fcontext.stderr)
   when: not rhel_stig_in_container
 
 - name: Apply the faillog_t SELinux context to the faillock tally directory

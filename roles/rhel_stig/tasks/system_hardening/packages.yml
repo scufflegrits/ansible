@@ -11,6 +11,22 @@
   # unlike the forbidden-packages table just below, which already had it.
   when: not rhel_stig_in_container and (item.os is not defined or os_stig_id in item.os)
 
+# V-257782/V-248599 (OL8) - rng-tools (V-257841 above) installing the
+# package doesn't start/enable its service. RHEL 9's own manual carries
+# this as two separate controls: package install (V-257841, the loop
+# above) and service enable (V-257782). Lives here rather than
+# systemd.yml so the package is guaranteed installed first — the systemd
+# unit doesn't exist until rng-tools is. RHEL 9's fixtext carries a
+# "kernel FIPS mode" N/A carve-out; doesn't apply here since ssh.yml's
+# FIPS task only sets the userspace crypto-policy (`update-crypto-policies
+# --set FIPS`), not kernel FIPS mode.
+- name: V-257782/V-248599 - enable and start rngd
+  ansible.builtin.systemd:
+    name: rngd
+    enabled: true
+    state: started
+  when: not rhel_stig_in_container
+
 # postfix (V-272488 above) ships with an empty smtpd_client_restrictions
 # by default, i.e. open relay.
 - name: Check current postfix smtpd_client_restrictions

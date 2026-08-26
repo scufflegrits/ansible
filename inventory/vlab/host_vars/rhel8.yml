@@ -1,0 +1,8 @@
+---
+# Same story as rhel9.yml/alma9.yml/oracle9.yml (see rhel9.yml for the
+# full rationale) — direct package check (gnome-shell/gdm installed,
+# `systemctl get-default` reports graphical.target) confirms a real
+# GNOME desktop, accessible via the Proxmox console. Host-specific
+# override rather than changing the vlab default, since other vlab VMs
+# remain genuinely headless.
+screen_lock_enabled: true

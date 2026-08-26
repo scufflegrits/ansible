@@ -37,6 +37,26 @@
     (item.value[1] | int) >= rhel_stig_uid_min and
     item.value[5] not in rhel_stig_nologin_shells
 
+# Prerequisite for V-258042 below — an account whose password was ever
+# set via chpasswd/usermod without a real interactive login (a common
+# state for freshly-imaged/kickstart accounts) has an EMPTY `lastchange`
+# shadow field ("never" in `chage -l`). `chage -M` alone computes the
+# aging clock from that empty field as epoch, so enforcing any finite
+# max-age instantly expires the account — and since expiry blocks
+# non-interactive PAM auth entirely (no TTY to force the mandatory
+# change), it locks out every subsequent `become`/SSH-command call from
+# that account, cascading into "Timeout waiting for privilege escalation
+# prompt" for the rest of the play. Stamping a real lastchange date first
+# (today) before enforcing max-age gives such accounts a full fresh aging
+# window instead of instant expiry. Only touches accounts that don't
+# already have one — never resets an already-valid password-age clock.
+- name: Stamp an unset last-password-change date before enforcing max-age (V-258042 prerequisite)
+  ansible.builtin.command: >-
+    chage -d {{ ansible_date_time.date }} {{ item }}
+  loop: "{{ rhel_stig_interactive_users }}"
+  when: (ansible_facts.getent_shadow[item][1] | default('') | string) == ''
+  changed_when: true
+
 - name: V-258042 - enforce the account password max-age on existing interactive accounts
   ansible.builtin.command: >-
     chage -M {{ rhel_stig_password_max_days }} {{ item }}

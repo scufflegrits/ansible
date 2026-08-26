@@ -14,11 +14,14 @@
 # naming inconsistency this file never ended up consuming either way.
 #
 # V-257939 (RHEL-09-25xxxx network-hardening bucket) lands here too since
-# it's a firewalld.conf setting, same file V-257937's default-zone task
-# already edits. Its fixtext also calls for "rate-limiting rules based on
+# it's a firewalld.conf setting, same file the backend task below edits.
+# Its fixtext also calls for "rate-limiting rules based on
 # organization-defined types of DoS attacks" — that half is inherently
 # site-specific with no concrete, generically-correct rule to write, so
-# only the FirewallBackend setting is remediated here.
+# only the FirewallBackend setting is remediated here. Unlike the
+# default-zone/service/interface settings above, there's no live
+# --set-backend equivalent — switching netfilter backends genuinely
+# requires a restart, so this one stays a config-file edit + handler.
 
 - name: V-257935 - install firewalld
   ansible.builtin.package:
@@ -43,39 +46,100 @@
 # rhel_stig_firewall_allowed_services) are added to it, active interfaces
 # are moved into it, and it's set as the default zone so any interface
 # added later with no explicit zone assignment falls back to deny-all too.
+#
+# Uses firewall-cmd directly (query then act) rather than
+# ansible.posix.firewalld: that module requires importing the OS's
+# python3-firewall bindings under whichever interpreter Ansible selects,
+# and those bindings are only built for the platform's own system Python
+# — a host with a second, newer standalone Python installed (unrelated to
+# the OS) can have that preferred by interpreter auto-discovery, leaving
+# the module unable to import them at all. Shelling out to the CLI has no
+# such dependency and works under any interpreter.
+- name: V-257937 - check whether allowed services are already permanent in the drop zone
+  ansible.builtin.command: >-
+    firewall-cmd --permanent --zone={{ rhel_stig_firewall_default_zone }} --query-service={{ item }}
+  loop: "{{ rhel_stig_firewall_allowed_services }}"
+  register: rhel_stig_firewall_service_query
+  changed_when: false
+  failed_when: false
+  when: not rhel_stig_in_container
+
 - name: V-257937 - add allowed services to the drop zone
-  ansible.posix.firewalld:
-    zone: "{{ rhel_stig_firewall_default_zone }}"
-    service: "{{ item }}"
-    permanent: true
-    immediate: true
-    state: enabled
+  ansible.builtin.command: >-
+    firewall-cmd --permanent --zone={{ rhel_stig_firewall_default_zone }} --add-service={{ item.item }}
+  loop: "{{ rhel_stig_firewall_service_query.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: not rhel_stig_in_container and item.rc != 0
+  changed_when: true
+  notify: Restart firewalld
+
+# Applies the same exception to the CURRENTLY ACTIVE runtime zone, not
+# just the permanent config. Necessary because moving an interface into
+# this zone can take effect immediately (NetworkManager zone-drift, below)
+# well before any handler-triggered reload/restart reconciles permanent
+# config into the running ruleset — without this, there's a real window
+# where the interface is live in a deny-all zone with no exception yet
+# in effect. Unconditional and non-fatal every run (changed_when/failed_when
+# false): this is a live-state safety net, not itself the tracked
+# compliance change — that's the permanent task above.
+- name: V-257937 - ensure allowed services are active in the drop zone's live runtime state
+  ansible.builtin.command: >-
+    firewall-cmd --zone={{ rhel_stig_firewall_default_zone }} --add-service={{ item }}
   loop: "{{ rhel_stig_firewall_allowed_services }}"
   when: not rhel_stig_in_container
+  changed_when: false
+  failed_when: false
 
+# --query-interface, not --list-interfaces, on an interface whose zone was
+# set via NetworkManager (connection.zone) rather than firewalld's own
+# traditional <interface> stanza: --query-interface reports "no"/rc=1
+# even though the interface genuinely is in the zone (--list-interfaces
+# correctly shows it, both permanent and runtime) — an NM-zone-drift
+# blind spot in --query-interface specifically. Listing once and checking
+# membership avoids it; --query-service has no equivalent problem since
+# services aren't NM-managed.
+- name: V-257937 - list interfaces already permanent in the drop zone
+  ansible.builtin.command: >-
+    firewall-cmd --permanent --zone={{ rhel_stig_firewall_default_zone }} --list-interfaces
+  register: rhel_stig_firewall_interface_list
+  changed_when: false
+  when: not rhel_stig_in_container
+
+# On a NetworkManager-managed host with AllowZoneDrifting enabled (the
+# firewalld default), moving an interface's PERMANENT zone binding also
+# reassigns its live/active zone immediately — NetworkManager, not a
+# firewalld reload, drives that. That's what makes the service-exception
+# safety net above load-bearing rather than redundant.
 - name: V-257937 - move active interfaces into the drop zone
-  ansible.posix.firewalld:
-    zone: "{{ rhel_stig_firewall_default_zone }}"
-    interface: "{{ item }}"
-    permanent: true
-    immediate: true
-    state: enabled
+  ansible.builtin.command: >-
+    firewall-cmd --permanent --zone={{ rhel_stig_firewall_default_zone }} --change-interface={{ item }}
   loop: "{{ rhel_stig_firewall_interfaces }}"
+  when: >-
+    not rhel_stig_in_container and
+    item not in (rhel_stig_firewall_interface_list.stdout | default('') | split)
+  changed_when: true
+  notify: Restart firewalld
+
+# --set-default-zone applies permanently AND to the live runtime state in
+# one atomic call, unlike a firewalld.conf edit (which needs a reload/
+# restart to take live effect at all — the same handler-reliability gap
+# the runtime safety net above works around). Query-then-act instead of
+# just always calling --set-default-zone unconditionally purely to keep
+# changed_when accurate.
+- name: V-257937 - check current firewalld default zone
+  ansible.builtin.command: firewall-cmd --get-default-zone
+  register: rhel_stig_firewall_current_default_zone
+  changed_when: false
   when: not rhel_stig_in_container
 
-# The firewalld module has no default-zone action, so this is the one
-# piece of V-257937 done as a direct config-file edit (+ reload handler)
-# rather than through ansible.posix.firewalld above.
 - name: V-257937 - set the drop zone as the default zone
-  ansible.builtin.lineinfile:
-    path: /etc/firewalld/firewalld.conf
-    regexp: "^DefaultZone="
-    line: "DefaultZone={{ rhel_stig_firewall_default_zone }}"
-    owner: root
-    group: root
-    mode: "0644"
-  when: not rhel_stig_in_container
-  notify: Restart firewalld
+  ansible.builtin.command: >-
+    firewall-cmd --set-default-zone={{ rhel_stig_firewall_default_zone }}
+  when: >-
+    not rhel_stig_in_container and
+    (rhel_stig_firewall_current_default_zone.stdout | trim) != rhel_stig_firewall_default_zone
+  changed_when: true
 
 - name: V-257939 - use nftables as the firewalld backend
   ansible.builtin.lineinfile:
