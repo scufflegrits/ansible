@@ -115,6 +115,32 @@
     group: root
     mode: "0750"
 
+# unarchive requires the unzip/zipinfo binaries on the target to handle a
+# .zip source (no Python fallback for zip, unlike tar formats) - not
+# guaranteed present on a minimal install. Confirmed missing on a real
+# rhel10 host even after a full apply-stig run.
+- name: Ensure unzip is present (unarchive needs it for a .zip source)
+  ansible.builtin.package:
+    name: unzip
+    state: present
+
+# The vendored tool's own Prerequisites/Test-Prerequisites.sh declares
+# these four as required (lshw, libicu, dmidecode for system-info
+# collection; bc for arithmetic inside Evaluate-STIG.ps1) but nothing in
+# this role ever ran that script or installed them. lshw/libicu/dmidecode
+# were already present on a real rhel10 host; bc was not, and its absence
+# fails the scan silently — the wrapper still reports rc=0 while the
+# underlying pwsh engine dies partway through with "bc: command not
+# found", producing no CKLB output at all.
+- name: Ensure Evaluate-STIG's own declared prerequisites are present
+  ansible.builtin.package:
+    name:
+      - lshw
+      - libicu
+      - dmidecode
+      - bc
+    state: present
+
 # Extracts the zip on the target instead of copying the already-unpacked
 # directory tree — copying and checksumming hundreds of files every run
 # is slow enough to trip Ansible's privilege-escalation-prompt timeout.
