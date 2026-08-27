@@ -3,5 +3,5 @@
 temp/
 
 # Evaluate-STIG scan output fetched back from targets by
-# playbooks/stig_evaluate.yml — host-specific evidence, not source.
+# playbooks/stig/evaluate-stig.yml — host-specific evidence, not source.
 evaluate-stig-results/

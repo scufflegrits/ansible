@@ -20,7 +20,7 @@
     that: evaluate_stig_pwsh_check.rc == 0
     fail_msg: >-
       pwsh not found on this host. Run
-      `ansible-playbook playbooks/pwsh_install.yml --limit {{ inventory_hostname }}`
+      `ansible-playbook playbooks/maintenance/install-powershell.yml --limit {{ inventory_hostname }}`
       first.
     success_msg: "{{ evaluate_stig_pwsh_check.stdout }}"
 

@@ -15,18 +15,18 @@ as variables and `when:` conditionals, never as per-OS role copies.
 
 ```bash
 # Syntax / lint (always pass -i explicitly — no default inventory, two exist)
-ansible-playbook --syntax-check -i inventory/vlab/inventory.ini playbooks/stig_remediate.yml
+ansible-playbook --syntax-check -i inventory/vlab/inventory.ini playbooks/stig/apply-stig.yml
 ansible-lint                                   # excludes tools/stig/ and tools/Evaluate-STIG/ (vendored content)
 
 # Apply remediation
-ansible-playbook -i inventory/production/inventory.ini playbooks/stig_remediate.yml --limit os_rhel10
-ansible-playbook -i inventory/production/inventory.ini playbooks/stig_remediate.yml --limit "env_sail:&class_laptop"
+ansible-playbook -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit os_rhel10
+ansible-playbook -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit "env_sail:&class_laptop"
 
 # Report-only (no changes) — same role, everything must be check-mode-safe
-ansible-playbook -i inventory/vlab/inventory.ini playbooks/stig_audit.yml --check --diff
+ansible-playbook -i inventory/vlab/inventory.ini playbooks/stig/audit-stig.yml --check --diff
 
 # Run only one control topic
-ansible-playbook -i inventory/vlab/inventory.ini playbooks/stig_remediate.yml --tags audit
+ansible-playbook -i inventory/vlab/inventory.ini playbooks/stig/apply-stig.yml --tags audit
 
 # Role tests (Molecule + Podman) — proves the role converges cleanly and is
 # idempotent across all six platforms; it is NOT a STIG compliance check
@@ -34,8 +34,8 @@ cd roles/rhel_stig
 ~/.venv/bin/molecule test
 
 # Real compliance evidence — DISA's Evaluate-STIG scanner against a live host
-ansible-playbook -i inventory/vlab/inventory.ini playbooks/pwsh_install.yml --limit rhel9
-ansible-playbook -i inventory/vlab/inventory.ini playbooks/stig_evaluate.yml --limit rhel9
+ansible-playbook -i inventory/vlab/inventory.ini playbooks/maintenance/install-powershell.yml --limit rhel9
+ansible-playbook -i inventory/vlab/inventory.ini playbooks/stig/evaluate-stig.yml --limit rhel9
 ```
 
 ## Architecture
@@ -123,7 +123,7 @@ work fine in a container.
   comment above that task in `ssh.yml` and README.md.
 - **Evaluate-STIG** (`tools/Evaluate-STIG_1.2607.0/`) is DISA's official
   scanner — the actual source of compliance evidence, automated via
-  `playbooks/pwsh_install.yml` + `playbooks/stig_evaluate.yml`
+  `playbooks/maintenance/install-powershell.yml` + `playbooks/stig/evaluate-stig.yml`
   (`roles/evaluate_stig`) against real vlab/production hosts, results
   fetched back to `evaluate-stig-results/<host>/` (gitignored). Alma
   Linux has no native scanner module; OL8/OL9 do but can still be forced

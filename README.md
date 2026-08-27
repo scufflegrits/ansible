@@ -19,7 +19,9 @@ Linux 8/9, and RHEL 8/9/10, across two operating contexts:
 | `group_vars/os_*.yml`    | OS-specific control values (package names, paths, applicability)    |
 | `group_vars/class_*.yml` | Device-class-specific control values (laptop/workstation/server/vm) |
 | `roles/rhel_stig/`       | Shared remediation role for all six OS targets                      |
-| `playbooks/`             | Entry-point playbooks                                               |
+| `playbooks/stig/`        | STIG apply/audit/evaluate entry-point playbooks                     |
+| `playbooks/maintenance/` | General sysadmin entry-point playbooks (patching, accounts, ...)    |
+| `playbooks/tasks/`       | Reusable task-lists `import`ed by the entry-point playbooks above   |
 
 ## Inventory model
 
@@ -35,22 +37,26 @@ Every host belongs to three groups — one per axis:
 `env_*` vars live inside each inventory directory (`inventory/vlab/group_vars/`,
 `inventory/production/group_vars/`) so they never leak across inventories.
 
-`playbooks/group_vars` is a symlink to the root `group_vars/`, not a
-duplicate — Ansible only auto-loads a `group_vars/` directory that sits
-next to the inventory file or the playbook being run, not just anywhere
-in the repo. Without it, `os_*`/`class_*` vars silently never load in a
-real `ansible-playbook` run (they still resolve under `ansible-inventory`
-and ad-hoc `ansible -m debug`, which use looser base-dir rules, and under
+`playbooks/stig/group_vars` and `playbooks/maintenance/group_vars` are
+symlinks to the root `group_vars/`, not duplicates — Ansible only
+auto-loads a `group_vars/` directory that sits next to the inventory
+file or the playbook being run, not just anywhere in the repo. Without
+one, `os_*`/`class_*` vars silently never load in a real
+`ansible-playbook` run (they still resolve under `ansible-inventory` and
+ad-hoc `ansible -m debug`, which use looser base-dir rules, and under
 Molecule, which injects them directly as host vars — so this only shows
-up on the real inventory path). Keep it a symlink rather than copying the
-files into each inventory's own `group_vars/`, which would duplicate
-OS/class values per environment instead of sharing them.
+up on the real inventory path). Every subdirectory under `playbooks/`
+that holds an entry-point playbook (one actually passed to
+`ansible-playbook`, not just `import`ed) needs its own copy of this
+symlink. Keep them symlinks rather than copying the files into each
+inventory's own `group_vars/`, which would duplicate OS/class values per
+environment instead of sharing them.
 
 Run against a slice with standard Ansible group math, e.g.:
 
 ```
-ansible-playbook -i inventory/production/inventory.ini playbooks/stig_remediate.yml --limit os_rhel10
-ansible-playbook -i inventory/production/inventory.ini playbooks/stig_remediate.yml --limit "env_sail:&class_laptop"
+ansible-playbook -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit os_rhel10
+ansible-playbook -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit "env_sail:&class_laptop"
 ```
 
 **Before running for real: provision an ECDSA or RSA SSH key for the
@@ -190,18 +196,18 @@ sudo ./Evaluate-STIG_Bash.sh --ListApplicableProducts   # preview what would be 
 sudo ./Evaluate-STIG_Bash.sh --Output CKLB --OutputPath /tmp/evaluate-stig-results
 ```
 
-**Automated invocation**: `playbooks/pwsh_install.yml` (`roles/pwsh`)
+**Automated invocation**: `playbooks/maintenance/install-powershell.yml` (`roles/pwsh`)
 installs PowerShell from a vendored RPM
 (`tools/powershell-7.6.5-1.rh.x86_64.rpm`) on the target;
-`playbooks/stig_evaluate.yml` (`roles/evaluate_stig`) stages the tool,
+`playbooks/stig/evaluate-stig.yml` (`roles/evaluate_stig`) stages the tool,
 runs the scan with the right `--SelectSTIG`/`--ForceSTIG` for that host's
 OS (`roles/evaluate_stig/vars/select_stig_map.yml`), and fetches CKLB
 results back to the controller under `evaluate-stig-results/<inventory_hostname>/`
 (gitignored — host-specific evidence, not source):
 
 ```
-ansible-playbook -i inventory/vlab/inventory.ini playbooks/pwsh_install.yml --limit rhel9
-ansible-playbook -i inventory/vlab/inventory.ini playbooks/stig_evaluate.yml --limit rhel9
+ansible-playbook -i inventory/vlab/inventory.ini playbooks/maintenance/install-powershell.yml --limit rhel9
+ansible-playbook -i inventory/vlab/inventory.ini playbooks/stig/evaluate-stig.yml --limit rhel9
 ```
 
 Success is verified by diffing the target's output directory before and
