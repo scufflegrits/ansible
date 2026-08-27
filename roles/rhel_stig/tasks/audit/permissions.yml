@@ -45,12 +45,12 @@
     mode: "0755"
     state: directory
 
-- name: V-258166/V-258165 - /var/log/audit directory ownership (root:root or the configured logging group)
+- name: V-258166/V-258165 - /var/log/audit directory ownership and mode
   ansible.builtin.file:
     path: /var/log/audit
     owner: root
     group: "{{ rhel_stig_audit_log_group }}"
-    mode: "0750"
+    mode: "{{ rhel_stig_audit_log_mode }}"
     state: directory
 
 - name: Check whether the audit log file exists yet

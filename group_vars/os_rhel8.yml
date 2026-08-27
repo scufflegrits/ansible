@@ -8,3 +8,11 @@ package_manager: dnf
 
 # mailx, not RHEL 9's renamed s-nail — see defaults/main.yml.
 rhel_stig_mail_package: mailx
+
+# V-230401 — audit log directory must be 0700 or less permissive (no
+# group access), stricter than RHEL 9's 0750.
+rhel_stig_audit_log_mode: "0700"
+
+# V-244531 — home directory files must be 0750 or less permissive.
+rhel_stig_home_dir_file_mode: "0750"
+rhel_stig_home_dir_file_v_id: V-244531

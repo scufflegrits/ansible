@@ -34,6 +34,18 @@
     enabled: true
   when: not rhel_stig_in_container
 
+# RHEL 9 ships this by default; RHEL 8 doesn't — without it the
+# sshd_config.d drop-in below is silently never loaded (confirmed via
+# `sshd -T` on a real RHEL 8 host: effective config still showed the
+# stock permissive values despite the drop-in being written correctly).
+- name: Ensure sshd_config includes the drop-in directory
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "^Include\\s+/etc/ssh/sshd_config\\.d/\\*\\.conf\\s*$"
+    line: Include /etc/ssh/sshd_config.d/*.conf
+    insertbefore: BOF
+  notify: Restart sshd
+
 - name: V-257982-V-258011 - apply STIG-mandated sshd_config directives
   ansible.builtin.lineinfile:
     path: /etc/ssh/sshd_config.d/50-stig.conf

@@ -112,3 +112,32 @@
   register: rhel_stig_lib_file_group_fix
   changed_when: rhel_stig_lib_file_group_fix.stdout != ''
   when: not rhel_stig_in_container
+
+# RHEL 8/OL 8 only (rhel_stig_home_dir_file_mode is empty everywhere
+# else — see defaults/main.yml). The control's own check-content excludes
+# dotfiles/dotdirs ("files that begin with a '.' are excluded"), hence
+# -not -path '*/.*' rather than a plain recursive chmod.
+- name: Gather local account facts for the home-directory-mode sweep
+  ansible.builtin.getent:
+    database: passwd
+  when: not rhel_stig_in_container and rhel_stig_home_dir_file_mode != ''
+
+# /027 is the fixed complement of mode 0750 (any group-write or other-any
+# bit) — the only value rhel_stig_home_dir_file_mode ever takes in
+# practice; not derived from the variable since `command` does no shell
+# arithmetic.
+- name: "Enforce home directory file/dir mode - {{ rhel_stig_home_dir_file_v_id }}"
+  ansible.builtin.command: >-
+    find {{ item.value[4] }} -mindepth 1 -not -path '*/.*'
+    -perm /027
+    -print -exec chmod {{ rhel_stig_home_dir_file_mode }} {} +
+  register: rhel_stig_home_dir_file_result
+  changed_when: rhel_stig_home_dir_file_result.stdout | trim | length > 0
+  loop: "{{ ansible_facts.getent_passwd | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: >-
+    not rhel_stig_in_container and
+    rhel_stig_home_dir_file_mode != '' and
+    (item.value[1] | int) >= rhel_stig_uid_min and
+    item.value[5] not in rhel_stig_nologin_shells

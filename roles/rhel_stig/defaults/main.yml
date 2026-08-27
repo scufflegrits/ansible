@@ -38,6 +38,19 @@ rhel_stig_audit_mail_acct: root
 rhel_stig_audit_backlog_limit: 8192
 rhel_stig_audit_min_free_gb: 10
 rhel_stig_audit_log_group: root
+# RHEL 9/OL 9/Alma 9/RHEL 10 fixtext allows group access (V-258166/
+# V-258165); RHEL 8/OL 8's own control (V-230401/V-248737) is stricter —
+# 0700, no group access at all. Overridden in group_vars/os_rhel8.yml and
+# os_ol8.yml.
+rhel_stig_audit_log_mode: "0750"
+
+# filesystem/permissions.yml tunables. V-244531 (RHEL 8) / V-248640 (OL 8)
+# require non-dotfile local interactive user home directory contents to be
+# mode 0750 or less permissive — no equivalent control exists on RHEL 9/OL
+# 9/Alma 9/RHEL 10. Empty string means "not applicable"; overridden in
+# group_vars/os_rhel8.yml and os_ol8.yml.
+rhel_stig_home_dir_file_mode: ""
+rhel_stig_home_dir_file_v_id: ""
 
 # auth_pam.yml tunables — password aging enforced on EXISTING accounts via
 # chage (account_mgmt.yml, V-258042/V-258105). rhel_stig_pass_min_days also
