@@ -1,0 +1,56 @@
+---
+# Fleet maintenance playbook — refreshes the dnf cache and upgrades every
+# package, including a kernel upgrade, to the latest available version.
+# Independent of the rhel_stig role: this is package hygiene, not a STIG
+# control.
+- name: Update dnf cache and upgrade all packages
+  hosts: "{{ target | default('all') }}"
+  become: true
+
+  tasks:
+    - name: Check audit backlog before a disruptive run
+      ansible.builtin.import_tasks: ../tasks/audit-backlog-check.yml
+      tags: always
+
+    # Retries ride out a transient mirror/network blip rather than failing
+    # the whole host on one bad fetch; a real outage (repo down, DNS dead)
+    # still fails after 3 attempts.
+    - name: Upgrade all packages to the latest version # noqa package-latest
+      ansible.builtin.dnf:
+        name: "*"
+        state: latest
+        update_cache: true
+      register: rhel_stig_dnf_upgrade_result
+      until: rhel_stig_dnf_upgrade_result is succeeded
+      retries: 3
+      delay: 10
+
+    - name: Remove packages no longer required
+      ansible.builtin.dnf:
+        autoremove: true
+
+    # needs-restarting (dnf-utils) is the RHEL-family equivalent of
+    # Debian's /var/run/reboot-required marker file - no such file exists
+    # here, this is the actual mechanism dnf/rpm expose for the question.
+    - name: Install dnf-utils for the reboot-required check below
+      ansible.builtin.dnf:
+        name: dnf-utils
+        state: present
+
+    - name: Check whether a reboot is required
+      ansible.builtin.command: needs-restarting -r
+      register: rhel_stig_dnf_upgrade_reboot_required
+      changed_when: false
+      failed_when: false
+
+    # Not automated - a kernel/library upgrade can restart services or
+    # drop the current session; rebooting a host unattended is a decision
+    # for a human, not this playbook. reboot.yml is the deliberate
+    # companion that actually does it.
+    - name: Warn if a reboot is required
+      ansible.builtin.debug:
+        msg: >-
+          A reboot is required to complete updates on this host (kernel or
+          core library upgrade). Not rebooting automatically - run
+          reboot.yml when ready.
+      when: rhel_stig_dnf_upgrade_reboot_required.rc == 1

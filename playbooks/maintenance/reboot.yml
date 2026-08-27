@@ -1,0 +1,86 @@
+---
+# Fleet maintenance playbook - reboots hosts that need it, one at a time.
+# The deliberate companion to dnf-upgrade.yml, which only WARNS when a
+# reboot is required (kernel/core-library upgrade) and never reboots on
+# its own. Independent of the rhel_stig role - this is an operational
+# verb, not a STIG control, though several rhel_stig controls (FIPS
+# crypto policy, SELinux relabeling, kernel boot params) also only take
+# full effect after a reboot - see ssh.yml's crypto-policy comment.
+#
+# By default only hosts where `needs-restarting -r` reports one are
+# rebooted; every other host is reported and skipped. Override with
+# -e reboot_force=true to reboot the targeted hosts regardless (e.g. to
+# cycle a host after a rhel_stig change that doesn't set that flag).
+#
+# Safety design:
+#   - serial: 1 reboots one host at a time so a fleet-wide run never takes
+#     every host down at once. -e reboot_batch=N trades this away - capped
+#     at 5 below so a fat-fingered value can't silently reboot dozens of
+#     hosts at once.
+#   - max_fail_percentage: 0 halts the entire run the moment any host
+#     fails to come back within reboot_timeout - if one host doesn't
+#     return, the next is never touched.
+#   - Always pair with --limit on a real fleet. Nothing enforces --limit
+#     itself, so "Confirm the scope of this reboot" echoes back exactly
+#     which/how-many hosts are about to be touched and waits for Enter
+#     before the first batch runs. -e reboot_confirm=true bypasses it for
+#     scripted/unattended use.
+- name: Reboot hosts that require it
+  hosts: "{{ target | default('all') }}"
+  become: true
+  gather_facts: false
+  # Pinned explicitly (already the implicit default): the confirmation
+  # pre_task below relies on run_once + delegate_to: localhost broadcasting
+  # a single evaluation to every host in the current batch, which is only
+  # guaranteed under linear.
+  strategy: linear
+  serial: "{{ reboot_batch | default(1) }}"
+  max_fail_percentage: 0
+
+  vars:
+    reboot_force: false
+
+  pre_tasks:
+    # NOT run_once + delegate_to: localhost - reboot_batch is a single
+    # play-level value (same on every host), so every host in an
+    # oversized batch must independently hit this assert and fail
+    # together, rather than only the one designated host recording the
+    # failure while the rest proceed straight to the reboot task.
+    - name: Abort if reboot_batch is set unreasonably high
+      ansible.builtin.assert:
+        that: (reboot_batch | default(1) | int) <= 5
+        fail_msg: >-
+          reboot_batch={{ reboot_batch | default(1) }} is above the safety
+          cap of 5. serial: N reboots N hosts together within a batch -
+          max_fail_percentage: 0 only stops the NEXT batch after a
+          failure, it does not keep this many hosts from going down
+          together in the batch already running.
+
+    - name: Confirm the scope of this reboot before touching any host  # noqa: run-once[task] — this play always uses the default linear strategy, never free
+      ansible.builtin.pause:
+        prompt: |-
+          About to reboot {{ ansible_play_hosts_all | length }} host(s):
+            {{ ansible_play_hosts_all | join(', ') }}
+          Press Enter to continue, or Ctrl-C then A to abort.
+      run_once: true
+      delegate_to: localhost
+      when: reboot_confirm is not defined
+
+  tasks:
+    - name: Check whether a reboot is required
+      ansible.builtin.command: needs-restarting -r
+      register: rhel_stig_reboot_required
+      changed_when: false
+      failed_when: false
+
+    - name: Reboot and wait for the host to come back
+      ansible.builtin.reboot:
+        msg: Reboot initiated by Ansible (reboot.yml) to complete pending updates
+        reboot_timeout: "{{ reboot_timeout | default(600) }}"
+        post_reboot_delay: "{{ reboot_post_delay | default(15) }}"
+      when: (rhel_stig_reboot_required.rc == 1) or (reboot_force | bool)
+
+    - name: Report hosts that did not need a reboot
+      ansible.builtin.debug:
+        msg: No reboot required on this host - skipped.
+      when: not ((rhel_stig_reboot_required.rc == 1) or (reboot_force | bool))
