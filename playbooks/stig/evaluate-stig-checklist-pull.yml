@@ -1,21 +1,17 @@
 ---
 # Pulls Evaluate-STIG .cklb results back to the controller. Defaults to
-# the latest file per STIG product per host (a host can legitimately
-# have multiple products scanned — e.g. RHEL9 + Firefox — real data on
-# disk already shows this); -e evaluate_stig_pull_all=true fetches
-# everything instead.
+# the latest file per STIG product per host (a host can have multiple
+# products scanned, e.g. RHEL9 + Firefox); -e evaluate_stig_pull_all=true
+# fetches everything instead.
 #
 # Loads roles/evaluate_stig's defaults via vars_files (not `roles:`) —
 # only needs its path variables, not its stage/scan/fetch tasks.
 #
-# Ranking (which file is "latest" per product) is delegated to
-# tools/scripts/checklist_diff.py --rank-latest rather than reimplemented
-# in Jinja — this repo has no filter-plugin infrastructure, and a
-# set_fact/regex_search chain to group-by-product-then-max-by-timestamp
-# would be fragile. Full remote paths are piped in and returned verbatim
-# (the script's own filename regex tolerates a leading directory
-# component fine — confirmed against real data), so no separate
-# basename-to-path remapping is needed here.
+# Ranking is delegated to tools/scripts/checklist_diff.py --rank-latest
+# rather than reimplemented in Jinja — this repo has no filter-plugin
+# infrastructure. Full remote paths are piped in and returned verbatim
+# (the script's filename regex tolerates a leading directory component),
+# so no basename-to-path remapping is needed here.
 - name: Pull Evaluate-STIG checklist results back to the controller
   hosts: "{{ target | default('all') }}"
   become: true
@@ -58,16 +54,12 @@
       become: false
       register: evaluate_stig_pull_existing_local
 
+    # set_fact, not a block-level `vars:` lookup('pipe', ...) — that form
+    # re-executes the `date` subprocess on every template evaluation
+    # (every task, every loop iteration), so the directory `mv` computes
+    # below would never match the one `mkdir` actually created. A fact
+    # is templated once and stays stable for the rest of the play.
     - name: Determine a stable archive-directory timestamp
-      # set_fact, not a block-level `vars:` lookup('pipe', ...) — that
-      # form re-executes the `date` subprocess on every template
-      # evaluation (every task, every loop iteration), so the directory
-      # `mv` computes below would never match the one `mkdir` actually
-      # created. A fact is templated once and stays stable for the rest
-      # of the play. Confirmed this was a real bug, not a hypothetical:
-      # first attempt failed every single `mv` with "Not a directory"
-      # since each iteration's destination was a freshly-recomputed,
-      # never-created path.
       ansible.builtin.set_fact:
         evaluate_stig_pull_archive_dir: "{{ evaluate_stig_local_results_dir }}/99_Archive/{{ lookup('pipe', 'date +%Y%m%dT%H%M%S') }}"
       when: (evaluate_stig_pull_existing_local.files | length) > 0

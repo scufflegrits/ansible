@@ -2,13 +2,10 @@
 # Diffs fetched Evaluate-STIG checklist results across hosts — pure
 # localhost play, touches no target. Loads roles/evaluate_stig's defaults
 # via vars_files (not `roles:`) since this only needs its path variables,
-# not its stage/scan/fetch tasks — confirmed vars_files resolves the same
-# playbook_dir-relative paths correctly without invoking the role.
+# not its stage/scan/fetch tasks.
 #
 # The actual ranking/diffing logic lives in tools/scripts/checklist_diff.py
-# (see its own docstring for why: filename-timestamp ranking, host
-# identity from directory name not file content) — this playbook is a
-# thin wrapper, not a reimplementation.
+# (see its own docstring) — this playbook is a thin wrapper.
 - name: Diff Evaluate-STIG checklist results across hosts
   hosts: localhost
   connection: local

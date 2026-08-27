@@ -55,16 +55,14 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-# <HOSTTAG>_<Product>_<Version>_<YYYYMMDD-HHMMSS>.<ext> — confirmed against
-# every real .cklb file on disk in this project (e.g.
-# RHEL9_RHEL9_V2R9_20260815-221913.cklb, LOCALHOST_Firefox_V6R8_20260816-154738.cklb).
-# HOSTTAG is deliberately unused (see "Host identity" above) — captured only
-# so the regex stays anchored to the real four-segment shape instead of
-# accidentally matching something shorter. Being greedy-but-backtracking,
-# hosttag also happily absorbs a leading directory path with no separate
-# handling needed (e.g. "/tmp/evaluate-stig-results/RHEL9" matches
-# hosttag just as well as "RHEL9" alone) — confirmed against real
-# find-style full paths, not just bare filenames.
+# <HOSTTAG>_<Product>_<Version>_<YYYYMMDD-HHMMSS>.<ext>, e.g.
+# RHEL9_RHEL9_V2R9_20260815-221913.cklb,
+# LOCALHOST_Firefox_V6R8_20260816-154738.cklb. HOSTTAG is unused (see
+# "Host identity" above) — captured only to anchor the regex to the real
+# four-segment shape. Being greedy-but-backtracking, it also absorbs a
+# leading directory path fine (e.g. "/tmp/evaluate-stig-results/RHEL9"
+# matches hosttag just as well as "RHEL9" alone), so full `find`-style
+# paths work as input too, not just bare filenames.
 FILENAME_RE = re.compile(
     r"^(?P<hosttag>[^_]+)_(?P<product>[^_]+)_(?P<version>[^_]+)_"
     r"(?P<timestamp>\d{8}-\d{6})\.\w+$"
