@@ -1,5 +1,5 @@
 ---
-# Installs pwsh from the vendored RPM (tools/powershell-7.6.5-1.rh.x86_64.rpm)
+# Installs pwsh from the vendored RPM (tools/rpm/powershell-7.6.5-1.rh.x86_64.rpm)
 # — Evaluate-STIG's bash wrapper shells out to pwsh locally on whatever
 # host is being scanned, so this must run against the scan target itself,
 # not just the controller.

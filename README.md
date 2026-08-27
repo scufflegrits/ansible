@@ -198,7 +198,7 @@ sudo ./Evaluate-STIG_Bash.sh --Output CKLB --OutputPath /tmp/evaluate-stig-resul
 
 **Automated invocation**: `playbooks/maintenance/install-powershell.yml` (`roles/pwsh`)
 installs PowerShell from a vendored RPM
-(`tools/powershell-7.6.5-1.rh.x86_64.rpm`) on the target;
+(`tools/rpm/powershell-7.6.5-1.rh.x86_64.rpm`) on the target;
 `playbooks/stig/evaluate-stig.yml` (`roles/evaluate_stig`) stages the tool,
 runs the scan with the right `--SelectSTIG`/`--ForceSTIG` for that host's
 OS (`roles/evaluate_stig/vars/select_stig_map.yml`), and fetches CKLB

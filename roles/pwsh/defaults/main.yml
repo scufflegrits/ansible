@@ -3,7 +3,7 @@
 # run time — Microsoft's official build is checked into tools/ directly,
 # same "vendor it, don't fetch it live" convention as tools/stig/ and
 # tools/Evaluate-STIG/.
-pwsh_rpm_local_path: "{{ playbook_dir }}/../tools/powershell-7.6.5-1.rh.x86_64.rpm"
+pwsh_rpm_local_path: "{{ playbook_dir }}/../../tools/rpm/powershell-7.6.5-1.rh.x86_64.rpm"
 
 # Staging path on the target while dnf installs it.
 pwsh_rpm_remote_path: "/tmp/{{ pwsh_rpm_local_path | basename }}"

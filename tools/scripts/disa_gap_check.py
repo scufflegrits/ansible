@@ -41,7 +41,7 @@ TODO-DISA-RHEL8.md's methodology section — this tool narrows where to
 look, it doesn't replace looking.
 
 Usage:
-    tools/disa_gap_check.py \\
+    tools/scripts/disa_gap_check.py \\
         --package tools/stig/<pkg>/roles/<name>/tasks/main.yml \\
         --manual tools/stig/<manual>.xml \\
         --role-dir roles/rhel_stig

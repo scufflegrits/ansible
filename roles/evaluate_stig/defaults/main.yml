@@ -1,7 +1,7 @@
 ---
 # Controller-side path to the vendored, already-unpacked Evaluate-STIG
 # tool (committed to git, not downloaded per run).
-evaluate_stig_local_root: "{{ playbook_dir }}/../tools/Evaluate-STIG/Evaluate-STIG_1.2607.0/Evaluate-STIG"
+evaluate_stig_local_root: "{{ playbook_dir }}/../../tools/Evaluate-STIG/Evaluate-STIG_1.2607.0/Evaluate-STIG"
 
 # Persistent staging path on the target — not /tmp, since the tool itself
 # is a real installed asset for repeat scans, not a one-shot temp payload.
@@ -11,7 +11,7 @@ evaluate_stig_remote_root: /opt/evaluate-stig
 evaluate_stig_remote_output_dir: /tmp/evaluate-stig-results
 
 # Where fetched results land on the controller, one directory per target.
-evaluate_stig_local_results_dir: "{{ playbook_dir }}/../evaluate-stig-results/{{ inventory_hostname }}"
+evaluate_stig_local_results_dir: "{{ playbook_dir }}/../../evaluate-stig-results/{{ inventory_hostname }}"
 
 evaluate_stig_output_format: CKLB
 

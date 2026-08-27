@@ -15,7 +15,7 @@ elsewhere. Run this after any such edit instead of manually re-reading the
 whole document.
 
 Usage:
-    tools/check_anchors.py path/to/file.md [more.md ...]
+    tools/scripts/check_anchors.py path/to/file.md [more.md ...]
 
 Exits 1 if any file has a broken anchor or couldn't be read, 0 otherwise.
 
