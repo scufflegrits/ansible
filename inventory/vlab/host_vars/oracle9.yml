@@ -12,8 +12,17 @@ screen_lock_enabled: true
 # this isn't the Alma situation (no native module at all). The
 # coordinator explicitly asked for this host to be scanned with
 # --ForceSTIG RHEL9 anyway for this pass, and roles/evaluate_stig/tasks/main.yml's existing fallback (`evaluate_stig_select == ''` ->
-# `--ForceSTIG RHEL9`) already does exactly that once evaluate_stig_select
-# is empty — no role code change needed, just override the one input
-# that decides it, host-scoped so this isn't a claim that OL9 lacks a
-# native module generally.
+# now `--SelectSTIG RHEL9 --ForceSTIG RHEL9`, see that file's own
+# comment) already does exactly that once evaluate_stig_select is empty —
+# no role code change needed, just override the one input that decides
+# it, host-scoped so this isn't a claim that OL9 lacks a native module
+# generally.
+#
+# Real consequence of the role's --SelectSTIG+--ForceSTIG pairing (added
+# to make AIDE skippable — see that file's comment): this host's own
+# native Oracle9 scan and its auto-detected Firefox scan no longer run
+# through this default evaluate-stig.yml invocation — only RHEL9 does.
+# A deliberate tradeoff, not a regression to fix; run a separate scan
+# with an explicit --SelectSTIG list if Oracle9/Firefox coverage is
+# needed again.
 evaluate_stig_select: ""

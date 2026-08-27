@@ -81,23 +81,39 @@
 # opts back in. `| bool` matters: a CLI `-e ...=true` arrives as the
 # *string* "true", which needs the filter to compare correctly.
 #
-# --ExcludeVuln can only be applied with --SelectSTIG, not --ForceSTIG —
-# confirmed directly in Evaluate-STIG.ps1: ExcludeVuln is a dynamic
-# parameter registered only `If ($SelectSTIG) {...}`; the --ForceSTIG
-# code path has no equivalent per-vuln exclusion anywhere in the script.
-# A real --ForceSTIG run (Alma's default, or any host_vars override like
-# oracle9.yml's evaluate_stig_select: "") hit exactly this: "A parameter
-# cannot be found that matches parameter name 'ExcludeVuln'" — rc=0 but
-# no output produced, caught by the new-output assert below, not a
-# silent failure. AIDE cannot be skipped this way on a --ForceSTIG scan
-# with this tool version; accept the longer runtime there rather than
-# fail the whole scan over an unavailable flag.
+# --ExcludeVuln can only be applied with --SelectSTIG, not --ForceSTIG
+# alone — confirmed directly in Evaluate-STIG.ps1: ExcludeVuln is a
+# dynamic parameter registered only `If ($SelectSTIG) {...}`. A first
+# attempt at `--ForceSTIG RHEL9` alone (no --SelectSTIG) hit exactly
+# this: "A parameter cannot be found that matches parameter name
+# 'ExcludeVuln'" — rc=0 but no output produced, caught by the
+# new-output assert below, not a silent failure. Fix, confirmed against
+# the script's own scan-selection logic (an `ElseIf ($Node.Shortname
+# -notin $ForceSTIG)` check specifically for STIGs requested via
+# --SelectSTIG): --SelectSTIG and --ForceSTIG are meant to be passed
+# together with the SAME product name, not used as either/or
+# alternatives — --SelectSTIG selects just that product, --ForceSTIG
+# overrides the "is this actually applicable to this OS" check, and
+# --SelectSTIG being present is what makes $SelectSTIG truthy so
+# ExcludeVuln gets registered either way.
+#
+# Real tradeoff, decided deliberately, not a side effect to "fix" later:
+# `--SelectSTIG RHEL9 --ForceSTIG RHEL9` together also narrows the scan
+# to *only* RHEL9 — a bare `--ForceSTIG RHEL9` (no --SelectSTIG) instead
+# scans every applicable product (a native module plus whatever else
+# auto-detects, e.g. Firefox) *and* adds RHEL9 alongside. Confirmed
+# against a real host (oracle9, which has its own native Oracle9
+# module): the bare-ForceSTIG form produced 3 checklists (Oracle9,
+# RHEL9, Firefox) per run; the paired SelectSTIG+ForceSTIG form produces
+# only RHEL9's. Chosen anyway — AIDE-skip capability on this path
+# matters more here than the forced host's other auto-detected products
+# also getting scanned through this same invocation.
 - name: Build the Evaluate-STIG command-line arguments
   ansible.builtin.set_fact:
     evaluate_stig_cli_args: >-
       {{ (['--SelectSTIG', evaluate_stig_select] if evaluate_stig_select != ''
-          else ['--ForceSTIG', 'RHEL9'])
-         + ([] if (evaluate_stig_include_aide | bool) or evaluate_stig_select == ''
+          else ['--SelectSTIG', 'RHEL9', '--ForceSTIG', 'RHEL9'])
+         + ([] if (evaluate_stig_include_aide | bool)
             else ['--ExcludeVuln', 'V-258135']) }}
 
 - name: Assert the vendored Evaluate-STIG zip exists on the controller
