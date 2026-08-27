@@ -52,15 +52,29 @@ rhel_stig_audit_log_mode: "0750"
 rhel_stig_home_dir_file_mode: ""
 rhel_stig_home_dir_file_v_id: ""
 
-# ssh.yml tunables. RHEL 9/OL 9/Alma 9/RHEL 10's Evaluate-STIG modules
-# correctly resolve the sshd_config.d/*.conf drop-in via `Include`
-# (confirmed: real scans mark the drop-in-based directives
-# not_a_finding). RHEL 8/OL 8's modules don't - confirmed on a real rhel8
-# host: `sshd -T` showed the drop-in's values fully in effect, but two
-# separate fresh scans still marked those same controls open. Overridden
-# to /etc/ssh/sshd_config directly in group_vars/os_rhel8.yml and
-# os_ol8.yml so the scanner's own check passes there too.
-rhel_stig_sshd_config_path: /etc/ssh/sshd_config.d/50-stig.conf
+# ssh.yml tunables. RHEL 9's Evaluate-STIG module correctly resolves the
+# sshd_config.d/*.conf drop-in via `Include` (confirmed: real scans mark
+# the drop-in-based directives not_a_finding). RHEL 8/OL 8's modules
+# don't - confirmed on a real rhel8 host: `sshd -T` showed the drop-in's
+# values fully in effect, but two separate fresh scans still marked those
+# same controls open. Overridden to /etc/ssh/sshd_config directly in
+# group_vars/os_rhel8.yml and os_ol8.yml so the scanner's own check
+# passes there too. OL 9/Alma 9/RHEL 10 not yet cross-checked against a
+# real scan the way RHEL 8/9 have been - don't assume "correctly
+# resolves" carries over untested.
+#
+# 00- (not 50-) prefix: sshd's `Include` glob is first-match-wins per
+# directive, processed in sorted filename order. RHEL 10's stock image
+# ships two lower/equal-sorting drop-ins that collide with STIG values -
+# `01-permitrootlogin.conf` (Anaconda-installer-generated, not owned by
+# any package, `PermitRootLogin yes`) and `50-redhat.conf` (package
+# default, `GSSAPIAuthentication yes` + `X11Forwarding yes` - "50-redhat"
+# sorts before "50-stig" alphabetically). Confirmed live on rhel10: a
+# `50-stig.conf` drop-in with the correct `no` values was silently
+# overridden by both - `sshd -T` still reported `yes` for all three.
+# `00-` sorts before every prefix above, so the STIG drop-in wins
+# regardless of what else RHEL ships or installs later.
+rhel_stig_sshd_config_path: /etc/ssh/sshd_config.d/00-stig.conf
 
 # auth_pam.yml tunables — password aging enforced on EXISTING accounts via
 # chage (account_mgmt.yml, V-258042/V-258105). rhel_stig_pass_min_days also

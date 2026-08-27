@@ -199,9 +199,20 @@ rhel_stig_required_packages:
     stig_id: RHEL-09-215010
     name: subscription-manager
     os: [alma, ol8, rhel8, rhel9, rhel10]
+  # openssl-pkcs11 doesn't exist on RHEL 10 — OpenSSL 3.x there dropped the
+  # engine API it was built on in favor of providers. Confirmed via a real
+  # rhel10 apply ("No package openssl-pkcs11 available."), and RHEL 10's
+  # own STIG manual carries this as a genuinely distinct control
+  # (V-281005/RHEL-10-200730) requiring pkcs11-provider instead, not just
+  # a renamed package for the same V-ID.
   - v_id: V-257838
     stig_id: RHEL-09-215075
     name: openssl-pkcs11
+    os: [alma, ol8, ol9, rhel8, rhel9]
+  - v_id: V-281005
+    stig_id: RHEL-10-200730
+    name: pkcs11-provider
+    os: [rhel10]
   - v_id: V-257839
     stig_id: RHEL-09-215080
     name: gnutls-utils

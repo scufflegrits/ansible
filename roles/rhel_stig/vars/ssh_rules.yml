@@ -7,10 +7,13 @@
 # there's nothing here sourced from defaults/main.yml instead.
 #
 # Rendered by tasks/ssh.yml via a looped lineinfile into
-# /etc/ssh/sshd_config.d/50-stig.conf — a drop-in, not a rewrite of the
-# package-owned /etc/ssh/sshd_config. RHEL 9's stock sshd_config
-# `Include /etc/ssh/sshd_config.d/*.conf`s before its own directives, so
-# drop-in settings win over the packaged defaults.
+# /etc/ssh/sshd_config.d/00-stig.conf (rhel_stig_sshd_config_path) — a
+# drop-in, not a rewrite of the package-owned /etc/ssh/sshd_config. RHEL
+# 9's stock sshd_config `Include /etc/ssh/sshd_config.d/*.conf`s before
+# its own directives, so drop-in settings win over the packaged defaults
+# — the `00-` prefix specifically also beats other drop-ins RHEL itself
+# or Anaconda ships in that directory; see the comment on
+# rhel_stig_sshd_config_path in defaults/main.yml.
 
 rhel_stig_sshd_settings:
   - v_id: V-257982

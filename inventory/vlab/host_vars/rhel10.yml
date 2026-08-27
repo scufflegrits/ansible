@@ -1,0 +1,18 @@
+---
+# rhel10 sits on a genuinely separate subnet (192.168.2.0/24) from the rest
+# of env_vlab's real hosts (10.31.31.0/24) — see inventory.ini. env_vlab.yml's
+# syslog_server (10.31.31.254) is confirmed 100% unreachable from rhel10 (no
+# route, not a down/flaky host — 2 pings, 100% loss). audisp-remote's
+# au-remote plugin has network_failure_action = stop, so a misdirected
+# remote_server doesn't just fail quietly: it halts the local audit event
+# pipeline and backs up the kernel audit queue, causing the exact
+# intermittent "Timeout waiting for privilege escalation prompt" become
+# failures already root-caused once this session for rhel9 (unreachable log
+# server -> plugin queue fills -> kernel audit backlog -> stalled execs) —
+# same failure mode, different cause (wrong subnet, not a down host).
+#
+# 192.168.2.254 is a real log server on rhel10's own subnet (confirmed
+# reachable, <1ms RTT, directly connected). Overriding here rather than
+# changing env_vlab.yml's default, which is correct for every other real
+# vlab host.
+syslog_server: "192.168.2.254"

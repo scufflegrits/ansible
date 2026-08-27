@@ -52,6 +52,27 @@
     - system-auth
     - password-auth
 
+# RHEL 9/10's authselect-generated profile puts an explicit `yescrypt`
+# hashing-scheme argument on this line by default. `args_present` below
+# only adds `sha512` alongside it rather than replacing it, and pam_unix.so
+# resolves to `yescrypt` when both are present — confirmed live on rhel10:
+# a fresh `passwd` after the args_present task still produced a `$y$`
+# (yescrypt) hash, not `$6$` (sha512), leaving V-258231 unremediated even
+# though this task reported no error. RHEL 8/9 base images never carried
+# this token, so the conflict never surfaced there.
+- name: V-258099/V-258100/V-258233 - remove conflicting default hashing-scheme arg from pam_unix.so in {{ item }}
+  community.general.pamd:
+    name: "{{ item }}"
+    type: password
+    control: sufficient
+    module_path: pam_unix.so
+    state: args_absent
+    module_arguments:
+      - yescrypt
+  loop:
+    - system-auth
+    - password-auth
+
 - name: V-258099/V-258100/V-258233 - set pam_unix.so hashing rounds in {{ item }}
   community.general.pamd:
     name: "{{ item }}"

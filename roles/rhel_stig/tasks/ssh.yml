@@ -52,9 +52,9 @@
 # with) the values now written directly into sshd_config below.
 - name: Remove the orphaned sshd_config.d drop-in where it's no longer used
   ansible.builtin.file:
-    path: /etc/ssh/sshd_config.d/50-stig.conf
+    path: /etc/ssh/sshd_config.d/00-stig.conf
     state: absent
-  when: rhel_stig_sshd_config_path != '/etc/ssh/sshd_config.d/50-stig.conf'
+  when: rhel_stig_sshd_config_path != '/etc/ssh/sshd_config.d/00-stig.conf'
   notify: Restart sshd
 
 # No \s* between "#?" and the key: RHEL 8's stock sshd_config ends with a
@@ -173,32 +173,41 @@
     rhel_stig_crypto_policy_check.stdout | default('') != 'FIPS'
   changed_when: true
 
-# V-258230 is a genuinely distinct control from the crypto-policy switch
-# above: `update-crypto-policies --set FIPS` only restricts userspace
-# crypto library behavior (confirmed against a real host 2026-08-16 —
-# `fips-mode-setup --check` reported "Inconsistent state detected: crypto
-# policy is FIPS, but FIPS mode is not enabled" even after that policy had
-# been active across a reboot). True FIPS mode is the kernel boot
-# parameter (fips=1) plus a dracut-regenerated initramfs with FIPS
-# self-test hooks, set up by fips-mode-setup --enable — and, per this
-# control's own fixtext, is explicitly NOT guaranteed to be a complete
-# remediation when applied post-install rather than at "fips=1" install
-# time ("If this check fails on an installed system, it is a permanent
-# finding until the system is reinstalled"). Attempted anyway since the
-# mechanism does produce the correct technical end state
-# (/proc/sys/crypto/fips_enabled=1) on a reboot — same
-# "big blast radius, requires a reboot this role won't automate" category
-# as the crypto-policy switch above.
+# V-258230 (RHEL 9's ID for this control; RHEL 10's is V-281009 — see
+# docs/waiver/rhel10/V-281009.md) is a genuinely distinct control from the
+# crypto-policy switch above: `update-crypto-policies --set FIPS` only
+# restricts userspace crypto library behavior (confirmed against a real
+# host 2026-08-16 — `fips-mode-setup --check` reported "Inconsistent state
+# detected: crypto policy is FIPS, but FIPS mode is not enabled" even
+# after that policy had been active across a reboot). True FIPS mode is
+# the kernel boot parameter (fips=1) plus a dracut-regenerated initramfs
+# with FIPS self-test hooks, set up by fips-mode-setup --enable — and, per
+# this control's own fixtext, is explicitly NOT guaranteed to be a
+# complete remediation when applied post-install rather than at "fips=1"
+# install time ("If this check fails on an installed system, it is a
+# permanent finding until the system is reinstalled"). Attempted anyway on
+# RHEL 8/9 since the mechanism does produce the correct technical end
+# state (/proc/sys/crypto/fips_enabled=1) on a reboot — same "big blast
+# radius, requires a reboot this role won't automate" category as the
+# crypto-policy switch above.
+#
+# RHEL 10 excluded entirely: `fips-mode-setup` was removed from
+# crypto-policies-scripts (confirmed live on rhel10 — the binary doesn't
+# exist, `dnf provides */fips-mode-setup` finds nothing in any enabled
+# repo), and RHEL 10's own STIG fixtext for V-281009 is blunter than RHEL
+# 9's — "Red Hat 10 does not support switching to strict FIPS mode after
+# installation" — no post-install remediation path exists at all, not
+# even a partial one. See the waiver.
 - name: V-258230 - check current FIPS mode state
   ansible.builtin.command: fips-mode-setup --check
   register: rhel_stig_fips_mode_check
   changed_when: false
   failed_when: false
-  when: not rhel_stig_in_container
+  when: not rhel_stig_in_container and os_stig_id != 'rhel10'
 
 - name: V-258230 - enable FIPS mode (kernel boot parameter + initramfs)
   ansible.builtin.command: fips-mode-setup --enable
   when: >-
-    not rhel_stig_in_container and
+    not rhel_stig_in_container and os_stig_id != 'rhel10' and
     rhel_stig_fips_mode_check.rc != 0
   changed_when: true
