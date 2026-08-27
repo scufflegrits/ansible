@@ -8,11 +8,9 @@
 # Source: tools/stig/U_RHEL_9_STIG_V2R9_Manual-xccdf.xml — validated
 # against RHEL 9 only so far.
 #
-# ntp_servers (inventory/*/group_vars/env_*.yml) already exists as a
-# placeholder for a future "configure specific NTP server pool" control,
-# but none of the V-IDs in this bucket actually require one — only
-# package/service presence and disabling server/network-management mode.
-# Left unconsumed here rather than scope-creeping into it.
+# ntp_servers (inventory/*/group_vars/env_*.yml) drives V-257945 below
+# when populated; still an empty per-env placeholder for the production
+# environments.
 
 - name: V-257943 - install chrony
   ansible.builtin.package:
@@ -34,14 +32,38 @@
   failed_when: false
 
 # V-257945 wants "maxpoll 16" on the NTP source line so internal clocks
-# get compared at least every ~24h. Deliberately appends to whichever
-# source line already exists (stock installs ship a distro `pool` line;
-# `ntp_servers` — inventory/vlab/group_vars/env_vlab.yml — is still an
-# empty per-env placeholder per that file's own comment, so there's no
-# real site server to switch to yet) rather than replacing the source
-# itself, since maxpoll is a pure polling-interval hardening value with
-# no site-specific dependency, unlike the server address.
-- name: V-257945 - securely compare internal clocks at least every 24 hours
+# get compared at least every ~24h. When ntp_servers has real values,
+# the stock distro line is replaced with real site servers (each with
+# maxpoll 16); otherwise maxpoll is appended to whichever line already
+# exists, since maxpoll alone has no site-specific dependency.
+# stdout_lines length check (rather than just a non-empty stdout check)
+# keeps this a clean one-shot: once the stock line is gone and replaced
+# by the loop below, subsequent runs see 3 matching `server` lines
+# instead of 1 and correctly leave this a no-op.
+- name: Remove the stock server/pool line when real NTP servers are configured
+  ansible.builtin.lineinfile:
+    path: /etc/chrony.conf
+    regexp: "^{{ rhel_stig_chrony_source_line.stdout | regex_escape }}$"
+    state: absent
+  when: >-
+    (ntp_servers | default([]) | length) > 0 and
+    (rhel_stig_chrony_source_line.stdout_lines | default([]) | length) == 1
+  notify: Restart chronyd
+
+- name: V-257945 - configure real NTP servers with a secure comparison interval
+  ansible.builtin.lineinfile:
+    path: /etc/chrony.conf
+    regexp: "^server\\s+{{ item }}\\s"
+    line: "server {{ item }} iburst maxpoll 16"
+    insertbefore: BOF
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ ntp_servers | default([]) }}"
+  when: (ntp_servers | default([]) | length) > 0
+  notify: Restart chronyd
+
+- name: V-257945 - securely compare internal clocks at least every 24 hours (no real NTP servers configured yet)
   ansible.builtin.lineinfile:
     path: /etc/chrony.conf
     regexp: "^{{ rhel_stig_chrony_source_line.stdout | regex_escape }}$"
@@ -50,6 +72,7 @@
     group: root
     mode: "0644"
   when: >-
+    (ntp_servers | default([]) | length) == 0 and
     (rhel_stig_chrony_source_line.stdout | default('')) != '' and
     'maxpoll' not in rhel_stig_chrony_source_line.stdout
   notify: Restart chronyd

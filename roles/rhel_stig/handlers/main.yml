@@ -77,6 +77,12 @@
     state: restarted
   when: not rhel_stig_in_container
 
+- name: Restart fapolicyd
+  ansible.builtin.systemd:
+    name: fapolicyd
+    state: restarted
+  when: not rhel_stig_in_container
+
 - name: Reload NetworkManager
   ansible.builtin.systemd:
     name: NetworkManager

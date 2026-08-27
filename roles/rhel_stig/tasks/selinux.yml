@@ -59,3 +59,18 @@
     enabled: true
     state: started
   when: not rhel_stig_in_container
+
+# The package's own stock rules.d ends with "allow perm=open all : all"
+# (95-allow-open.rules) — not the deny-all, permit-by-exception posture
+# V-270180 requires. Sorts after every stock rule file by filename so it
+# stays the final, deciding rule regardless of what fapolicyd ships.
+- name: V-270180 - enforce a deny-all fapolicyd policy after the allow list
+  ansible.builtin.copy:
+    dest: /etc/fapolicyd/rules.d/99-stig-deny-all.rules
+    content: |
+      deny perm=any all : all
+    owner: root
+    group: root
+    mode: "0644"
+  when: not rhel_stig_in_container
+  notify: Restart fapolicyd
