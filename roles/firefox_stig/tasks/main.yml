@@ -1,0 +1,39 @@
+---
+# DISA Mozilla Firefox STIG (V6R8, tools/stig/U_MOZ_Firefox_STIG_V6R8_Manual-xccdf.xml)
+# — remediated entirely through Firefox's Enterprise Policies mechanism,
+# one consolidated /etc/firefox/policies/policies.json (see
+# templates/policies.json.j2 for the per-V-ID breakdown).
+#
+# 33 controls total; 31 covered here. Two are deliberately excluded, no
+# policy-file remediation exists for either:
+#   V-251545 (installed version supported) — about the actual browser
+#     binary version, a package-management concern, not a policy setting.
+#   V-251550 (MIME auto-execute handlers) — per-user-profile runtime
+#     state (Firefox's Applications list), not something a system-wide
+#     policy can assess or set; a fresh profile has no custom handlers,
+#     so this is effectively self-resolving on a new install anyway.
+# Both score not_reviewed on a real scan (human judgment call), the same
+# ceiling V-257789 hits elsewhere in this repo's OS-level role.
+
+- name: Gather installed package facts
+  ansible.builtin.package_facts:
+
+- name: Skip Firefox STIG remediation on hosts without Firefox
+  ansible.builtin.meta: end_host
+  when: "'firefox' not in ansible_facts.packages"
+
+- name: Ensure the Firefox policies directory exists
+  ansible.builtin.file:
+    path: "{{ firefox_stig_policies_path | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy the Firefox STIG enterprise policy
+  ansible.builtin.template:
+    src: policies.json.j2
+    dest: "{{ firefox_stig_policies_path }}"
+    owner: root
+    group: root
+    mode: "0644"

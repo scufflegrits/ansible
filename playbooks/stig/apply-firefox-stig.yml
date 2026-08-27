@@ -1,0 +1,6 @@
+---
+- name: Apply Firefox STIG remediation
+  hosts: "{{ target | default('all') }}"
+  become: true
+  roles:
+    - firefox_stig

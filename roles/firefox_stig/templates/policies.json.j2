@@ -1,0 +1,162 @@
+{#
+  DISA Mozilla Firefox STIG (V6R8) enterprise policy, consolidated into
+  one file. Every key below is copied verbatim from that control's own
+  fix_text "Linux policies.json" section; multiple V-IDs contributing to
+  the same top-level key (EnableTrackingProtection, Preferences) are
+  merged into one object, not duplicated. Jinja comments only — none of
+  this reaches the rendered JSON, which Firefox itself parses strictly.
+#}
+{
+  "policies": {
+    {# V-251546 FFOX-00-000002 - minimum TLS version #}
+    "SSLVersionMin": "tls1.2",
+
+    {# V-251560 FFOX-00-000016 - trust the OS certificate store's roots.
+       Only half the control: the real DoD PKI root CA bundle itself
+       still needs installing into the OS trust store, which this repo
+       doesn't have yet (same root cause as the OS-level PKI waivers,
+       docs/waiver/rhel9/V-258123.md and siblings) — see
+       docs/waiver/rhel9/V-251560.md. This setting is still correct and
+       worth deploying now: once a real bundle lands in the OS store,
+       Firefox picks it up automatically with no further policy change. #}
+    "Certificates": {
+      "ImportEnterpriseRoots": true
+    },
+
+    {# V-251549 FFOX-00-000005 - no auto-update of add-ons/plugins #}
+    "ExtensionUpdate": false,
+
+    {# V-251551 FFOX-00-000007 - disable form fill assistance #}
+    "DisableFormHistory": true,
+
+    {# V-251552 FFOX-00-000008 - no password store #}
+    "PasswordManagerEnabled": false,
+
+    {# V-251553 FFOX-00-000009 - block pop-ups, lock the setting #}
+    "PopupBlocking": {
+      "Default": true,
+      "Locked": true
+    },
+
+    {# V-251557 FFOX-00-000013 - disable extension installation #}
+    "InstallAddonsPermission": {
+      "Default": false
+    },
+
+    {# V-251558 FFOX-00-000014 - no background telemetry to Mozilla #}
+    "DisableTelemetry": true,
+
+    {# V-251559 FFOX-00-000015 - disable developer tools #}
+    "DisableDeveloperTools": true,
+
+    {# V-251562 FFOX-00-000018 - prevent quickly deleting data #}
+    "DisableForgetButton": true,
+
+    {# V-251563 FFOX-00-000019 - disable private browsing #}
+    "DisablePrivateBrowsing": true,
+
+    {# V-251564 FFOX-00-000020 - disable search suggestions #}
+    "SearchSuggestEnabled": false,
+
+    {# V-251565 FFOX-00-000021 - disable autoplay #}
+    "Permissions": {
+      "Autoplay": {
+        "Default": "block-audio-video"
+      }
+    },
+
+    {# V-251566 FFOX-00-000022 - disable network prediction #}
+    "NetworkPrediction": false,
+
+    {# V-251567/V-251568 FFOX-00-000023/24 - fingerprinting + cryptomining protection #}
+    "EnableTrackingProtection": {
+      "Fingerprinting": true,
+      "Cryptomining": true
+    },
+
+    {# V-251570 FFOX-00-000026 - disable extension recommendations,
+       V-251547/V-251548/V-251554/V-251555/V-251569 - one merged
+       Preferences object #}
+    "Preferences": {
+      "security.default_personal_cert": {
+        "Value": "Ask Every Time",
+        "Status": "locked"
+      },
+      "browser.search.update": {
+        "Value": false,
+        "Status": "locked"
+      },
+      "dom.disable_window_move_resize": {
+        "Value": true,
+        "Status": "locked"
+      },
+      "dom.disable_window_flip": {
+        "Value": true,
+        "Status": "locked"
+      },
+      "browser.contentblocking.category": {
+        "Value": "strict",
+        "Status": "locked"
+      },
+      "extensions.htmlaboutaddons.recommendations.enabled": {
+        "Value": false,
+        "Status": "locked"
+      }
+    },
+
+    {# V-251571 FFOX-00-000027 - disable deprecated cipher #}
+    "DisabledCiphers": {
+      "TLS_RSA_WITH_3DES_EDE_CBC_SHA": true
+    },
+
+    {# V-251572 FFOX-00-000028 - no extension recommendations while browsing #}
+    "UserMessaging": {
+      "ExtensionRecommendations": false
+    },
+
+    {# V-251573 FFOX-00-000029 - blank New Tab page, no sponsored content #}
+    "FirefoxHome": {
+      "Search": false,
+      "TopSites": false,
+      "SponsoredTopSites": false,
+      "Pocket": false,
+      "SponsoredPocket": false,
+      "Highlights": false,
+      "Snippets": false,
+      "locked": true
+    },
+
+    {# V-251577 FFOX-00-000033 - disable DNS over HTTPS #}
+    "DNSOverHTTPS": {
+      "Enabled": false
+    },
+
+    {# V-251578 FFOX-00-000034 - disable Firefox accounts #}
+    "DisableFirefoxAccounts": true,
+
+    {# V-251580 FFOX-00-000036 - disable feedback reporting #}
+    "DisableFeedbackCommands": true,
+
+    {# V-251581 FFOX-00-000037 - disable encrypted media extensions #}
+    "EncryptedMediaExtensions": {
+      "Enabled": false,
+      "Locked": true
+    },
+
+    {# V-252881 FFOX-00-000017 - do not delete data on shutdown #}
+    "SanitizeOnShutdown": {
+      "Cache": false,
+      "Cookies": false,
+      "Downloads": false,
+      "FormData": false,
+      "History": false,
+      "Sessions": false,
+      "SiteSettings": false,
+      "OfflineApps": false,
+      "Locked": true
+    },
+
+    {# V-252909 FFOX-00-000039 - disable Firefox Studies #}
+    "DisableFirefoxStudies": true
+  }
+}

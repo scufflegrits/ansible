@@ -1,0 +1,4 @@
+---
+# Firefox reads a single system-wide policy file at this fixed path on
+# RPM-packaged builds (RHEL/Fedora/etc.) — not configurable per-install.
+firefox_stig_policies_path: /etc/firefox/policies/policies.json
