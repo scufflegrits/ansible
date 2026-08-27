@@ -1,11 +1,21 @@
 ---
-# Controller-side path to the vendored, already-unpacked Evaluate-STIG
-# tool (committed to git, not downloaded per run).
-evaluate_stig_local_root: "{{ playbook_dir }}/../../tools/Evaluate-STIG/Evaluate-STIG_1.2607.0/Evaluate-STIG"
+# Controller-side path to the vendored Evaluate-STIG zip (committed to
+# git, not downloaded per run) — staged and extracted on the target
+# itself, not copied as an already-unpacked directory tree (much less
+# data to transfer, and ansible.builtin.unarchive's checksum-based
+# idempotency check is far cheaper than per-file comparison across
+# hundreds of vendored files).
+evaluate_stig_local_zip: "{{ playbook_dir }}/../../tools/Evaluate-STIG/Evaluate-STIG_1.2607.0.zip"
 
 # Persistent staging path on the target — not /tmp, since the tool itself
 # is a real installed asset for repeat scans, not a one-shot temp payload.
 evaluate_stig_remote_root: /opt/evaluate-stig
+
+# The zip's own top-level directory is literally named "Evaluate-STIG"
+# (confirmed: `unzip -l` on the vendored zip) — this is where the actual
+# tool files land after extracting into evaluate_stig_remote_root, and
+# where AnswerFiles/, Evaluate-STIG_Bash.sh, etc. actually live.
+evaluate_stig_remote_tool_dir: "{{ evaluate_stig_remote_root }}/Evaluate-STIG"
 
 # Matches README's existing manual-invocation example verbatim.
 evaluate_stig_remote_output_dir: /tmp/evaluate-stig-results
@@ -13,7 +23,25 @@ evaluate_stig_remote_output_dir: /tmp/evaluate-stig-results
 # Where fetched results land on the controller, one directory per target.
 evaluate_stig_local_results_dir: "{{ playbook_dir }}/../../evaluate-stig-results/{{ inventory_hostname }}"
 
+# Where evaluate-stig-checklist-diff.yml writes its markdown divergence
+# report. Sibling of evaluate_stig_local_results_dir, same
+# playbook_dir-relative pattern.
+evaluate_stig_diff_reports_dir: "{{ playbook_dir }}/../../evaluate-stig-results/diff-reports"
+
+# Controller-side path to per-OS answer-file XMLs
+# (playbooks/tasks/answerfile-push.yml's source). One subdirectory holds
+# every STIG product's answer file for that OS together — Evaluate-STIG
+# matches an answer file to a STIG by the <STIGComments Name="..."> XML
+# attribute, not by filename, so a host scanning multiple products needs
+# all of them pushed at once, not one per OS.
+evaluate_stig_answerfile_src: "{{ playbook_dir }}/../../roles/evaluate_stig/files/answerfiles/{{ os_stig_id }}"
+
 evaluate_stig_output_format: CKLB
+
+# Off by default: an AIDE-included scan (V-258135's real `aide --check`
+# against the whole filesystem baseline) takes up to an hour instead of
+# a couple of minutes. Override per-run: -e evaluate_stig_include_aide=true.
+evaluate_stig_include_aide: false
 
 # Alma Linux has no native Evaluate-STIG module (see
 # vars/select_stig_map.yml's comment). Two explicit choices:

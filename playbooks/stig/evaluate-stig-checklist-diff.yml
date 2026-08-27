@@ -1,0 +1,42 @@
+---
+# Diffs fetched Evaluate-STIG checklist results across hosts — pure
+# localhost play, touches no target. Loads roles/evaluate_stig's defaults
+# via vars_files (not `roles:`) since this only needs its path variables,
+# not its stage/scan/fetch tasks — confirmed vars_files resolves the same
+# playbook_dir-relative paths correctly without invoking the role.
+#
+# The actual ranking/diffing logic lives in tools/scripts/checklist_diff.py
+# (see its own docstring for why: filename-timestamp ranking, host
+# identity from directory name not file content) — this playbook is a
+# thin wrapper, not a reimplementation.
+- name: Diff Evaluate-STIG checklist results across hosts
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  vars_files:
+    - ../../roles/evaluate_stig/defaults/main.yml
+  vars:
+    evaluate_stig_results_root: "{{ playbook_dir }}/../../evaluate-stig-results"
+    evaluate_stig_diff_output: "{{ evaluate_stig_diff_reports_dir }}/report-{{ ansible_date_time.iso8601_basic_short }}.md"
+  tasks:
+    - name: Ensure the diff-reports directory exists
+      ansible.builtin.file:
+        path: "{{ evaluate_stig_diff_reports_dir }}"
+        state: directory
+        owner: "{{ ansible_user_id }}"
+        mode: "0750"
+
+    - name: Run the checklist diff
+      ansible.builtin.command:
+        argv:
+          - "{{ playbook_dir }}/../../tools/scripts/checklist_diff.py"
+          - --root
+          - "{{ evaluate_stig_results_root }}"
+          - --output
+          - "{{ evaluate_stig_diff_output }}"
+      register: evaluate_stig_diff_result
+      changed_when: false
+
+    - name: Report where the diff report landed
+      ansible.builtin.debug:
+        msg: "{{ evaluate_stig_diff_result.stdout }}"

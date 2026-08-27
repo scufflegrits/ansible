@@ -71,26 +71,49 @@
       ansible.builtin.meta: end_host
       when: evaluate_stig_alma_mode == 'manual_only'
 
+# V-258135/RHEL-09-651015's automated check runs a real `aide --check`
+# against the whole filesystem baseline — confirmed by reading its
+# check-content directly (the only RHEL 9 control whose check text
+# invokes `aide --check`) — which is what makes an AIDE-included scan
+# take up to an hour instead of a couple of minutes (same tradeoff
+# ansible-debian's sibling playbook makes for its own OS's equivalent
+# control). Excluded by default; `-e evaluate_stig_include_aide=true`
+# opts back in. `| bool` matters: a CLI `-e ...=true` arrives as the
+# *string* "true", which needs the filter to compare correctly.
+#
+# --ExcludeVuln can only be applied with --SelectSTIG, not --ForceSTIG —
+# confirmed directly in Evaluate-STIG.ps1: ExcludeVuln is a dynamic
+# parameter registered only `If ($SelectSTIG) {...}`; the --ForceSTIG
+# code path has no equivalent per-vuln exclusion anywhere in the script.
+# A real --ForceSTIG run (Alma's default, or any host_vars override like
+# oracle9.yml's evaluate_stig_select: "") hit exactly this: "A parameter
+# cannot be found that matches parameter name 'ExcludeVuln'" — rc=0 but
+# no output produced, caught by the new-output assert below, not a
+# silent failure. AIDE cannot be skipped this way on a --ForceSTIG scan
+# with this tool version; accept the longer runtime there rather than
+# fail the whole scan over an unavailable flag.
 - name: Build the Evaluate-STIG command-line arguments
   ansible.builtin.set_fact:
     evaluate_stig_cli_args: >-
-      {{ ['--SelectSTIG', evaluate_stig_select] if evaluate_stig_select != ''
-         else ['--ForceSTIG', 'RHEL9'] }}
+      {{ (['--SelectSTIG', evaluate_stig_select] if evaluate_stig_select != ''
+          else ['--ForceSTIG', 'RHEL9'])
+         + ([] if (evaluate_stig_include_aide | bool) or evaluate_stig_select == ''
+            else ['--ExcludeVuln', 'V-258135']) }}
 
-- name: Assert the vendored Evaluate-STIG tool exists on the controller
+- name: Assert the vendored Evaluate-STIG zip exists on the controller
   ansible.builtin.stat:
-    path: "{{ evaluate_stig_local_root }}/Evaluate-STIG_Bash.sh"
+    path: "{{ evaluate_stig_local_zip }}"
   register: evaluate_stig_local_stat
   delegate_to: localhost
   become: false
   run_once: true
 
-- name: Fail with an actionable message if the vendored tool is missing
+- name: Fail with an actionable message if the vendored zip is missing
   ansible.builtin.assert:
     that: evaluate_stig_local_stat.stat.exists
     fail_msg: >-
-      Evaluate-STIG not found at {{ evaluate_stig_local_root }}. Expected
-      the already-vendored, unpacked tool committed under tools/Evaluate-STIG/.
+      Evaluate-STIG zip not found at {{ evaluate_stig_local_zip }}.
+      Expected the already-vendored zip committed under tools/Evaluate-STIG/.
   delegate_to: localhost
   become: false
   run_once: true
@@ -103,38 +126,42 @@
     group: root
     mode: "0750"
 
-# ansible.posix.synchronize was tried first (rsync's own diffing gives
-# idempotent staging for free) but doesn't work here: it spawns its own
-# separate rsync-over-ssh subprocess for the remote side, and that
+# Stages the zip itself and extracts it ON the target, rather than
+# copying the already-unpacked directory tree file-by-file. The
+# directory-copy approach (ansible.builtin.copy against
+# evaluate_stig_local_root, tried first) transfers and checksums
+# hundreds of individual files every run just to confirm nothing
+# changed — confirmed to be slow enough in practice to trip Ansible's
+# privilege-escalation-prompt timeout on a real host, not merely
+# inefficient. unarchive copies one file and diffs the archive's own
+# checksum against what's already extracted, the same idempotency
+# guarantee at a fraction of the transfer/comparison cost.
+#
+# ansible.posix.synchronize (rsync) was tried before that: it spawns its
+# own separate rsync-over-ssh subprocess for the remote side, and that
 # subprocess's `sudo` invocation needs a TTY/askpass — it doesn't inherit
-# ansible_become_pass the way a normal module task does. Confirmed
-# against the real rhel9 host 2026-08-16 ("sudo: a terminal is required
-# to read the password"). ansible.builtin.copy uses the same
-# already-working SSH+become connection as every other task here, and is
-# still per-file idempotent via checksum comparison — just without
-# rsync's delta-transfer benefit, which doesn't matter for an
-# infrequently-changed vendored tool.
-- name: Stage the Evaluate-STIG tool on the target
-  ansible.builtin.copy:
-    src: "{{ evaluate_stig_local_root }}/"
-    dest: "{{ evaluate_stig_remote_root }}/"
+# ansible_become_pass the way a normal module task does ("sudo: a
+# terminal is required to read the password", confirmed against a real
+# host).
+#
+# mode: "0750" applies uniformly to every extracted file/dir, including
+# the entry-point scripts — deliberately not a separate chmod task
+# afterward. A separate task forcing just the entry points to 0750 was
+# tried first and confirmed non-idempotent: the zip's own embedded
+# permissions (whatever they are) never match 0750, so unarchive's own
+# checksum-and-mode comparison reports "changed" every single run purely
+# to re-fix a permission this task immediately overwrites again anyway.
+# One consistent mode for the whole tree has no such oscillation. Every
+# file in here already sits inside a 0750-restricted directory tree, so
+# a data file also carrying the execute bit has no real security
+# consequence.
+- name: Stage and extract the Evaluate-STIG zip on the target
+  ansible.builtin.unarchive:
+    src: "{{ evaluate_stig_local_zip }}"
+    dest: "{{ evaluate_stig_remote_root }}"
     owner: root
     group: root
-    mode: preserve
-
-# mode: preserve above carries the source's executable bit through
-# faithfully — which is exactly the problem if the vendored copy in this
-# repo ever loses it again (confirmed happened once already: both entry
-# points were committed as plain 0644, found via a real scan attempt
-# 2026-08-16, fixed at the source — see git history). Belt-and-suspenders
-# against a future re-vendor reintroducing the same breakage.
-- name: Ensure the Evaluate-STIG entry points are executable
-  ansible.builtin.file:
-    path: "{{ evaluate_stig_remote_root }}/{{ item }}"
     mode: "0750"
-  loop:
-    - Evaluate-STIG_Bash.sh
-    - Prerequisites/Test-Prerequisites.sh
 
 - name: Ensure the Evaluate-STIG output directory exists
   ansible.builtin.file:
@@ -177,7 +204,7 @@
     argv: >-
       {{ ['./Evaluate-STIG_Bash.sh'] + evaluate_stig_cli_args +
          ['--Output', evaluate_stig_output_format, '--OutputPath', evaluate_stig_remote_output_dir] }}
-    chdir: "{{ evaluate_stig_remote_root }}"
+    chdir: "{{ evaluate_stig_remote_tool_dir }}"
   register: evaluate_stig_scan_result
   changed_when: true
   failed_when: false
@@ -210,8 +237,11 @@
       Evaluate-STIG reported completion but produced no new
       {{ evaluate_stig_output_format }} file under
       {{ evaluate_stig_remote_output_dir }} — the wrapper's exit code
-      isn't reliable on its own. Check for a log under
-      {{ evaluate_stig_remote_root }} and the scan command's own output:
+      isn't reliable on its own. Check for a per-product
+      Evaluate-STIG.log under {{ evaluate_stig_remote_output_dir }}
+      (confirmed real layout: <output_dir>/<Product>/Evaluate-STIG.log,
+      checklists alongside it under <Product>/Checklist/) and the scan
+      command's own output:
       rc={{ evaluate_stig_scan_result.rc }}
       stdout={{ evaluate_stig_scan_result.stdout | default('') }}
       stderr={{ evaluate_stig_scan_result.stderr | default('') }}
