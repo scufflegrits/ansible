@@ -1,0 +1,85 @@
+---
+# Pre-flight guard: abort a host before apply-stig.yml's disruptive run if
+# its kernel audit backlog is already dangerously full. Confirmed live on
+# vlab (2026-08-27): rhel9/oracle9/alma9 all hit random "Timeout (12s)
+# waiting for privilege escalation prompt" failures mid-apply, at a
+# different task each time - traced to syslog_server (10.31.31.254, this
+# environment's audisp-remote remote_server) being unreachable from the
+# whole vlab subnet ("No route to host"). audisp-remote can't drain, its
+# plugin queue fills and starts dropping (confirmed via journalctl -u
+# auditd: "queue to plugins is full - dropping event"), and the burst of
+# audited syscalls from apply-stig.yml's many rapid become'd loop
+# iterations (sudo + python per task) is enough to back the kernel queue
+# up too - each new process exec then blocks in audit_log_start.
+# evaluate-stig.yml doesn't trigger this (far fewer new-process-per-task
+# bursts), so this guard is apply-stig-specific; see
+# audit-backlog-flush.yml for the scan-side precaution.
+#
+# rhel_stig_audit_backlog_current/_current_limit are deliberately NOT
+# named rhel_stig_audit_backlog_limit - that name is already the role's
+# own desired-state var (offload_and_extras.yml's grubby
+# audit_backlog_limit kernel arg). Reusing it here would let this
+# live-parsed value silently override the role's intended default via
+# set_fact for the rest of the play.
+
+- name: Check auditd backlog before a disruptive run
+  ansible.builtin.command: auditctl -s
+  register: rhel_stig_audit_backlog_status
+  changed_when: false
+  check_mode: false
+  failed_when: false
+
+# rc != 0 (auditctl missing, host not yet remediated) and rc == 0 with
+# empty stdout (audit netlink unreachable, e.g. an unprivileged container)
+# both mean "nothing to report" and are left alone below - only a
+# non-empty, unparseable result means the output format changed and this
+# guard needs updating rather than silently assuming "no problem."
+- name: Abort if auditctl ran but its output doesn't match the expected format
+  ansible.builtin.fail:
+    msg: >-
+      `auditctl -s` succeeded on {{ inventory_hostname }} but its output
+      didn't match the expected `backlog <n>`/`backlog_limit <n>` fields -
+      refusing to guess "no backlog problem" on an unrecognized format.
+      Raw output: {{ rhel_stig_audit_backlog_status.stdout | default('(empty)') }}
+  when:
+    - rhel_stig_audit_backlog_status.rc == 0
+    - (rhel_stig_audit_backlog_status.stdout | trim | length > 0)
+    - (rhel_stig_audit_backlog_status.stdout | regex_findall('backlog\\s+(\\d+)') | length == 0)
+      or (rhel_stig_audit_backlog_status.stdout | regex_findall('backlog_limit\\s+(\\d+)') | length == 0)
+
+- name: Parse audit backlog and limit
+  ansible.builtin.set_fact:
+    rhel_stig_audit_backlog_current: >-
+      {{ (rhel_stig_audit_backlog_status.stdout | regex_findall('backlog\\s+(\\d+)') | first | default('0')) | int }}
+    rhel_stig_audit_backlog_current_limit: >-
+      {{ (rhel_stig_audit_backlog_status.stdout | regex_findall('backlog_limit\\s+(\\d+)') | first | default('8192')) | int }}
+  when: rhel_stig_audit_backlog_status.rc == 0
+
+# backlog_limit == 0 means "no limit" (some hardening guidance sets
+# `auditctl --backlog_limit 0`) - guard the percentage so that config
+# doesn't crash this check with a ZeroDivisionError.
+- name: Compute the audit backlog percentage
+  ansible.builtin.set_fact:
+    rhel_stig_audit_backlog_pct: >-
+      {{ ((100 * rhel_stig_audit_backlog_current / rhel_stig_audit_backlog_current_limit) | round(1) ~ '%')
+         if rhel_stig_audit_backlog_current_limit > 0 else 'n/a (backlog_limit=0)' }}
+  when: rhel_stig_audit_backlog_status.rc == 0
+
+# Point-in-time sample, not continuous enforcement - apply-stig.yml runs
+# for minutes after this check and a backlog under the threshold here can
+# still climb past it before the play finishes. 50% gives real headroom
+# without false-positiving on a normally-busy host.
+- name: Abort this host if the audit backlog is already dangerously full
+  ansible.builtin.fail:
+    msg: >-
+      Audit backlog on {{ inventory_hostname }} is
+      {{ rhel_stig_audit_backlog_current }}/{{ rhel_stig_audit_backlog_current_limit }}
+      ({{ rhel_stig_audit_backlog_pct }}). This play will generate enough
+      audited syscalls to fill the rest and stall in audit_log_start.
+      Check whether audisp-remote can reach its configured remote_server
+      (auditctl -s; grep remote_server /etc/audit/audisp-remote.conf;
+      journalctl -u auditd | grep -i queue) before retrying this host.
+  when:
+    - rhel_stig_audit_backlog_status.rc == 0
+    - rhel_stig_audit_backlog_current_limit > 0
+    - rhel_stig_audit_backlog_current > (rhel_stig_audit_backlog_current_limit * 0.5)

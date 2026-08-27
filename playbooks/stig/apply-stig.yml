@@ -2,5 +2,11 @@
 - name: Apply STIG remediation
   hosts: "{{ target | default('all') }}"
   become: true
+
+  pre_tasks:
+    - name: Check audit backlog before a disruptive run
+      ansible.builtin.import_tasks: ../tasks/audit-backlog-check.yml
+      tags: always
+
   roles:
     - rhel_stig

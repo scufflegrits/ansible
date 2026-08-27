@@ -2,5 +2,11 @@
 - name: Run Evaluate-STIG and fetch results
   hosts: "{{ target | default('all') }}"
   become: true
+
+  pre_tasks:
+    - name: Flush a stalled audit dispatcher queue before scanning
+      ansible.builtin.import_tasks: ../tasks/audit-backlog-flush.yml
+      tags: always
+
   roles:
     - evaluate_stig
