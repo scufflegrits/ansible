@@ -16,3 +16,7 @@ rhel_stig_audit_log_mode: "0700"
 # V-244531 — home directory files must be 0750 or less permissive.
 rhel_stig_home_dir_file_mode: "0750"
 rhel_stig_home_dir_file_v_id: V-244531
+
+# This OS's Evaluate-STIG module doesn't resolve the sshd_config.d
+# drop-in - see defaults/main.yml's rhel_stig_sshd_config_path comment.
+rhel_stig_sshd_config_path: /etc/ssh/sshd_config

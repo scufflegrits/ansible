@@ -52,6 +52,16 @@ rhel_stig_audit_log_mode: "0750"
 rhel_stig_home_dir_file_mode: ""
 rhel_stig_home_dir_file_v_id: ""
 
+# ssh.yml tunables. RHEL 9/OL 9/Alma 9/RHEL 10's Evaluate-STIG modules
+# correctly resolve the sshd_config.d/*.conf drop-in via `Include`
+# (confirmed: real scans mark the drop-in-based directives
+# not_a_finding). RHEL 8/OL 8's modules don't - confirmed on a real rhel8
+# host: `sshd -T` showed the drop-in's values fully in effect, but two
+# separate fresh scans still marked those same controls open. Overridden
+# to /etc/ssh/sshd_config directly in group_vars/os_rhel8.yml and
+# os_ol8.yml so the scanner's own check passes there too.
+rhel_stig_sshd_config_path: /etc/ssh/sshd_config.d/50-stig.conf
+
 # auth_pam.yml tunables — password aging enforced on EXISTING accounts via
 # chage (account_mgmt.yml, V-258042/V-258105). rhel_stig_pass_min_days also
 # feeds the PASS_MIN_DAYS default for newly created accounts

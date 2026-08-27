@@ -46,10 +46,31 @@
     insertbefore: BOF
   notify: Restart sshd
 
+# Only relevant where rhel_stig_sshd_config_path has been redirected away
+# from the drop-in (RHEL 8/OL 8) - leaves a stale copy of the same
+# directives behind otherwise, redundant with (though not conflicting
+# with) the values now written directly into sshd_config below.
+- name: Remove the orphaned sshd_config.d drop-in where it's no longer used
+  ansible.builtin.file:
+    path: /etc/ssh/sshd_config.d/50-stig.conf
+    state: absent
+  when: rhel_stig_sshd_config_path != '/etc/ssh/sshd_config.d/50-stig.conf'
+  notify: Restart sshd
+
+# No \s* between "#?" and the key: RHEL 8's stock sshd_config ends with a
+# commented, tab-indented per-user Match-block example
+# (`#Match User anoncvs` / `#\tX11Forwarding no`). A looser regex matches
+# that indented example too, and since lineinfile replaces the LAST
+# matching line when several match, it silently uncommented the buried
+# example instead of touching the real active directive earlier in the
+# file - confirmed live: `X11Forwarding no` ended up added after the
+# stock `X11Forwarding yes`, which still won on "first occurrence wins"
+# and stayed in effect. This never showed up writing to the role's own
+# drop-in file, which has no such stock content to collide with.
 - name: V-257982-V-258011 - apply STIG-mandated sshd_config directives
   ansible.builtin.lineinfile:
-    path: /etc/ssh/sshd_config.d/50-stig.conf
-    regexp: "^#?\\s*{{ item.key }}\\s"
+    path: "{{ rhel_stig_sshd_config_path }}"
+    regexp: "^#?{{ item.key }}\\s"
     line: "{{ item.key }} {{ item.value }}"
     create: true
     owner: root
