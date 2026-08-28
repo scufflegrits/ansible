@@ -75,6 +75,22 @@ rhel_stig_filesystem_file_perms:
     group: root
     mode: "0640"
 
+# RHEL 10 only (confirmed absent from the RHEL 8/9, Alma 9, and OL 8/9
+# manuals — a genuinely new RHEL 10 control, not something those OSes are
+# scanned against even under a forced RHEL 9 Evaluate-STIG profile).
+# The package's own /usr/lib/tmpfiles.d/rootfiles.conf ships these at 0644;
+# STIG wants 0600. Rendered by permissions.yml via an /etc/tmpfiles.d/
+# override (same basename, so it masks the package's file per systemd's
+# normal tmpfiles.d precedence) plus a direct chmod, since systemd-tmpfiles'
+# "C" line type only copies a file into place if it doesn't already exist —
+# it won't retroactively fix a dotfile the package already created.
+rhel_stig_root_dotfile_perms:
+  - path: /root/.bash_logout
+  - path: /root/.bash_profile
+  - path: /root/.bashrc
+  - path: /root/.cshrc
+  - path: /root/.tcshrc
+
 # fstype values that are pseudo-filesystems, not real local or network
 # storage — excluded from the generic non-root-partition nodev sweep
 # (mount_options.yml) and the world-writable-directory scan

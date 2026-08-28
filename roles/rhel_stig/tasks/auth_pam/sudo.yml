@@ -66,3 +66,26 @@
     regexp: '^#\s*(auth\s+required\s+pam_wheel\.so\s+use_uid)\s*$'
     replace: '\1'
   when: not rhel_stig_in_container
+
+# V-272484 (RHEL 8) / V-272496 (RHEL 9) / V-281250 (RHEL 10) - "elevate
+# the SELinux context when an administrator calls sudo" - deliberately
+# NOT implemented. A `%wheel ALL=(ALL) TYPE=sysadm_t ROLE=sysadm_r ALL`
+# sudoers rule (DISA's own fixtext) was live-tested on rhel10hlab and
+# broke `sudo` outright for every account on the host: `sudo:
+# unconfined_u:sysadm_r:sysadm_t:s0-s0:c0.c1023 is not a valid context`.
+# Every local account here (including `ansible`, this role's own
+# connection user) is SELinux-mapped to unconfined_u by default, and
+# unconfined_u cannot transition to sysadm_r under RHEL's targeted
+# policy - the role transition sudo needs simply isn't permitted. The
+# control's own check-content is a static `grep -r sysadm_r
+# /etc/sudoers*` - it never actually exercises `sudo`, so this breaks
+# silently past the scanner. Recovered via `su` (unaffected, since it
+# doesn't consult /etc/sudoers) rather than being locked out of root
+# entirely. See TODO-DISA-RHEL10-TRIAGE.md for the full writeup.
+#
+# Making this control actually work requires first remapping admin
+# accounts off unconfined_u (e.g. `semanage login -a -s staff_u <user>`)
+# - a materially bigger, riskier change (an SELinux domain change for
+# every interactive admin session, fleet-wide) that needs its own
+# deliberate rollout and testing, not a rider on this control. Left
+# unimplemented pending that decision.

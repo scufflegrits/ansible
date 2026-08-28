@@ -141,3 +141,38 @@
     rhel_stig_home_dir_file_mode != '' and
     (item.value[1] | int) >= rhel_stig_uid_min and
     item.value[5] not in rhel_stig_nologin_shells
+
+# RHEL 10 only — see the comment on rhel_stig_root_dotfile_perms in
+# vars/filesystem_rules.yml for why this needs both an /etc/tmpfiles.d/
+# override and a direct chmod.
+- name: V-281084 - override the package's root dotfile tmpfiles.d entries at mode 0600
+  ansible.builtin.copy:
+    dest: /etc/tmpfiles.d/rootfiles.conf
+    content: |
+      C /root/.bash_logout   600 root root - /usr/share/rootfiles/.bash_logout
+      C /root/.bash_profile  600 root root - /usr/share/rootfiles/.bash_profile
+      C /root/.bashrc        600 root root - /usr/share/rootfiles/.bashrc
+      C /root/.cshrc         600 root root - /usr/share/rootfiles/.cshrc
+      C /root/.tcshrc        600 root root - /usr/share/rootfiles/.tcshrc
+    owner: root
+    group: root
+    mode: "0644"
+  when: os_stig_id == 'rhel10'
+
+- name: Check which root dotfiles currently exist
+  ansible.builtin.stat:
+    path: "{{ item.path }}"
+  loop: "{{ rhel_stig_root_dotfile_perms }}"
+  loop_control:
+    label: "{{ item.path }}"
+  register: rhel_stig_root_dotfile_stat
+  when: os_stig_id == 'rhel10'
+
+- name: V-281084 - set mode 0600 on existing root dotfiles
+  ansible.builtin.file:
+    path: "{{ item.item.path }}"
+    mode: "0600"
+  loop: "{{ rhel_stig_root_dotfile_stat.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.path }}"
+  when: os_stig_id == 'rhel10' and item.stat.exists
