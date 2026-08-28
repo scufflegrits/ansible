@@ -5,3 +5,7 @@ temp/
 # Evaluate-STIG scan output fetched back from targets by
 # playbooks/stig/evaluate-stig.yml — host-specific evidence, not source.
 evaluate-stig-results/
+
+# Session working notes (decisions needing input, bug write-ups, etc.)
+# — not redistributed source, kept out of git.
+request-*
