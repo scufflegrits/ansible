@@ -132,3 +132,12 @@ rhel_stig_networkmanager_dns_mode: default
 # vars/vault_bootloader.yml, generated out-of-band via
 # `grub2-mkpasswd-pbkdf2` (never by Ansible — see grub.yml's header).
 rhel_stig_grub_superuser_name: xAdmin
+
+# audit/offload_and_extras.yml (V-258146-149/V-280987) tunable: where the
+# central log server's TLS CA cert lands on the client so
+# templates/audit/stig-audit-offload.conf.j2 can point
+# global(DefaultNetstreamDriverCAFile=...) at it. Only deployed when
+# syslog_ca_cert_src is set (env_*.yml) — a fixed dest path regardless
+# of env keeps the template's conditional simple (path is always the
+# same; only whether the source file exists varies).
+rhel_stig_syslog_ca_cert_dest: /etc/pki/tls/certs/rhel_stig-syslog-ca.pem

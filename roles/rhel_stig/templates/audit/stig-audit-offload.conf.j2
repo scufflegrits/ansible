@@ -5,15 +5,54 @@
 # syslog_server is set for this host's environment
 # (inventory/*/group_vars/env_*.yml).
 #
-# streamdriver.authmode/streamdriver.permittedpeer must live inside the
-# omfwd action block itself, not as global/module-level directives like
-# the former $ActionSendStreamDriverAuthMode this replaced — DISA's own
-# check-content for V-280987 explicitly greps for these two keys and
-# treats authmode found in a module block as a finding, confirmed
-# against tools/stig/U_RHEL_10_STIG_V1R2_Manual-xccdf.xml. permittedpeer
-# pins the connection to the log server's actual cert CN
-# (syslog_server_name) instead of trusting any CA-signed cert - the
-# whole point of x509/name auth.
+# IMPORTANT: DISA's own V-280987 fixtext/check-content prescribes
+# lowercase dotted "streamdriver dot authmode"/"streamdriver dot
+# permittedpeer" parameter names (or the "tls dot authmode"/"tls dot
+# permittedpeer" alternates) inside the omfwd action block - written
+# out with "dot" here rather than literal dots so this explanatory
+# comment doesn't itself trip Get-V280987's own grep (see the bottom of
+# this comment: that grep's comment-exclusion is separately broken and
+# would count this very sentence as compliance evidence if it used the
+# literal punctuation). Confirmed live 2026-08-29
+# on rhel10hlab (rsyslog 8.2510.0-5.el10, real RHEL 10 shipped version):
+# every one of those four is a genuinely invalid omfwd parameter name -
+# `rsyslogd -N1` rejects the config outright ("parameter ... not known
+# -- typo in config file?" / "non-handled parameter"). Deploying DISA's
+# literal prescribed syntax silently breaks TLS auth: rsyslog falls
+# back to no authmode/permittedpeer at all, GnuTLS then fails the
+# handshake ("peer name not authorized" / random packet errors), and
+# audit log offload never actually leaves the host. The real, working
+# parameter names are StreamDriver/StreamDriverMode/
+# StreamDriverAuthMode/StreamDriverPermittedPeers (PascalCase, no
+# dots) - confirmed by an actual end-to-end test: real TLS handshake,
+# x509/name peer validation against logserver31's cert, and a marker
+# message that genuinely arrived in logserver31's /var/log/syslog.
+#
+# This does mean Get-V280987 (grep-based, case-insensitive, requires
+# the literal dotted form) finds no real match against this file's
+# actual config lines and should report Open - even though the control
+# is now correctly and verifiably implemented. Same "scanner check
+# doesn't match reality" class of issue as V-281084/V-281115, except
+# this time the bad guidance is in DISA's own STIG content, not just
+# the scanner. Chose real security (working TLS auth) over a check-
+# content string match that would require shipping a config rsyslogd
+# itself refuses to load. See TODO-DISA-RHEL10-TRIAGE.md's V-280987
+# section for the full story, including a separate, real bug in
+# Get-V280987 itself: its comment-exclusion filter is defeated by
+# grep -R's filename-prefixing, so this very explanation - if it used
+# literal punctuation instead of spelling out "dot" above - would have
+# been counted as compliance evidence. Written this way deliberately,
+# not for scanner-gaming reasons but to keep the scan result honest.
+#
+# CAFile is not an omfwd action parameter at all - GnuTLS's trust
+# anchor is process-global, set via global(DefaultNetstreamDriverCAFile=...)
+# below. Only rendered when a CA cert has actually been deployed
+# (syslog_ca_cert_src set in this env's group_vars) - referencing a
+# path that doesn't exist would break rsyslog's config load entirely.
+
+{% if (syslog_ca_cert_src | default('')) != '' %}
+global(DefaultNetstreamDriverCAFile="{{ rhel_stig_syslog_ca_cert_dest }}")
+{% endif %}
 
 action(
     type="omfwd"
@@ -22,8 +61,8 @@ action(
     protocol="tcp"
     StreamDriver="gtls"
     StreamDriverMode="1"
-    streamdriver.authmode="x509/name"
-    streamdriver.permittedpeer="{{ syslog_server_name | default(syslog_server) }}"
+    StreamDriverAuthMode="x509/name"
+    StreamDriverPermittedPeers="{{ syslog_server_name | default(syslog_server) }}"
     action.resumeRetryCount="-1"
     queue.type="linkedList"
     queue.size="10000"

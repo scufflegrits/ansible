@@ -1,4 +1,19 @@
 ---
+# Deployed before the rsyslog config below references it via
+# global(DefaultNetstreamDriverCAFile=...) — without a trust anchor,
+# x509/name auth has nothing to verify the server's cert against, so
+# the TLS handshake fails outright regardless of authmode/permittedpeer
+# being correct (confirmed live 2026-08-29 against logserver31:6514).
+- name: V-258146/V-258147/V-258148/V-258149 - deploy the central log server's TLS CA cert
+  ansible.builtin.copy:
+    src: "{{ syslog_ca_cert_src }}"
+    dest: "{{ rhel_stig_syslog_ca_cert_dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  when: (syslog_ca_cert_src | default('')) != ''
+  notify: Restart rsyslog
+
 - name: V-258146/V-258147/V-258148/V-258149 - authenticate and encrypt audit log offload via rsyslog
   ansible.builtin.template:
     src: audit/stig-audit-offload.conf.j2
