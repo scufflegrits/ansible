@@ -28,9 +28,12 @@
 # to hard-fail every disposable/minimal VM in the fleet over a layout
 # decision made at provisioning time. Matches the existing
 # device_class != 'vm' exemption pattern already used elsewhere in this
-# role (USBGuard audit backend, wireless disable, removable-media
-# automount). Real servers/workstations/laptops (production's class_*
-# axis) still get the hard stop.
+# role for other physical-hardware-only controls (removable-media
+# automount uses the equivalent device_class != 'laptop' gate; USBGuard
+# no longer uses a device_class gate at all — see
+# ../filesystem/modules_and_usbguard.yml's comment for why). Real
+# servers/workstations/laptops (production's class_* axis) still get the
+# hard stop here.
 
 - name: Find the mount entry currently backing /home
   ansible.builtin.set_fact:

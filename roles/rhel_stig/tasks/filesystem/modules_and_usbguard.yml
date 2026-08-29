@@ -24,21 +24,70 @@
   loop_control:
     label: "{{ item.v_id }} {{ item.name }}"
 
-# USB port lockdown is a physical-hardware control, meaningless on a VM —
-# same device_class != 'vm' gate ../audit/offload_and_extras.yml's
-# V-258037 (USBGuard audit logging) already uses for the same reason.
-# usbguard may not be installed on the minimal Molecule substitute images
-# (same "can't fully exercise this in a container substitute" category as
-# authselect/sshd_config elsewhere), so also container-guarded.
+# Applied on every device_class, VMs included: a VM has no physical USB
+# port to protect, but it still has an emulated USB controller
+# (confirmed via lspci on a real vlab VM) and DISA's own control text
+# doesn't carve out an exception for virtualized hardware — treating "no
+# physical USB" as equivalent to "control satisfied" was this repo's own
+# judgment call, not a DISA one, so it's been dropped. usbguard may not
+# be installed on the minimal Molecule substitute images (same "can't
+# fully exercise this in a container substitute" category as
+# authselect/sshd_config elsewhere), so still container-guarded.
 - name: V-258035 - install USBGuard
   ansible.builtin.package:
     name: usbguard
     state: present
-  when: device_class != 'vm' and not rhel_stig_in_container
+  when: not rhel_stig_in_container
+
+# Moved here from ../audit/offload_and_extras.yml 2026-08-28: that copy
+# lived in the audit topic, which runs BEFORE the filesystem topic (see
+# main.yml's import order) — on a host where USBGuard had never been
+# installed before, its "does usbguard-daemon.conf exist yet" stat check
+# ran before the install task above ever got a chance to run, so it was
+# always skipped on a fresh host's first apply. Co-locating it right
+# after the install task in the same topic file removes that ordering
+# dependency entirely - confirmed live on rhel10hlab, where the old
+# placement left AuditBackend at the package's default (FileAudit)
+# after a full, "clean" apply-stig run.
+- name: V-258037 - enable Linux audit logging for the USBGuard daemon
+  ansible.builtin.lineinfile:
+    path: /etc/usbguard/usbguard-daemon.conf
+    regexp: "^#?\\s*AuditBackend\\s*="
+    line: "AuditBackend=LinuxAudit"
+  when: not rhel_stig_in_container
+  notify: Restart usbguard
+
+# V-258038's own fixtext warns this generate-policy step must happen
+# BEFORE the daemon is enabled/started: "Enabling and starting usbguard
+# without properly configuring it for an individual system will
+# immediately prevent any access over a USB device such as a keyboard
+# or mouse." Idempotent by design (only runs once, the first time
+# /etc/usbguard/rules.conf doesn't exist yet or is still the package's
+# shipped empty placeholder) so a later re-run never clobbers rules an
+# admin has since customized by hand — confirmed live on rhel10hlab that
+# the usbguard package itself ships a pre-existing, zero-byte
+# /etc/usbguard/rules.conf (dated to the package's own build, not this
+# run), so checking existence alone isn't enough; an empty file needs
+# generating too. On a VM with no USB devices connected, this generates
+# an effectively-empty allowlist — harmless, since nothing is ever
+# expected to be hot-plugged.
+- name: Check whether a USBGuard policy already exists
+  ansible.builtin.stat:
+    path: /etc/usbguard/rules.conf
+  register: rhel_stig_usbguard_rules_stat
+  when: not rhel_stig_in_container
+
+- name: V-258038 - generate an initial USBGuard policy from currently connected devices
+  ansible.builtin.shell:
+    cmd: usbguard generate-policy --no-hash > /etc/usbguard/rules.conf
+  changed_when: true
+  when: >-
+    not rhel_stig_in_container and
+    not (rhel_stig_usbguard_rules_stat.stat.exists and rhel_stig_usbguard_rules_stat.stat.size > 0)
 
 - name: V-258036 - enable and start USBGuard
   ansible.builtin.systemd:
     name: usbguard
     enabled: true
     state: started
-  when: device_class != 'vm' and not rhel_stig_in_container
+  when: not rhel_stig_in_container

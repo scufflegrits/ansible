@@ -15,3 +15,21 @@ ntp_servers:
 # forwarding both target this host (audit/offload_and_extras.yml,
 # rsyslog.yml). Confirmed 2026-08-16.
 syslog_server: "10.31.31.254"
+
+# ISSO/SA contact for audit-failure mail alerts (V-258174 and its per-OS
+# equivalents, e.g. RHEL 10's V-280998) — overrides the role's own
+# default of "root", which produced a circular root: root alias that
+# technically satisfied "a line exists" but not the control's actual
+# intent. `sysadmin` is a real local account on every real vlab host;
+# mail addressed to root (audit failure notices, AIDE check-run mail)
+# gets delivered there via /etc/aliases instead of disappearing into an
+# unread root mailbox.
+#
+# Bare username, not "sysadmin@localhost" — auditd.conf's own
+# verify_email=yes setting rejects any address containing "@" without a
+# "." in the domain part ("should have . after @") and refuses to start
+# at all. Confirmed live on rhel10hlab: "sysadmin@localhost" as
+# action_mail_acct crashed auditd outright (exit code 6, systemd rate-
+# limited it into a failed state after 5 rapid restarts) - not caught by
+# ansible-lint or --syntax-check, only by actually starting the service.
+rhel_stig_audit_mail_acct: "sysadmin"

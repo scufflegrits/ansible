@@ -98,17 +98,3 @@
   loop_control:
     label: "{{ item }}"
   when: rhel_stig_aide_conf_stat.stat.exists
-
-- name: Check whether USBGuard is configured on this host
-  ansible.builtin.stat:
-    path: /etc/usbguard/usbguard-daemon.conf
-  register: rhel_stig_usbguard_conf_stat
-
-- name: V-258037 - enable Linux audit logging for the USBGuard daemon (not applicable to VMs)
-  ansible.builtin.lineinfile:
-    path: /etc/usbguard/usbguard-daemon.conf
-    regexp: "^#?\\s*AuditBackend\\s*="
-    line: "AuditBackend=LinuxAudit"
-  when:
-    - device_class != 'vm'
-    - rhel_stig_usbguard_conf_stat.stat.exists

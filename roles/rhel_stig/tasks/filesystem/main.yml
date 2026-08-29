@@ -16,8 +16,12 @@
 # Already owned by other topic files, not duplicated here:
 # - V-258180/V-258210/V-258215/V-258216 (audit records for mount/umount
 #   syscalls) — ../audit/rules_d.yml territory.
-# - V-258037 (USBGuard audit logging) — already in
-#   ../audit/offload_and_extras.yml.
+#
+# V-258037 (USBGuard audit logging) used to live in
+# ../audit/offload_and_extras.yml but moved into
+# modules_and_usbguard.yml below it 2026-08-28 — see that file's comment
+# for why (a topic-ordering bug: it ran before USBGuard was ever
+# installed on a fresh host's first apply).
 
 - name: Load filesystem data tables (mount-option targets, module blacklist)
   ansible.builtin.include_vars: filesystem_rules.yml

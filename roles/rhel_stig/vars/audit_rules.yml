@@ -45,10 +45,20 @@ rhel_stig_auditd_conf_settings:
     stig_id: RHEL-09-653065
     key: overflow_action
     value: syslog
+  # V-258163 (RHEL-09-653070) / RHEL 10's V-281114 — check-content
+  # literally greps for "action_mail_acct = root", not the real ISSO/SA
+  # contact: this value stays "root" always, and /etc/aliases' own
+  # "root: {{ rhel_stig_audit_mail_acct }}" line
+  # (../tasks/audit/offload_and_extras.yml) is what actually redirects
+  # root's mail to the real contact. Confirmed live 2026-08-28: pointing
+  # this at rhel_stig_audit_mail_acct directly satisfied V-280998 (the
+  # /etc/aliases control) but flipped V-281114 from not_a_finding to
+  # open on rhel10hlab — these are two distinct controls checking two
+  # different files, not the same requirement twice.
   - v_id: V-258163
     stig_id: RHEL-09-653070
     key: action_mail_acct
-    value: "{{ rhel_stig_audit_mail_acct }}"
+    value: root
   - v_id: V-258164
     stig_id: RHEL-09-653075
     key: local_events
