@@ -1,17 +1,29 @@
 # Managed by the rhel_stig Ansible role — DO NOT EDIT BY HAND.
-# V-258146/V-258147/V-258148/V-258149 - encrypt and authenticate audit log
-# offload via rsyslog (RHEL 9 STIG V2R9). Only deployed when syslog_server
-# is set for this host's environment (inventory/*/group_vars/env_*.yml).
-
-$DefaultNetstreamDriver gtls
-$ActionSendStreamDriverMode 1
-$ActionSendStreamDriverAuthMode x509/name
+# V-258146/V-258147/V-258148/V-258149 (RHEL 9 STIG V2R9) / V-280987
+# (RHEL 10 STIG V1R2, same requirement under a new V-ID) - encrypt and
+# authenticate audit log offload via rsyslog. Only deployed when
+# syslog_server is set for this host's environment
+# (inventory/*/group_vars/env_*.yml).
+#
+# streamdriver.authmode/streamdriver.permittedpeer must live inside the
+# omfwd action block itself, not as global/module-level directives like
+# the former $ActionSendStreamDriverAuthMode this replaced — DISA's own
+# check-content for V-280987 explicitly greps for these two keys and
+# treats authmode found in a module block as a finding, confirmed
+# against tools/stig/U_RHEL_10_STIG_V1R2_Manual-xccdf.xml. permittedpeer
+# pins the connection to the log server's actual cert CN
+# (syslog_server_name) instead of trusting any CA-signed cert - the
+# whole point of x509/name auth.
 
 action(
     type="omfwd"
     target="{{ syslog_server }}"
     port="{{ syslog_port | default(6514) }}"
     protocol="tcp"
+    StreamDriver="gtls"
+    StreamDriverMode="1"
+    streamdriver.authmode="x509/name"
+    streamdriver.permittedpeer="{{ syslog_server_name | default(syslog_server) }}"
     action.resumeRetryCount="-1"
     queue.type="linkedList"
     queue.size="10000"

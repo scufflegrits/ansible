@@ -16,6 +16,16 @@ ntp_servers:
 # rsyslog.yml). Confirmed 2026-08-16.
 syslog_server: "10.31.31.254"
 
+# The log server's own hostname — must match the CN on its TLS receiver
+# cert once that's built (tracked in ~/projects/log_setup/request-tls.md,
+# not yet implemented as of 2026-08-28: logserver31 has no TLS/6514
+# listener today). Used as streamdriver.permittedpeer in
+# templates/audit/stig-audit-offload.conf.j2 (V-280987/V-258146-149) —
+# x509/name auth validates against a name, not the IP syslog_server
+# above connects to. Confirmed live: `hostname -f` on the log server
+# returns "logserver31" (no FQDN configured).
+syslog_server_name: "logserver31"
+
 # ISSO/SA contact for audit-failure mail alerts (V-258174 and its per-OS
 # equivalents, e.g. RHEL 10's V-280998) — overrides the role's own
 # default of "root", which produced a circular root: root alias that
