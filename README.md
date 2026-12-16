@@ -5,8 +5,8 @@ Linux 8/9, and RHEL 8/9/10, across two operating contexts:
 
 - **vlab** — flat lab network, VMs only, no environment segmentation
   (`inventory/vlab/`)
-- **production** — the dev VLAN, with a mix of laptops, workstations,
-  servers, and VMs (`inventory/production/`)
+- **production** — hosts grouped by VLAN, operating system, and device
+  class (`inventory/production/`)
 
 ## Layout
 
@@ -25,7 +25,7 @@ Linux 8/9, and RHEL 8/9/10, across two operating contexts:
 
 ## Inventory model
 
-Every host belongs to three groups — one per axis:
+Hosts are assigned groups along these axes:
 
 - `os_<name>` — alma, ol8, ol9, rhel8, rhel9, rhel10
 - `env_<name>` — vlab, dev, ...
@@ -54,9 +54,16 @@ environment instead of sharing them.
 
 Run against a slice with standard Ansible group math, e.g.:
 
-```
-tools/scripts/ansible-playbook-logged -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit os_rhel10
-tools/scripts/ansible-playbook-logged -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit "env_dev:&class_laptop"
+```bash
+tools/scripts/ansible-playbook-logged \
+  -i inventory/production/inventory.ini \
+  playbooks/stig/apply-stig.yml \
+  --limit os_rhel10
+
+tools/scripts/ansible-playbook-logged \
+  -i inventory/production/inventory.ini \
+  playbooks/stig/apply-stig.yml \
+  --limit "env_dev:&class_laptop"
 ```
 
 The wrapper writes Ansible's displayed output to a unique, owner-readable log
@@ -86,7 +93,7 @@ All six targets are covered: Alma Linux 9, Oracle Linux 8/9, and RHEL
 subscription — a minimal package subset, so treat those three as testing
 the role's logic, not a stand-in for a real RHEL compliance target).
 
-```
+```bash
 cd roles/rhel_stig
 ~/.venv/bin/molecule test
 ```
@@ -112,7 +119,7 @@ instead — that registry requires authentication, UBI's does not.
    rather than using your personal SSO password directly — it gives you a
    registry-scoped username/token pair you can revoke independently.
 1. **Log in with Podman:**
-   ```
+   ```bash
    podman login registry.redhat.io
    ```
    using the service account username and token. Credentials land in
@@ -125,7 +132,7 @@ instead — that registry requires authentication, UBI's does not.
    pattern already used here) can change per release, so confirm there
    rather than trusting a guessed path. Sanity-check with a plain pull
    first, e.g.:
-   ```
+   ```bash
    podman pull registry.redhat.io/rhel8/rhel-init:latest
    ```
 1. **Swap the image** in `roles/rhel_stig/molecule/default/molecule.yml`
@@ -190,15 +197,13 @@ computing that var has to check for an existing value first rather than
 unconditionally recomputing it).
 
 **Prerequisite**: Evaluate-STIG's Bash wrapper shells out to PowerShell
-(`pwsh`) to run the actual `Evaluate-STIG.ps1` engine — `pwsh` must be
-present on whichever host is being scanned (already installed on this dev
-host at `/usr/local/bin/pwsh`). `Prerequisites/Test-Prerequisites.sh`
-checks this.
+(`pwsh`) to run the actual `Evaluate-STIG.ps1` engine. Install `pwsh` on
+each scan target; `Prerequisites/Test-Prerequisites.sh` checks for it.
 
 **Manual invocation** (run locally on the host being scanned — this tool
 inspects local system state, it isn't a remote/SSH scanner):
 
-```
+```bash
 cd tools/Evaluate-STIG/Evaluate-STIG_1.2607.0/Evaluate-STIG
 sudo ./Evaluate-STIG_Bash.sh --ListApplicableProducts   # preview what would be scanned on this host
 sudo ./Evaluate-STIG_Bash.sh --Output CKLB --OutputPath /tmp/evaluate-stig-results
@@ -213,20 +218,27 @@ OS (`roles/evaluate_stig/vars/select_stig_map.yml`), and fetches CKLB
 results back to the controller under `evaluate-stig-results/<inventory_hostname>/`
 (gitignored — host-specific evidence, not source):
 
-```
-tools/scripts/ansible-playbook-logged -i inventory/vlab/inventory.ini playbooks/maintenance/install-powershell.yml --limit rhel9
-tools/scripts/ansible-playbook-logged -i inventory/vlab/inventory.ini playbooks/stig/evaluate-stig.yml --limit rhel9
+```bash
+tools/scripts/ansible-playbook-logged \
+  -i inventory/vlab/inventory.ini \
+  playbooks/maintenance/install-powershell.yml \
+  --limit rhel9
+tools/scripts/ansible-playbook-logged \
+  -i inventory/vlab/inventory.ini \
+  playbooks/stig/evaluate-stig.yml \
+  --limit rhel9
 ```
 
 ### Evaluate-STIG answer files
 
 The scan playbook can optionally deploy answer files before scanning. Put
 product-specific XML files in
-`roles/evaluate_stig/files/answerfiles/<os_stig_id>/`; the directory must
-contain at least one XML file for each target being pushed. Evaluate-STIG
-matches the file's root `<STIGComments Name="...">` to its product
-ShortName (for example, `RHEL9`), so keep files for each STIG product needed
-by that OS in the same directory. The vendored Evaluate-STIG
+`roles/evaluate_stig/files/answerfiles/<os_stig_id>/`. Create this directory
+if it does not exist, and include at least one XML file before pushing to a
+target. Evaluate-STIG matches the file's root
+`<STIGComments Name="...">` to its product ShortName (for example,
+`RHEL9`), so keep files for each STIG product needed by that OS in the same
+directory. The vendored Evaluate-STIG
 `AnswerFiles/Template_AnswerFile.xml` documents the XML schema.
 
 To push the files and scan in one run, opt in explicitly:
