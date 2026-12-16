@@ -1,11 +1,11 @@
 ---
-# noc — vlan 2320, 10.2.200.0/24.
+# dev — vlan 31, 10.31.31.0/24.
 # Placeholder values — fill in real syslog/NTP targets for this VLAN.
 
-env_name: noc
-env_vlan_id: 2320
+env_name: dev
+env_vlan_id: 31
 env_subnets:
-  - 10.2.200.0/24
+  - 10.31.31.0/24
 
 ntp_servers: []
 syslog_server: ""

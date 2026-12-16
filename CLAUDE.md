@@ -20,7 +20,7 @@ ansible-lint                                   # excludes tools/stig/ and tools/
 
 # Apply remediation
 ansible-playbook -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit os_rhel10
-ansible-playbook -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit "env_sail:&class_laptop"
+ansible-playbook -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit "env_dev:&class_laptop"
 
 # Report-only (no changes) — same role, everything must be check-mode-safe
 ansible-playbook -i inventory/vlab/inventory.ini playbooks/stig/audit-stig.yml --check --diff
@@ -47,7 +47,7 @@ and `group_vars` from all three merge onto the host automatically:
 
 - `os_<name>` — alma, ol8, ol9, rhel8, rhel9, rhel10 → `group_vars/os_*.yml`
   (package manager, `os_family`, `os_stig_id` — control-set scope)
-- `env_<name>` — vlab, sail, noc, force, ... →
+- `env_<name>` — vlab, dev, ... →
   `inventory/<vlab|production>/group_vars/env_*.yml` (subnets, NTP,
   syslog target — kept inside the inventory dir so values never leak
   across inventories)

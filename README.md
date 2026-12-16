@@ -5,8 +5,8 @@ Linux 8/9, and RHEL 8/9/10, across two operating contexts:
 
 - **vlab** — flat lab network, VMs only, no environment segmentation
   (`inventory/vlab/`)
-- **production** — multiple VLANs (`sail`, `noc`, `force`, ...), each with a
-  mix of laptops, workstations, servers, and VMs (`inventory/production/`)
+- **production** — the dev VLAN, with a mix of laptops, workstations,
+  servers, and VMs (`inventory/production/`)
 
 ## Layout
 
@@ -28,7 +28,7 @@ Linux 8/9, and RHEL 8/9/10, across two operating contexts:
 Every host belongs to three groups — one per axis:
 
 - `os_<name>` — alma, ol8, ol9, rhel8, rhel9, rhel10
-- `env_<name>` — vlab, sail, noc, force, ...
+- `env_<name>` — vlab, dev, ...
 - `class_<name>` — laptop, workstation, server, vm (production only — vlab
   is VMs-only, so it's omitted there)
 
@@ -56,7 +56,7 @@ Run against a slice with standard Ansible group math, e.g.:
 
 ```
 ansible-playbook -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit os_rhel10
-ansible-playbook -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit "env_sail:&class_laptop"
+ansible-playbook -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit "env_dev:&class_laptop"
 ```
 
 **Before running for real: provision an ECDSA or RSA SSH key for the
