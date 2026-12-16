@@ -23,16 +23,11 @@ does not get a per-run log from this setup.
 
 ## Log location and access
 
-By default, logs go to `/var/log/ansible/`. The directory must be writable by
-the account running Ansible. For example, an administrator can provision an
-owner-only directory for the current user with:
+By default, logs go to `/tmp/log/ansible/`. The wrapper creates the directory
+with mode `0700` if it is missing, and the account running Ansible must be able
+to write to it.
 
-```bash
-sudo install -d -o "$USER" -g "$USER" -m 0700 /var/log/ansible
-```
-
-The wrapper also attempts to create the directory with mode `0700` if it is
-missing. It does not change permissions on an existing directory. Each log
+The wrapper does not change permissions on an existing directory. Each log
 file is created exclusively with owner-only permissions (`0600`).
 
 Set `ANSIBLE_RUN_LOG_DIR` to use a different writable directory:
@@ -78,6 +73,7 @@ Review new secret-bearing tasks as they are added.
 
 ## Retention
 
-The wrapper does not delete or rotate logs. Choose and configure a retention
-policy for the control node, including whether logs should be archived or
-removed after a defined period.
+The wrapper does not delete or rotate logs. Because `/tmp` is commonly cleaned
+by system policy or reboot, use `ANSIBLE_RUN_LOG_DIR` to select a persistent
+directory if logs must be retained. Choose and configure a retention policy,
+including whether logs should be archived or removed after a defined period.

@@ -60,12 +60,8 @@ tools/scripts/ansible-playbook-logged -i inventory/production/inventory.ini play
 ```
 
 The wrapper writes Ansible's displayed output to a unique, owner-readable log
-under `/var/log/ansible/` on the control node for each run. Provision the
-directory for the account running the playbooks before use, for example:
-
-```
-sudo install -d -o "$USER" -g "$USER" -m 0700 /var/log/ansible
-```
+under `/tmp/log/ansible/` on the control node for each run. It creates the
+directory with mode `0700` if needed.
 
 Override the location with `ANSIBLE_RUN_LOG_DIR` when needed. Review secret-
 handling tasks before logging runs; use `no_log: true` where sensitive task

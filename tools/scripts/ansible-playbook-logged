@@ -2,7 +2,7 @@
 # Run ansible-playbook with a separate controller-side log for this invocation.
 set -euo pipefail
 
-log_dir=${ANSIBLE_RUN_LOG_DIR:-/var/log/ansible}
+log_dir=${ANSIBLE_RUN_LOG_DIR:-/tmp/log/ansible}
 mkdir -p -m 0700 -- "$log_dir"
 if [[ ! -d "$log_dir" || ! -w "$log_dir" ]]; then
   printf 'Log directory is not writable: %s\n' "$log_dir" >&2
