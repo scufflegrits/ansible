@@ -32,25 +32,22 @@ Hosts are assigned groups along these axes:
 - `class_<name>` — laptop, workstation, server, vm (production only — vlab
   is VMs-only, so it's omitted there)
 
-`group_vars` from all three merge onto each host automatically. `os_*` and
-`class_*` vars live at the repo root (identical regardless of environment);
-`env_*` vars live inside each inventory directory (`inventory/vlab/group_vars/`,
-`inventory/production/group_vars/`) so they never leak across inventories.
+Ansible merges the matching `group_vars` onto each host. OS and class values
+live in the repository's root `group_vars/` directory. They are shared across
+environments. Environment values live inside their inventory directories:
+`inventory/vlab/group_vars/` and `inventory/production/group_vars/`.
 
 `playbooks/stig/group_vars` and `playbooks/maintenance/group_vars` are
-symlinks to the root `group_vars/`, not duplicates — Ansible only
-auto-loads a `group_vars/` directory that sits next to the inventory
-file or the playbook being run, not just anywhere in the repo. Without
-one, `os_*`/`class_*` vars silently never load in a real
-`ansible-playbook` run (they still resolve under `ansible-inventory` and
-ad-hoc `ansible -m debug`, which use looser base-dir rules, and under
-Molecule, which injects them directly as host vars — so this only shows
-up on the real inventory path). Every subdirectory under `playbooks/`
-that holds an entry-point playbook (one actually passed to
-`ansible-playbook`, not just `import`ed) needs its own copy of this
-symlink. Keep them symlinks rather than copying the files into each
-inventory's own `group_vars/`, which would duplicate OS/class values per
-environment instead of sharing them.
+symlinks to the root `group_vars/`. Ansible loads vars from directories next
+to the inventory or playbook; it does not search the whole repository. Without
+these symlinks, OS and class vars are silently missing during a regular
+`ansible-playbook` run.
+
+Other commands can hide this problem. `ansible-inventory` and ad hoc
+`ansible -m debug` use different base-directory rules. Molecule injects the
+values as host vars. Each playbook directory used as an entry point needs its
+own `group_vars` symlink. Keep these as symlinks so shared values don't drift
+between copies.
 
 Run against a slice with standard Ansible group math, e.g.:
 
@@ -66,142 +63,129 @@ tools/scripts/ansible-playbook-logged \
   --limit "env_dev:&class_laptop"
 ```
 
-The wrapper writes Ansible's displayed output to a unique, owner-readable log
-under `/tmp/log/ansible/` on the control node for each run. It creates the
-directory with mode `0700` if needed.
+The wrapper writes Ansible's displayed output to a separate log for each run.
+Logs are stored under `/tmp/log/ansible/` on the control node. If needed, the
+wrapper creates that directory with mode `0700`.
 
-Override the location with `ANSIBLE_RUN_LOG_DIR` when needed. Review secret-
-handling tasks before logging runs; use `no_log: true` where sensitive task
-output must be suppressed, and avoid exposing secrets through debug output.
+Set `ANSIBLE_RUN_LOG_DIR` to use a different location. Logs can contain
+sensitive task output. Review secret-handling tasks and use `no_log: true`
+where appropriate. Avoid printing secrets with debug tasks.
 
-**Before running for real: provision an ECDSA or RSA SSH key for the
-target first.** `ssh.yml`'s FIPS crypto-policy switch (V-257989/etc.)
-immediately restricts sshd to FIPS-approved public-key algorithms —
-Ed25519 isn't one, so an admin reaching the host with an Ed25519-only key
-loses key-based SSH access the moment that task runs (password auth, if
-enabled, still works). Confirmed against a real host; correct/intended
-FIPS behavior, not a role bug — see the comment in `ssh.yml` above that
-task.
+**Before applying the role to a real host, configure an ECDSA or RSA SSH
+key.** The FIPS policy task in `ssh.yml` (V-257989/etc.) restricts sshd to
+FIPS-approved public-key algorithms. Ed25519 is not one of them. An admin
+using only an Ed25519 key will lose key-based access after the task runs.
+Password authentication still works if it is enabled. This is intended FIPS
+behavior; see the comment above the task in `ssh.yml`.
 
 ## Testing
 
-`roles/rhel_stig/molecule/default/` tests the role itself (converges
-cleanly, is idempotent) using Podman — it is not a STIG compliance
-framework; that's a scanner's job against real vlab/production hosts.
-All six targets are covered: Alma Linux 9, Oracle Linux 8/9, and RHEL
-8/9/10 (RHEL via Red Hat's UBI-init images, since real RHEL requires a
-subscription — a minimal package subset, so treat those three as testing
-the role's logic, not a stand-in for a real RHEL compliance target).
+`roles/rhel_stig/molecule/default/` tests whether the role converges and is
+idempotent in Podman. It does not assess STIG compliance. Use Evaluate-STIG
+against real systems for compliance evidence.
+
+Molecule covers Alma Linux 9, Oracle Linux 8/9, and RHEL 8/9/10. The RHEL
+containers use Red Hat's UBI-init images. They require a subscription for some
+packages and have a smaller package set, so these tests check role behavior,
+not compliance on a full RHEL system.
 
 ```bash
 cd roles/rhel_stig
 ~/.venv/bin/molecule test
 ```
 
-See `roles/rhel_stig/molecule/README-molecule.md` for how Molecule and
-Podman fit together, running just one control-topic during development
-instead of the full role, and forks/parallelism tuning.
+See `roles/rhel_stig/molecule/README-molecule.md` for setup instructions,
+running one control topic during development, and tuning parallelism.
 
 ### Swapping in real RHEL images (requires a Red Hat subscription)
 
-The RHEL 8/9/10 platforms currently use `registry.access.redhat.com/ubiN/ubi-init`
-(free, no login, but a minimal package subset). If you have an active Red
-Hat subscription, real RHEL container images live on `registry.redhat.io`
-instead — that registry requires authentication, UBI's does not.
+The RHEL 8/9/10 platforms use `registry.access.redhat.com/ubiN/ubi-init`.
+These images are free to pull but contain a minimal package set. With an
+active Red Hat subscription, you can use full RHEL images from
+`registry.redhat.io`. That registry requires authentication.
 
-1. **Confirm your subscription has Simple Content Access (SCA) enabled.**
-   Most subscriptions activated since 2021 have this by default — it's what
-   lets an account pull entitled content without attaching a specific
-   subscription/manifest first. Check under Subscriptions on
-   [access.redhat.com](https://access.redhat.com) if unsure.
+1. **Confirm Simple Content Access (SCA) is enabled.** It lets an account
+   pull entitled content without attaching a subscription manifest. Many
+   newer subscriptions have it enabled by default. Check Subscriptions at
+   [access.redhat.com](https://access.redhat.com) if you're unsure.
 1. **Create a registry service account** at
-   [access.redhat.com/terms-based-registry](https://access.redhat.com/terms-based-registry/)
-   rather than using your personal SSO password directly — it gives you a
-   registry-scoped username/token pair you can revoke independently.
+   [access.redhat.com/terms-based-registry](https://access.redhat.com/terms-based-registry/).
+   Use its registry-scoped username and token instead of your personal SSO
+   password. You can revoke the service account independently.
 1. **Log in with Podman:**
    ```bash
    podman login registry.redhat.io
    ```
-   using the service account username and token. Credentials land in
-   `~/.config/containers/auth.json`, not in this repo — never commit that
-   file or paste the token into a playbook/inventory.
-1. **Look up the exact repository and tag** for RHEL 8, 9, and 10 base
-   images in the [Red Hat Ecosystem Catalog](https://catalog.redhat.com)
-   (search "Red Hat Enterprise Linux"). Repository paths and whether a
-   separate systemd/`-init` variant exists (mirroring the `ubi-init`
-   pattern already used here) can change per release, so confirm there
-   rather than trusting a guessed path. Sanity-check with a plain pull
-   first, e.g.:
+   Enter the service account username and token when prompted. Podman stores
+   them in `~/.config/containers/auth.json`. Do not commit that file or put
+   the token in an inventory or playbook.
+1. **Look up the repository and tag** for each RHEL version in the
+   [Red Hat Ecosystem Catalog](https://catalog.redhat.com) by searching for
+   "Red Hat Enterprise Linux." Image paths and `-init` variants can differ
+   by release. Confirm the current path in the catalog, then test it with a
+   pull. For example:
    ```bash
    podman pull registry.redhat.io/rhel8/rhel-init:latest
    ```
-1. **Swap the image** in `roles/rhel_stig/molecule/default/molecule.yml`
-   for each `rhel_stig-rhel8`/`rhel9`/`rhel10` platform entry once the pull
-   succeeds, then re-run `molecule test` to confirm convergence still
-   passes against the real image.
+1. **Update the image** in `roles/rhel_stig/molecule/default/molecule.yml`
+   for the RHEL platform entries. Then rerun `molecule test` to check
+   convergence against those images.
 
 ## Compliance scanning (Evaluate-STIG)
 
-`tools/Evaluate-STIG/Evaluate-STIG_1.2607.0/Evaluate-STIG/` is DISA's
-official scanner — the source of real compliance evidence for this
-project. It is not related to [Molecule](#testing): Molecule only proves
-the `rhel_stig` role's own logic converges and is idempotent; Evaluate-STIG
-is what actually scans a live host and produces checklist evidence
-(CKL/CKLB) against the real DISA benchmarks.
+`tools/Evaluate-STIG/Evaluate-STIG_1.2607.0/Evaluate-STIG/` contains DISA's
+official scanner. It produces checklist evidence (CKL/CKLB) against the
+benchmarks on live systems.
 
-**Coverage of this project's six targets** (checked against the bundled
-`Modules/Scan-*_Checks/` — run `--ListSupportedProducts` for the full,
-current list):
+Molecule and Evaluate-STIG have different jobs. Molecule checks whether the
+`rhel_stig` role converges and is idempotent. Evaluate-STIG checks the live
+system's configuration against the STIG.
 
-| OS                 | Native support                                                                                              |
-| ------------------ | ----------------------------------------------------------------------------------------------------------- |
-| RHEL 8 / 9 / 10    | Yes — `Scan-RHEL8`, `Scan-RHEL9`, `Scan-RHEL10`                                                             |
-| Oracle Linux 8 / 9 | Yes — `Scan-Oracle8`, `Scan-Oracle9` (Oracle Linux, confirmed by module content — not Oracle DB)            |
-| Alma Linux 9       | No native module — confirmed no `Alma` entry exists anywhere in `xml/STIGList.xml`. Two options, see below. |
+The table summarizes native scanner coverage for this project's six OS
+targets. It is based on the bundled `Modules/Scan-*_Checks/` modules. Run
+`--ListSupportedProducts` for the scanner's current product list.
 
-**Alma Linux 9 — two scanning options, real tradeoff between them:**
+| OS | Native scanner support |
+| --- | --- |
+| RHEL 8/9/10 | Yes: `Scan-RHEL8`, `Scan-RHEL9`, `Scan-RHEL10` |
+| Oracle Linux 8/9 | Yes: `Scan-Oracle8`, `Scan-Oracle9` (the OS, not the database) |
+| Alma Linux 9 | No native module; see the options below. |
 
-1. **Manual XCCDF drop-in.** `StigContent/Manual/` is
-   Evaluate-STIG's drop-in location for STIGs it doesn't natively support,
-   so `tools/stig/U_CL_AlmaLinux_OS_9_STIG_V1R7_Manual-xccdf.xml` is
-   symlinked there (`StigContent/Manual/U_CL_AlmaLinux_OS_9_STIG_V1R7_Manual-xccdf.xml`)
-   — keeps `tools/stig/` as the single source of truth instead of a second
-   copy that can drift. Gets you the *correct* Alma STIG V-IDs in the
-   checklist, but there is no PowerShell check module behind a
-   manually-dropped STIG, so nothing is actually evaluated automatically —
-   every finding lands as "Not Reviewed" pending manual review.
-1. **`--ForceSTIG RHEL9`** (the actual default —
-   `roles/evaluate_stig/defaults/main.yml`'s `evaluate_stig_alma_mode: force_rhel9`, chosen so a real Alma run produces *something* to look
-   at rather than an all-"Not Reviewed" checklist). RHEL9's entry in
-   `xml/STIGList.xml` gates
-   itself with `<DetectionCode>Test-IsRunningOS -Version RHEL9</DetectionCode>`,
-   which normally excludes Alma. `--ForceSTIG` (`Ignore detection of STIG applicability and forcefully run a scan of selected STIG(s)`) bypasses
-   that gate and runs the real, automated `Scan-RHEL9_Checks` module
-   against the Alma host — actual Pass/Fail results, not a static
-   checklist. The cost: results come back labeled under RHEL9's benchmark
-   and V-IDs, not Alma's official ones, and Evaluate-STIG logs its own
-   warning when this is used — `Evaluate-STIG results are not guaranteed with this option. Use at own risk.` — since RHEL9-specific check logic
-   (paths, package names, defaults) isn't guaranteed to hold on Alma even
-   though the two are binary-compatible.
+Alma Linux 9 has no native Evaluate-STIG module. Choose one of these options:
 
-Option (2) has been tested against Alma Linux 9. Treat its findings as
-diagnostic and manually review them against the host configuration:
-forced RHEL 9 checks can produce false positives or expose genuine gaps,
-and some controls may not apply to a particular system. `--ForceSTIG
-RHEL9` isn't Alma-exclusive either — an OS
-*with* a native module can still be forced onto RHEL9's for a specific
-scan by setting `evaluate_stig_select: ""` in that host's `host_vars`
-(see `inventory/vlab/host_vars/oracle9.yml`, and
-`roles/evaluate_stig/tasks/main.yml`'s comment on why the `set_fact`
-computing that var has to check for an existing value first rather than
-unconditionally recomputing it).
+1. **Drop in the Alma XCCDF file for manual review.** Evaluate-STIG reads
+   unsupported STIGs from `StigContent/Manual/`. This repo symlinks
+   `tools/stig/U_CL_AlmaLinux_OS_9_STIG_V1R7_Manual-xccdf.xml` into that
+   directory, keeping `tools/stig/` as the source of truth. The checklist
+   uses Alma's V-IDs, but there is no check module to evaluate findings.
+   They remain "Not Reviewed" until reviewed manually.
+1. **Force the RHEL 9 scanner.** This is the default, set by
+   `evaluate_stig_alma_mode: force_rhel9` in
+   `roles/evaluate_stig/defaults/main.yml`. Evaluate-STIG normally excludes
+   Alma because the RHEL 9 product checks the operating system version.
+   `--ForceSTIG RHEL9` bypasses that detection and runs the RHEL 9 checks on
+   Alma.
+
+   The scan produces automated results, but labels them with the RHEL 9
+   benchmark and V-IDs. RHEL 9 check logic may not fit Alma's paths, package
+   names, or defaults. Evaluate-STIG also warns that results from a forced
+   scan are not guaranteed.
+
+The forced RHEL 9 scan has been tested on Alma Linux 9. Treat its results as
+diagnostic and review them against the host. It can produce false positives,
+miss real gaps, or report controls that do not apply.
+
+You can also force the RHEL 9 scanner on a host with native support. Set
+`evaluate_stig_select: ""` in that host's `host_vars`, as in
+`inventory/vlab/host_vars/oracle9.yml`. The role preserves that explicit
+override when it determines which product to scan.
 
 **Prerequisite**: Evaluate-STIG's Bash wrapper shells out to PowerShell
 (`pwsh`) to run the actual `Evaluate-STIG.ps1` engine. Install `pwsh` on
 each scan target; `Prerequisites/Test-Prerequisites.sh` checks for it.
 
-**Manual invocation** (run locally on the host being scanned — this tool
-inspects local system state, it isn't a remote/SSH scanner):
+Run the scanner locally on the target. It inspects local system state; it is
+not a remote or SSH scanner.
 
 ```bash
 cd tools/Evaluate-STIG/Evaluate-STIG_1.2607.0/Evaluate-STIG
@@ -209,20 +193,23 @@ sudo ./Evaluate-STIG_Bash.sh --ListApplicableProducts   # preview what would be 
 sudo ./Evaluate-STIG_Bash.sh --Output CKLB --OutputPath /tmp/evaluate-stig-results
 ```
 
-**Automated invocation**: `playbooks/maintenance/install-powershell.yml` (`roles/pwsh`)
-installs PowerShell from a vendored RPM
-(`tools/rpm/powershell-7.6.5-1.rh.x86_64.rpm`) on the target;
-`playbooks/stig/evaluate-stig.yml` (`roles/evaluate_stig`) stages the tool,
-runs the scan with the right `--SelectSTIG`/`--ForceSTIG` for that host's
-OS (`roles/evaluate_stig/vars/select_stig_map.yml`), and fetches CKLB
-results back to the controller under `evaluate-stig-results/<inventory_hostname>/`
-(gitignored — host-specific evidence, not source):
+For an automated scan, first run
+`playbooks/maintenance/install-powershell.yml`. The `roles/pwsh` role
+installs PowerShell from the vendored RPM at
+`tools/rpm/powershell-7.6.5-1.rh.x86_64.rpm`.
+
+Then run `playbooks/stig/evaluate-stig.yml`. The `roles/evaluate_stig` role
+stages the scanner and selects the product for the target OS using
+`roles/evaluate_stig/vars/select_stig_map.yml`. It fetches the CKLB results
+to `evaluate-stig-results/<inventory_hostname>/` on the controller. That
+directory is gitignored because the checklists are host-specific evidence.
 
 ```bash
 tools/scripts/ansible-playbook-logged \
   -i inventory/vlab/inventory.ini \
   playbooks/maintenance/install-powershell.yml \
   --limit rhel9
+
 tools/scripts/ansible-playbook-logged \
   -i inventory/vlab/inventory.ini \
   playbooks/stig/evaluate-stig.yml \
@@ -231,14 +218,14 @@ tools/scripts/ansible-playbook-logged \
 
 ### Evaluate-STIG answer files
 
-The scan playbook can optionally deploy answer files before scanning. Put
-product-specific XML files in
-`roles/evaluate_stig/files/answerfiles/<os_stig_id>/`. Create this directory
-if it does not exist, and include at least one XML file before pushing to a
-target. Evaluate-STIG matches the file's root
-`<STIGComments Name="...">` to its product ShortName (for example,
-`RHEL9`), so keep files for each STIG product needed by that OS in the same
-directory. The vendored Evaluate-STIG
+The scan playbook can deploy answer files before scanning. Put product XML
+files in `roles/evaluate_stig/files/answerfiles/<os_stig_id>/`. Create this
+directory if it does not exist. Include at least one XML file before pushing
+to a target.
+
+Evaluate-STIG matches each file's root `<STIGComments Name="...">` to the
+product ShortName, such as `RHEL9`. Keep files for every STIG product needed
+by that OS in the same directory. The vendored
 `AnswerFiles/Template_AnswerFile.xml` documents the XML schema.
 
 To push the files and scan in one run, opt in explicitly:
@@ -251,66 +238,65 @@ tools/scripts/ansible-playbook-logged \
   -e evaluate_stig_push_answerfile=true
 ```
 
-The default is disabled. To deploy files without scanning, use
-`playbooks/stig/evaluate-stig-answerfile-push.yml` after the scanner has been
-staged on the targets. Both workflows copy XMLs to
-`/opt/evaluate-stig/Evaluate-STIG/AnswerFiles/`; they do not remove files
-already there. Review and remove obsolete answer files deliberately.
+Answer-file deployment is disabled by default. To deploy without scanning,
+use `playbooks/stig/evaluate-stig-answerfile-push.yml` after staging the
+scanner on the targets.
 
-An answer's `ExpectedStatus` must match Evaluate-STIG's initial status for
-that finding or the answer is ignored. Treat any `ValidTrueStatus` or
-`ValidFalseStatus` that changes the checklist result as a compliance
-disposition requiring review. Test new answer files on representative hosts
-first. The deployment task suppresses copy details in Ansible output, while
-the run log still records the task result and deployment count.
+Both workflows copy XML files to
+`/opt/evaluate-stig/Evaluate-STIG/AnswerFiles/`. They leave existing files
+there, including obsolete ones. Review and remove obsolete files deliberately.
 
-Success is verified by diffing the target's output directory before and
-after the scan runs, not by trusting the wrapper script's exit code — a
-missing prerequisite can make the underlying `pwsh` engine fail within
-seconds while the wrapper still reports success.
+An answer's `ExpectedStatus` must match the finding's initial status, or
+Evaluate-STIG ignores that answer. A `ValidTrueStatus` or `ValidFalseStatus`
+can change the checklist result. Treat such changes as compliance dispositions
+that need review. Test new answer files on representative hosts first.
+
+Ansible suppresses file-copy details in its output. The run log still records
+the task result and how many files were deployed.
+
+The playbook checks the target's output directory before and after scanning
+to confirm that a new checklist was created. This matters because a missing
+prerequisite can make the PowerShell engine fail while the wrapper still
+returns a successful exit code.
 
 ## Secrets (ansible-vault)
 
-A handful of controls need a real secret, not just a config value —
-currently just the GRUB bootloader superuser password
-(`roles/rhel_stig/vars/vault_bootloader.yml`, V-257787). These live
-`ansible-vault`-encrypted and are safe to commit in that state.
+One control currently needs a secret: the GRUB bootloader superuser password
+(`roles/rhel_stig/vars/vault_bootloader.yml`, V-257787). The file is encrypted
+with Ansible Vault and is safe to commit in that state.
 
-The vault's own decryption key is deliberately **not** in this repo —
-`ansible.cfg`'s `vault_password_file` points at
-`~/.ansible/vault-ansible-stig.pass`, a random key generated once
-(`openssl rand -base64 32`) and kept outside version control. With that
-file present, `ansible-vault`/`ansible-playbook` pick it up automatically
-— no `--vault-password-file` or `--ask-vault-pass` flag needed. If that
-key file is ever lost, existing vaulted content can't be recovered —
-generate a new key and re-encrypt affected files with fresh values (for
-`vault_bootloader.yml`, that means generating a new GRUB password hash
-per the section below and vault-encrypting it under the new key).
+The decryption key is not stored in this repository. `ansible.cfg` points
+to `~/.ansible/vault-ansible-stig.pass`, which must be created separately
+and kept out of version control. Once present, Ansible uses it automatically.
+If the key is lost, the vaulted content cannot be recovered. Generate a new
+key and re-encrypt the affected files with fresh values.
 
-**Adding a new vaulted value**: write the plaintext YAML to a scratch
-file, then `ansible-vault encrypt scratch.yml --output roles/rhel_stig/vars/vault_<name>.yml` (or `ansible-vault create` directly, if an
-editor is available) — never pass plaintext secret content through a
-non-vault `Write`. **The plaintext password itself should never be
-generated by, or pass through, Ansible/an AI agent** — see
-`system_hardening/grub.yml`'s header for why `grub2-mkpasswd-pbkdf2` (a
-human runs it interactively, by hand, and only the resulting one-way
-hash gets vaulted) is the pattern to follow for any future secret in
-this same category.
+To add a vaulted value, write its YAML to a temporary file and encrypt it:
+
+```bash
+ansible-vault encrypt scratch.yml \
+  --output roles/rhel_stig/vars/vault_<name>.yml
+```
+
+For the GRUB password, generate the hash interactively with
+`grub2-mkpasswd-pbkdf2`. Store only the hash in the vaulted file. See the
+comments in `system_hardening/grub.yml` for details.
 
 ## Status
 
-All ten control topics (`audit/`, `auth_pam/`, `ssh.yml`, `firewall.yml`,
-`banners.yml`, `filesystem/`, `selinux.yml`, `rsyslog.yml`,
-`system_hardening/`, `network_services.yml`) are implemented and passing
-`molecule test` across all six platforms. Some supported systems have also
-received live-host validation. See `docs/roadmap.md` for planned work and
-`docs/waiver/` for documented exceptions. Inventory examples may contain
-placeholder host entries; review them before using against a real fleet.
+All ten control topics are implemented and pass `molecule test` across the
+six supported platforms. Some systems have also received live-host
+validation. See `docs/roadmap.md` for planned work and `docs/waiver/` for
+documented exceptions.
 
-Tasks that can't run meaningfully inside a Molecule/Podman container
-(service starts, `augenrules --load`, `grubby` kernel args, package
-installs where the UBI substitute images lack the package entirely) are
-guarded by `rhel_stig_in_container` (`roles/rhel_stig/defaults/main.yml`)
-and skipped there — config file content still gets deployed and
-idempotency-tested regardless. Real service/kernel/package behavior is
-Evaluate-STIG's job against real vlab/production hosts.
+Inventory examples may contain placeholders. Review them before using this
+repository against a real fleet.
+
+Some tasks cannot run meaningfully inside Molecule's Podman containers. These
+include service starts, `augenrules --load`, `grubby` kernel arguments, and
+package installs for packages missing from the UBI images. The role skips
+those tasks when `rhel_stig_in_container` is set, but still deploys and
+idempotency-tests the configuration files.
+
+Evaluate-STIG checks real service, kernel, and package behavior on target
+systems.
