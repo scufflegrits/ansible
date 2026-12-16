@@ -9,3 +9,6 @@ evaluate-stig-results/
 # Session working notes (decisions needing input, bug write-ups, etc.)
 # — not redistributed source, kept out of git.
 request-*
+
+# Private local plans and operational notes; never commit these files.
+private/

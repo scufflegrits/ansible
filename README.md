@@ -55,9 +55,21 @@ environment instead of sharing them.
 Run against a slice with standard Ansible group math, e.g.:
 
 ```
-ansible-playbook -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit os_rhel10
-ansible-playbook -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit "env_dev:&class_laptop"
+tools/scripts/ansible-playbook-logged -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit os_rhel10
+tools/scripts/ansible-playbook-logged -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit "env_dev:&class_laptop"
 ```
+
+The wrapper writes Ansible's displayed output to a unique, owner-readable log
+under `/var/log/ansible/` on the control node for each run. Provision the
+directory for the account running the playbooks before use, for example:
+
+```
+sudo install -d -o "$USER" -g "$USER" -m 0700 /var/log/ansible
+```
+
+Override the location with `ANSIBLE_RUN_LOG_DIR` when needed. Review secret-
+handling tasks before logging runs; use `no_log: true` where sensitive task
+output must be suppressed, and avoid exposing secrets through debug output.
 
 **Before running for real: provision an ECDSA or RSA SSH key for the
 target first.** `ssh.yml`'s FIPS crypto-policy switch (V-257989/etc.)
@@ -206,8 +218,8 @@ results back to the controller under `evaluate-stig-results/<inventory_hostname>
 (gitignored — host-specific evidence, not source):
 
 ```
-ansible-playbook -i inventory/vlab/inventory.ini playbooks/maintenance/install-powershell.yml --limit rhel9
-ansible-playbook -i inventory/vlab/inventory.ini playbooks/stig/evaluate-stig.yml --limit rhel9
+tools/scripts/ansible-playbook-logged -i inventory/vlab/inventory.ini playbooks/maintenance/install-powershell.yml --limit rhel9
+tools/scripts/ansible-playbook-logged -i inventory/vlab/inventory.ini playbooks/stig/evaluate-stig.yml --limit rhel9
 ```
 
 Success is verified by diffing the target's output directory before and

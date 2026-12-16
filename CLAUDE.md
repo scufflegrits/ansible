@@ -15,18 +15,18 @@ as variables and `when:` conditionals, never as per-OS role copies.
 
 ```bash
 # Syntax / lint (always pass -i explicitly — no default inventory, two exist)
-ansible-playbook --syntax-check -i inventory/vlab/inventory.ini playbooks/stig/apply-stig.yml
+tools/scripts/ansible-playbook-logged --syntax-check -i inventory/vlab/inventory.ini playbooks/stig/apply-stig.yml
 ansible-lint                                   # excludes tools/stig/ and tools/Evaluate-STIG/ (vendored content)
 
 # Apply remediation
-ansible-playbook -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit os_rhel10
-ansible-playbook -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit "env_dev:&class_laptop"
+tools/scripts/ansible-playbook-logged -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit os_rhel10
+tools/scripts/ansible-playbook-logged -i inventory/production/inventory.ini playbooks/stig/apply-stig.yml --limit "env_dev:&class_laptop"
 
 # Report-only (no changes) — same role, everything must be check-mode-safe
-ansible-playbook -i inventory/vlab/inventory.ini playbooks/stig/audit-stig.yml --check --diff
+tools/scripts/ansible-playbook-logged -i inventory/vlab/inventory.ini playbooks/stig/audit-stig.yml --check --diff
 
 # Run only one control topic
-ansible-playbook -i inventory/vlab/inventory.ini playbooks/stig/apply-stig.yml --tags audit
+tools/scripts/ansible-playbook-logged -i inventory/vlab/inventory.ini playbooks/stig/apply-stig.yml --tags audit
 
 # Role tests (Molecule + Podman) — proves the role converges cleanly and is
 # idempotent across all six platforms; it is NOT a STIG compliance check
@@ -34,8 +34,8 @@ cd roles/rhel_stig
 ~/.venv/bin/molecule test
 
 # Real compliance evidence — DISA's Evaluate-STIG scanner against a live host
-ansible-playbook -i inventory/vlab/inventory.ini playbooks/maintenance/install-powershell.yml --limit rhel9
-ansible-playbook -i inventory/vlab/inventory.ini playbooks/stig/evaluate-stig.yml --limit rhel9
+tools/scripts/ansible-playbook-logged -i inventory/vlab/inventory.ini playbooks/maintenance/install-powershell.yml --limit rhel9
+tools/scripts/ansible-playbook-logged -i inventory/vlab/inventory.ini playbooks/stig/evaluate-stig.yml --limit rhel9
 ```
 
 ## Architecture

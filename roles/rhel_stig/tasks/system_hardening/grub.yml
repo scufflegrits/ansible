@@ -58,6 +58,7 @@
     group: root
     mode: "0600"
   when: rhel_stig_grub_cfg_stat.stat.exists
+  no_log: true
   notify: Regenerate grub.cfg
 
 - name: V-257789 - set nondefault grub superuser name in 01_users

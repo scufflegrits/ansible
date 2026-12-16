@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Run ansible-playbook with a separate controller-side log for this invocation.
+set -euo pipefail
+
+log_dir=${ANSIBLE_RUN_LOG_DIR:-/var/log/ansible}
+mkdir -p -m 0700 -- "$log_dir"
+if [[ ! -d "$log_dir" || ! -w "$log_dir" ]]; then
+  printf 'Log directory is not writable: %s\n' "$log_dir" >&2
+  exit 1
+fi
+
+# Use the first positional argument as a readable label. Skip options that
+# consume a separate value; leave the original argument vector untouched.
+playbook_label=ansible-playbook
+skip_next=false
+for arg in "$@"; do
+  if [[ "$skip_next" == true ]]; then
+    skip_next=false
+    continue
+  fi
+  case "$arg" in
+    -e|--extra-vars|-i|--inventory|-l|--limit|-t|--tags|--skip-tags|\
+    -f|--forks|-M|--module-path|-u|--user|-T|--timeout|--private-key|\
+    --vault-id|--vault-password-file|--become-user|--become-method|\
+    --connection|--start-at-task)
+      skip_next=true
+      ;;
+    --*=*) ;;
+    -*) ;;
+    *)
+      playbook_label=${arg##*/}
+      break
+      ;;
+  esac
+done
+
+# Keep filenames predictable and safe even when a playbook path contains
+# spaces or punctuation. mktemp creates each file exclusively with mode 0600.
+playbook_label=$(printf '%s' "$playbook_label" | tr -c '[:alnum:]_.-' '_')
+timestamp=$(date '+%Y%m%dT%H%M%S')
+log_file=$(mktemp --tmpdir="$log_dir" "${timestamp}_${playbook_label}_XXXXXX.log")
+
+export ANSIBLE_LOG_PATH="$log_file"
+printf 'Ansible run log: %s\n' "$log_file" >&2
+exec ansible-playbook "$@"
