@@ -32,6 +32,10 @@ evaluate_stig_diff_reports_dir: "{{ playbook_dir }}/../../evaluate-stig-results/
 # all of them pushed at once, not one per OS.
 evaluate_stig_answerfile_src: "{{ playbook_dir }}/../../roles/evaluate_stig/files/answerfiles/{{ os_stig_id }}"
 
+# Answer files are not pushed unless explicitly enabled for an Evaluate-STIG
+# run. Use the standalone answerfile-push playbook to stage files separately.
+evaluate_stig_push_answerfile: false
+
 evaluate_stig_output_format: CKLB
 
 # Off by default: an AIDE-included scan (V-258135's real `aide --check`

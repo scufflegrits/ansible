@@ -177,11 +177,11 @@ current list):
    (paths, package names, defaults) isn't guaranteed to hold on Alma even
    though the two are binary-compatible.
 
-Option (2) has been run for real against the `alma9` vlab VM — see
-`TODO-DISA-ALMA9.md` for the actual results and how closely RHEL9's
-checks tracked reality there (several confirmed false positives, some
-genuine gaps, one control that's simply not applicable given `alma9`'s
-BIOS/UEFI mode). `--ForceSTIG RHEL9` isn't Alma-exclusive either — an OS
+Option (2) has been tested against Alma Linux 9. Treat its findings as
+diagnostic and manually review them against the host configuration:
+forced RHEL 9 checks can produce false positives or expose genuine gaps,
+and some controls may not apply to a particular system. `--ForceSTIG
+RHEL9` isn't Alma-exclusive either — an OS
 *with* a native module can still be forced onto RHEL9's for a specific
 scan by setting `evaluate_stig_select: ""` in that host's `host_vars`
 (see `inventory/vlab/host_vars/oracle9.yml`, and
@@ -217,6 +217,40 @@ results back to the controller under `evaluate-stig-results/<inventory_hostname>
 tools/scripts/ansible-playbook-logged -i inventory/vlab/inventory.ini playbooks/maintenance/install-powershell.yml --limit rhel9
 tools/scripts/ansible-playbook-logged -i inventory/vlab/inventory.ini playbooks/stig/evaluate-stig.yml --limit rhel9
 ```
+
+### Evaluate-STIG answer files
+
+The scan playbook can optionally deploy answer files before scanning. Put
+product-specific XML files in
+`roles/evaluate_stig/files/answerfiles/<os_stig_id>/`; the directory must
+contain at least one XML file for each target being pushed. Evaluate-STIG
+matches the file's root `<STIGComments Name="...">` to its product
+ShortName (for example, `RHEL9`), so keep files for each STIG product needed
+by that OS in the same directory. The vendored Evaluate-STIG
+`AnswerFiles/Template_AnswerFile.xml` documents the XML schema.
+
+To push the files and scan in one run, opt in explicitly:
+
+```bash
+tools/scripts/ansible-playbook-logged \
+  -i inventory/vlab/inventory.ini \
+  playbooks/stig/evaluate-stig.yml \
+  --limit rhel9 \
+  -e evaluate_stig_push_answerfile=true
+```
+
+The default is disabled. To deploy files without scanning, use
+`playbooks/stig/evaluate-stig-answerfile-push.yml` after the scanner has been
+staged on the targets. Both workflows copy XMLs to
+`/opt/evaluate-stig/Evaluate-STIG/AnswerFiles/`; they do not remove files
+already there. Review and remove obsolete answer files deliberately.
+
+An answer's `ExpectedStatus` must match Evaluate-STIG's initial status for
+that finding or the answer is ignored. Treat any `ValidTrueStatus` or
+`ValidFalseStatus` that changes the checklist result as a compliance
+disposition requiring review. Test new answer files on representative hosts
+first. The deployment task suppresses copy details in Ansible output, while
+the run log still records the task result and deployment count.
 
 Success is verified by diffing the target's output directory before and
 after the scan runs, not by trusting the wrapper script's exit code — a
@@ -256,14 +290,10 @@ this same category.
 All ten control topics (`audit/`, `auth_pam/`, `ssh.yml`, `firewall.yml`,
 `banners.yml`, `filesystem/`, `selinux.yml`, `rsyslog.yml`,
 `system_hardening/`, `network_services.yml`) are implemented and passing
-`molecule test` across all six platforms. `rhel9`, `alma9`, and `oracle9`
-are real, disposable vlab VMs with the full role applied and verified
-live (not just Molecule) — see `TODO.md` and the per-OS `TODO-DISA-*.md`
-session logs for exactly what's been diffed against which manual,
-verified against a real host, or left as a documented waiver/gap.
-`vlab-ol8-01`, `vlab-rhel8-01`, `vlab-rhel10-01`, and all of
-`inventory/production/` are still illustrative placeholder hosts —
-replace with real hostnames as they're provisioned.
+`molecule test` across all six platforms. Some supported systems have also
+received live-host validation. See `docs/roadmap.md` for planned work and
+`docs/waiver/` for documented exceptions. Inventory examples may contain
+placeholder host entries; review them before using against a real fleet.
 
 Tasks that can't run meaningfully inside a Molecule/Podman container
 (service starts, `augenrules --load`, `grubby` kernel args, package

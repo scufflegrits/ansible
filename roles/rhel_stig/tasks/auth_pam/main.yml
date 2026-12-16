@@ -19,8 +19,8 @@
 #   gating; see screen_lock.yml and smart_card.yml. Confirmed correctly
 #   applied against a real host again 2026-08-16 — a forced-RHEL9
 #   Evaluate-STIG scan against alma9 flagged V-258121 `open`, but
-#   `/etc/opensc.conf` genuinely has `card_drivers = cac;` live on disk —
-#   a scan false positive, not a real gap; see TODO-DISA-ALMA9.md.)
+#   `/etc/opensc.conf` genuinely has `card_drivers = cac;` on disk — a
+#   scan false positive, not a real gap.)
 # - docs/waiver/rhel9/V-258047.md, V-258058.md (72h temporary-account
 #   expiry, no unauthorized accounts) — both require a site-specific
 #   "this account is authorized/temporary" allowlist that doesn't exist.

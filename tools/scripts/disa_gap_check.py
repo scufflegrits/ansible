@@ -4,15 +4,12 @@ against this repo's roles/rhel_stig build-out by control *substance*,
 not V-ID.
 
 Why substance matching: each OS's DISA package uses its own disjoint V-ID
-scheme (confirmed empirically — RHEL 8, RHEL 9, and OL 8 share zero
-overlapping V-IDs even where the numeric ranges look adjacent), so a
-V-ID string match against roles/rhel_stig (built against RHEL 9's V-IDs)
-finds nothing. Instead, each DISA rule's config-file path, directive/
-option/package name is extracted and grepped for across the role — this
-is the exact method used by hand for the RHEL 8 diff pass
-(see TODO-DISA-RHEL8.md), generalized here into a reusable, reviewable
-tool instead of a one-off scratchpad script, so the still-open RHEL 10
-diff pass can reuse it unmodified.
+scheme (RHEL 8, RHEL 9, and OL 8 use disjoint V-IDs even where numeric
+ranges look adjacent), so a V-ID string match against roles/rhel_stig
+(built against RHEL 9's V-IDs) finds nothing. Instead, each DISA rule's
+config-file path, directive/option/package name is extracted and grepped
+for across the role. This approach is reusable across OS manuals and
+helps focus the required manual review.
 
 Input assumption, verified against every vendored tools/stig/*_Ansible
 package before writing this: each rule's task block is preceded by a
@@ -32,13 +29,11 @@ Two-pass matching, per rule:
      that actually discriminate this rule from its neighbors count.
 
 A rule is reported MATCHED if its specific pass hits 2+ distinct files
-(corroborated), NEEDS_REVIEW if exactly 1 (could be right, could be a
-prose false-positive — TODO-DISA-RHEL8.md hit both), or GAP if 0. This
-script only reports; it never edits the role. Every NEEDS_REVIEW/GAP
-row still needs a human to actually read the matched (or candidate)
-file, per the false-positive/false-negative lesson documented in
-TODO-DISA-RHEL8.md's methodology section — this tool narrows where to
-look, it doesn't replace looking.
+(corroborated), NEEDS_REVIEW if exactly 1 (a match may be incidental
+prose), or GAP if 0. This script only reports; it never edits the role.
+Every NEEDS_REVIEW/GAP row still needs human review of the matched or
+candidate files; this tool narrows where to look, it doesn't replace
+reading the code.
 
 Usage:
     tools/scripts/disa_gap_check.py \\
@@ -77,11 +72,9 @@ MODULE_KEYS = {
     "mount",
 }
 
-# Generic basenames/values that appear in dozens of unrelated rules sharing
-# one config file — including these in the "specific" pass would make every
-# rule in the file look "matched" via any other rule's file reference. See
-# the module docstring and TODO-DISA-RHEL8.md's methodology section for the
-# false-positive this caused there (rsyslog.yml's prose comments).
+# Generic basenames/values that appear in many unrelated rules sharing one
+# config file — including these in the "specific" pass would make rules look
+# matched through unrelated file references.
 GENERIC_TERMS = {
     "login.defs",
     "config",
@@ -96,11 +89,8 @@ GENERIC_TERMS = {
 JINJA_RE = re.compile(r"{{.*}}")
 
 # Regex noise to strip from a `regexp:` field before treating what's left
-# as a literal directive name — the raw regexp string (anchors, `\s*`,
-# `(?i)`, alternation) never appears verbatim in the role, which silently
-# turned every regexp-matched rule into a false "gap" until this was added.
-# This is the exact "mangled regexp: field" failure TODO-DISA-RHEL8.md's
-# hand pass had to catch manually; here it's handled structurally instead.
+# as a literal directive name. Anchors and regex operators don't appear
+# verbatim in the role, so extract the meaningful tokens before matching.
 REGEX_NOISE_RE = re.compile(r"\(\?i\)|\\s\*|\\s\+|\\b|[$^]")
 DIRECTIVE_TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z0-9_.\-]{2,}")
 

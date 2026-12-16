@@ -81,7 +81,8 @@
 # /etc/sudoers*` - it never actually exercises `sudo`, so this breaks
 # silently past the scanner. Recovered via `su` (unaffected, since it
 # doesn't consult /etc/sudoers) rather than being locked out of root
-# entirely. See TODO-DISA-RHEL10-TRIAGE.md for the full writeup.
+# entirely. This task remains unimplemented pending a separately planned
+# SELinux account-domain rollout and validation.
 #
 # Making this control actually work requires first remapping admin
 # accounts off unconfined_u (e.g. `semanage login -a -s staff_u <user>`)

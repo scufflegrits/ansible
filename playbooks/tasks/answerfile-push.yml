@@ -1,0 +1,71 @@
+---
+- name: Check that Evaluate-STIG is staged on the target
+  ansible.builtin.stat:
+    path: "{{ evaluate_stig_remote_tool_dir }}/AnswerFiles"
+  register: evaluate_stig_answerfile_remote_dir
+
+- name: Require the staged Evaluate-STIG AnswerFiles directory
+  ansible.builtin.assert:
+    that:
+      - evaluate_stig_answerfile_remote_dir.stat.exists
+      - evaluate_stig_answerfile_remote_dir.stat.isdir
+    fail_msg: >-
+      Evaluate-STIG AnswerFiles directory is missing at
+      {{ evaluate_stig_remote_tool_dir }}/AnswerFiles. Run
+      playbooks/stig/evaluate-stig.yml to stage the scanner first.
+
+- name: Check the controller-side answer-file directory
+  ansible.builtin.stat:
+    path: "{{ evaluate_stig_answerfile_src }}"
+  register: evaluate_stig_answerfile_local_dir
+  delegate_to: localhost
+  become: false
+
+- name: Require the controller-side answer-file directory
+  ansible.builtin.assert:
+    that:
+      - evaluate_stig_answerfile_local_dir.stat.exists
+      - evaluate_stig_answerfile_local_dir.stat.isdir
+    fail_msg: >-
+      Answer-file source directory does not exist:
+      {{ evaluate_stig_answerfile_src }}
+  delegate_to: localhost
+  become: false
+
+- name: Find answer-file XMLs for this OS
+  ansible.builtin.find:
+    paths: "{{ evaluate_stig_answerfile_src }}"
+    patterns: "*.xml"
+    file_type: file
+    recurse: false
+  register: evaluate_stig_answerfile_files
+  delegate_to: localhost
+  become: false
+
+- name: Require at least one answer-file XML
+  ansible.builtin.assert:
+    that: (evaluate_stig_answerfile_files.files | length) > 0
+    fail_msg: >-
+      No answer-file XMLs found in {{ evaluate_stig_answerfile_src }}.
+      Add at least one file whose STIGComments Name matches a product
+      scanned on this OS before running the push playbook.
+  delegate_to: localhost
+  become: false
+
+- name: Copy answer-file XMLs to the target's Evaluate-STIG directory
+  ansible.builtin.copy:
+    src: "{{ item.path }}"
+    dest: "{{ evaluate_stig_remote_tool_dir }}/AnswerFiles/{{ item.path | basename }}"
+    owner: root
+    group: root
+    mode: "0660"
+  loop: "{{ evaluate_stig_answerfile_files.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+  no_log: true
+
+- name: Report answer-file deployment count
+  ansible.builtin.debug:
+    msg: >-
+      Pushed {{ evaluate_stig_answerfile_files.files | length }} answer-file
+      XML(s) to {{ evaluate_stig_remote_tool_dir }}/AnswerFiles/.

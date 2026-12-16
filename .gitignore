@@ -12,3 +12,6 @@ request-*
 
 # Private local plans and operational notes; never commit these files.
 private/
+
+# Internal work logs live under private/; public project status is in docs/roadmap.md.
+/TODO*

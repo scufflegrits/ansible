@@ -10,8 +10,7 @@
 # (V-257937). The original stub header here anticipated needing
 # env_subnet-style values for zone/rule scoping — that turned out
 # unnecessary, since V-257937 is scoped by service/zone/interface, not by
-# source subnet. See TODO.md for the (now-fixed) env_subnet/env_subnets
-# naming inconsistency this file never ended up consuming either way.
+# source subnet; this role does not need environment subnet values here.
 #
 # V-257939 (RHEL-09-25xxxx network-hardening bucket) lands here too since
 # it's a firewalld.conf setting, same file the backend task below edits.

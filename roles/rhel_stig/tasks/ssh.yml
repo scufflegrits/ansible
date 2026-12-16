@@ -8,8 +8,7 @@
 # - V-257981 (DoD banner on SSH logon) — same remediation as the CLI/GUI
 #   banner controls (point sshd's Banner directive at /etc/issue), already
 #   implemented in banners.yml as V-230225 (that file's RHEL 8 V-ID;
-#   RHEL 9's V-257981 still needs cross-referencing in during banners.yml's
-#   own RHEL 9 diff pass — see TODO.md).
+#   also cross-referenced as RHEL 9's V-257981 in banners.yml).
 # - V-258201/V-258202 (audit ssh-agent/ssh-keysign command use) — audit
 #   watch rules, already implemented in audit/rules_d.yml as part of the
 #   original 89-control audit sweep.

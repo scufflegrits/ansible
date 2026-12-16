@@ -36,12 +36,9 @@
 # this time the bad guidance is in DISA's own STIG content, not just
 # the scanner. Chose real security (working TLS auth) over a check-
 # content string match that would require shipping a config rsyslogd
-# itself refuses to load. See TODO-DISA-RHEL10-TRIAGE.md's V-280987
-# section for the full story, including a separate, real bug in
-# Get-V280987 itself: its comment-exclusion filter is defeated by
-# grep -R's filename-prefixing, so this very explanation - if it used
-# literal punctuation instead of spelling out "dot" above - would have
-# been counted as compliance evidence. Written this way deliberately,
+# itself refuses to load. The scanner's grep-based comment exclusion can
+# misread filename-prefixed matches, so this explanation avoids reproducing
+# the literal dotted configuration form above.
 # not for scanner-gaming reasons but to keep the scan result honest.
 #
 # CAFile is not an omfwd action parameter at all - GnuTLS's trust

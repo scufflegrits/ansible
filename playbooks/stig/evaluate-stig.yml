@@ -4,6 +4,10 @@
   become: true
 
   pre_tasks:
+    - name: Push Evaluate-STIG answer files when explicitly enabled
+      ansible.builtin.import_tasks: ../tasks/answerfile-push.yml
+      when: evaluate_stig_push_answerfile | bool
+
     - name: Flush a stalled audit dispatcher queue before scanning
       ansible.builtin.import_tasks: ../tasks/audit-backlog-flush.yml
       tags: always

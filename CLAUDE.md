@@ -79,12 +79,9 @@ Every task name is prefixed with its STIG V-ID(s) (e.g. `V-258151/...`),
 and rule data pulled verbatim from a control's XCCDF fix text lives in
 `vars/<topic>_rules.yml` rather than being re-derived inline, so it stays
 traceable back to `tools/stig/*.xml`. All ten topics are implemented and
-Molecule-passing across all six platforms. For current status — which
-OS manuals each topic has been diffed against, live-host verification
-progress, known gaps/waivers — read `TODO.md` and the per-OS
-`TODO-DISA-*.md` session logs rather than trusting a status snapshot
-here; that state changes too often to keep duplicated in this file
-without it going stale (as this section previously did).
+Molecule-passing across all six platforms. For current planned work, see
+`docs/roadmap.md`; accepted gaps and exceptions are documented under
+`docs/waiver/`.
 
 ### Container-guard pattern
 
@@ -107,9 +104,8 @@ work fine in a container.
   proves the role runs cleanly; it does not prove the controls are
   correct against a real filesystem/kernel/SELinux state — containers
   don't have one.
-- **Live-host testing** — applying the role for real against a live,
-  disposable vlab VM (`rhel9`, `alma9`, `oracle9` so far — see `TODO.md`
-  and the per-OS `TODO-DISA-*.md` logs) is what actually catches bugs
+- **Live-host testing** — applying the role for real against disposable
+  test systems is what catches bugs
   Molecule structurally can't: real partition layouts, real SELinux
   contexts, real idempotency (`ansible.builtin.difference`'s
   non-deterministic set ordering, `semanage`'s always-`rc=0` "already

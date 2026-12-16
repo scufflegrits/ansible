@@ -1,0 +1,9 @@
+---
+- name: Push Evaluate-STIG answer files to target hosts
+  hosts: "{{ target | default('all') }}"
+  become: true
+  vars_files:
+    - ../../roles/evaluate_stig/defaults/main.yml
+  tasks:
+    - name: Push answer files for this OS
+      ansible.builtin.import_tasks: ../tasks/answerfile-push.yml
